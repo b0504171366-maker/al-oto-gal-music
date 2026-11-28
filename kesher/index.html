@@ -15,14 +15,17 @@
 <meta name="apple-mobile-web-app-title" content="קשר משפחתי">
 <style>
 :root{
-  --ground:#070F20; --surface:#132240; --raised:#1D3157;
-  --gold:#D9A441; --foil:#F2D398; --ivory:#F7F2E7; --muted:#A8B6CE;
-  --flame:#FF9F43; --ok:#5FD08A; --no:#E0697A;
+  --ground:#070F20; --surface:#132240; --raised:#22396B;
+  /* הזהב רווי יותר מקודם בכוונה: ממטר, זהב מאופק נקרא כחום־אפור */
+  --gold:#FFC24A; --gold-deep:#B8771C; --foil:#FFE0A0; --ivory:#FFF8EA; --muted:#B8C7E0;
+  --flame:#FF8A2B; --ember:#FFB45C; --ok:#5FD08A; --no:#F0566E;
   /* קלף ודיו — המגילה בנויה מהמשטחים האלה בלבד */
-  --parch-1:#F5EAD1; --parch-2:#EADCB9; --parch-3:#DECBA2; --parch-4:#CEB68A;
-  --ink:#2A1C0B; --ink-2:#4A3418; --wood:#6B4A20;
-  /* "האפשרות האחרת" — כחול קריר ומאופק, לא מצב שגיאה */
-  --cool:#9FB6D6; --cool-deep:#17253F;
+  --parch-1:#F8EFD8; --parch-2:#EEDFBC; --parch-3:#E0CDA3; --parch-4:#CDB386;
+  --ink:#241705; --ink-2:#4A3418; --wood:#6B4A20;
+  /* "האפשרות האחרת" — כחול קריר ורווי, לא מצב שגיאה */
+  --cool:#BBD3F0; --cool-deep:#153A66;
+  /* מסגרות עבות: מה שהפך את המסך הקודם למצגת היה קווי שיער */
+  --edge:3px; --edge-gold:rgba(255,194,74,.78);
   --fit:1; --deck-px:430;
 }
 *{box-sizing:border-box}
@@ -30,8 +33,7 @@
 html,body{height:100%}
 body{
   position:fixed; inset:0; margin:0; overflow:hidden;
-  /* לילה עמוק למעלה, מתחמם כלפי מטה אל עבר הנרות */
-  background:linear-gradient(177deg,#050B18 0%,#0A1428 38%,#132038 68%,#1E2338 88%,#2A2432 100%);
+  background:#05090F;
   color:var(--ivory);
   font-family:"Heebo","Assistant",system-ui,"Segoe UI",sans-serif;
   overscroll-behavior:none; touch-action:manipulation;
@@ -40,22 +42,108 @@ body{
 }
 .app{position:relative; display:flex; flex-direction:column; height:100dvh; overflow:hidden}
 
-/* --- אור נרות: פריחה חמה נמוכה על המסך, ריצוד איטי מאוד (7.5 שניות)
-   ובשינוי אטימות של אחוזים בודדים בלבד. אסור שיסיח מהטקסט. ------------- */
-.app::before{
-  content:''; position:absolute; inset:0; pointer-events:none; z-index:0;
+/* =====================================================================
+   העולם המצויר
+   ---------------------------------------------------------------------
+   המסך אינו רקע בצבע אחד אלא סצנה: ירושלים בלילה, בשלוש שכבות עומק
+   (שמיים רחוקים · קו גגות אמצעי · חומה קדמית), כל אחת כהה יותר מקודמתה.
+   העולם מגיב להתקדמות המגילה — data-act על .world מחליף אביזרים ומטה
+   את הגוון. שש מערכות מכסות שתים-עשרה סצנות, ושינוי מערכה הוא מעבר
+   אטימות של כמעט שנייה, לא קאט.
+   כל האנימציות כאן הן opacity/transform בלבד — זה רץ על טאבלט ישן.
+   ===================================================================== */
+.world{position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden}
+.world__svg{
+  position:absolute; inset:0; width:100%; height:100%; display:block;
+}
+/* קריאוּת קודמת לציור: שכבת האפלה מעל הסצנה, כבדה במרכז שבו יושב הטקסט
+   וקלה בקצוות שבהם הציור אמור להיראות. בן שמונה קורא מכאן ממטר. */
+.world__veil{
+  position:absolute; inset:0; pointer-events:none;
   background:
-    radial-gradient(44% 30% at 50% 103%, rgba(255,214,140,.30), rgba(255,170,70,.12) 48%, transparent 76%),
-    radial-gradient(130% 82% at 50% 118%, rgba(255,159,67,.24), rgba(255,159,67,0) 64%),
-    radial-gradient(62% 48% at 13% 110%, rgba(217,164,65,.18), transparent 62%),
-    radial-gradient(62% 48% at 87% 110%, rgba(217,164,65,.18), transparent 62%);
+    radial-gradient(74% 60% at 50% 46%, rgba(4,8,18,.80), rgba(4,8,18,.46) 62%, rgba(4,8,18,.10) 100%),
+    linear-gradient(180deg, rgba(4,8,18,.42), rgba(4,8,18,0) 28%, rgba(4,8,18,0) 70%, rgba(3,6,14,.52));
+}
+/* פריחת אור חמה נמוכה — הנרות שבתוך הסצנה, בריצוד איטי מאוד */
+.world__bloom{
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(42% 26% at 50% 104%, rgba(255,214,140,.34), rgba(255,170,70,.12) 48%, transparent 76%),
+    radial-gradient(58% 42% at 14% 108%, rgba(255,160,60,.20), transparent 62%),
+    radial-gradient(58% 42% at 86% 108%, rgba(255,160,60,.20), transparent 62%);
   animation:candle 7.5s ease-in-out infinite;
 }
-@keyframes candle{0%,100%{opacity:.92}34%{opacity:.97}50%{opacity:1}72%{opacity:.95}}
+@keyframes candle{0%,100%{opacity:.88}34%{opacity:.97}50%{opacity:1}72%{opacity:.93}}
+
+/* --- שכבות העומק ------------------------------------------------------ */
+.w-stars circle{fill:#FFF6DE}
+.w-stars--a{animation:tw 6s ease-in-out infinite}
+.w-stars--b{animation:tw 8.5s ease-in-out infinite 1.4s}
+.w-stars--c{animation:tw 7.2s ease-in-out infinite 2.8s}
+@keyframes tw{0%,100%{opacity:.35}50%{opacity:.9}}
+.w-far   path,.w-far   rect,.w-far   circle{fill:#0C1730}
+.w-mid   path,.w-mid   rect,.w-mid   circle,.w-mid ellipse{fill:#111C33}
+/* החומה הקדמית מוארת מעט מעל השכבות שמאחוריה — אחרת הילד השחור שעומד
+   עליה נבלע בה ואין סילואטה. */
+.w-near  path,.w-near  rect{fill:#0D1526}
+/* הילד הוא צללית שטוחה עם אור־שפה אחד. סילואטה חזקה נקראת ממטר, ציור
+   מפורט לא — וגם אי אפשר לבצע אותו טוב ב-SVG בקו אחד. */
+.w-sil{fill:#03050B}
+.w-rim{fill:#FFC24A; opacity:.42}
+
+/* חלונות: נקודות אור חמות בשכבת האמצע. כבות ונדלקות לפי המערכה — רצף
+   הפך השמן מדליק אותן אחת-אחת, וזה כל העניין של המערכה האחרונה. */
+.w-win{fill:#FFC24A; opacity:0; transition:opacity 1.1s ease}
+.world[data-act="1"] .w-wins > :nth-child(3n+1){opacity:.80}
+.world[data-act="2"] .w-wins > *{opacity:0}
+.world[data-act="3"] .w-wins > :nth-child(4n+1){opacity:.55}
+.world[data-act="4"] .w-wins > :nth-child(3n+2){opacity:.62}
+.world[data-act="5"] .w-wins > :nth-child(2n){opacity:.70}
+/* שתי ההצהרות יחד בכוונה: האנימציה היא ההדלקה אחת-אחת, והאטימות היא
+   מצב המנוחה — כך החלונות דולקים גם כשאנימציות מכובות. */
+.world[data-act="6"] .w-wins > *{
+  opacity:.95; animation:winOn 1.1s ease both; animation-delay:calc(var(--k,0)*.16s);
+}
+@keyframes winOn{from{opacity:0}to{opacity:.95}}
+
+/* אביזרי המערכות — כל קבוצה כבויה עד שהמערכה שלה מגיעה */
+.w-smoke,.w-spears,.w-stone,.w-cave,.w-brothers,.w-elephants,.w-lampbig{
+  opacity:0; transition:opacity .9s ease;
+}
+.world[data-act="2"] .w-smoke{opacity:.6}
+.world[data-act="3"] .w-spears{opacity:.85}
+.world[data-act="3"] .w-stone{opacity:1}
+.world[data-act="4"] .w-stone{opacity:.6}
+.world[data-act="4"] .w-cave{opacity:1}
+.world[data-act="4"] .w-brothers{opacity:.9}
+.world[data-act="5"] .w-elephants{opacity:.95}
+.world[data-act="5"] .w-spears{opacity:.45}
+.world[data-act="6"] .w-lampbig{opacity:1}
+/* הלהבה והעשן מונפשים *רק* במערכה שבה הם נראים. בלי התנאי הזה שלוש
+   דרכי עשן וההבה היו ממשיכות לרוץ בלי הפסקה מאחורי אטימות אפס — זה
+   עבודת קומפוזיטור על שום דבר, ועל טאבלט ישן זה נמדד. */
+.w-flame{fill:#FFE7B0; transform-origin:50% 100%}
+.world[data-act="6"] .w-flame{animation:flick 2.4s ease-in-out infinite}
+@keyframes flick{0%,100%{transform:scaleY(1) scaleX(1)}40%{transform:scaleY(1.16) scaleX(.9)}70%{transform:scaleY(.94) scaleX(1.06)}}
+.w-smoke path{fill:#1A2033}
+.world[data-act="2"] .w-smoke path{animation:rise 9s linear infinite}
+.world[data-act="2"] .w-smoke path:nth-child(2){animation-duration:11s; animation-delay:-3s}
+.world[data-act="2"] .w-smoke path:nth-child(3){animation-duration:13s; animation-delay:-6s}
+@keyframes rise{
+  0%{transform:translateY(0) scale(1); opacity:0}
+  20%{opacity:.55}
+  100%{transform:translateY(-130px) scale(1.5); opacity:0}
+}
+/* הטיית הגוון של כל הסצנה: אפור־כחול בגזרות, חום־זהב ברצף הפך */
+.w-tint{fill:#0A1428; opacity:0; transition:opacity .9s ease, fill .9s ease}
+.world[data-act="2"] .w-tint{fill:#2B0D12; opacity:.34}
+.world[data-act="3"] .w-tint{fill:#120B20; opacity:.22}
+.world[data-act="5"] .w-tint{fill:#1A1206; opacity:.18}
+.world[data-act="6"] .w-tint{fill:#3C2409; opacity:.26}
 /* ויניטה רכה — מכנסת את העין למרכז */
 .app::after{
   content:''; position:absolute; inset:0; pointer-events:none; z-index:0;
-  background:radial-gradient(118% 92% at 50% 44%, transparent 44%, rgba(2,5,12,.42) 82%, rgba(1,3,8,.62) 100%);
+  background:radial-gradient(120% 94% at 50% 44%, transparent 46%, rgba(2,5,12,.38) 84%, rgba(1,3,8,.58) 100%);
 }
 
 .stage{position:relative; z-index:1; display:flex; flex:1; min-height:0}
@@ -87,6 +175,30 @@ body{
   background:linear-gradient(90deg,transparent,rgba(217,164,65,.55),transparent);
 }
 
+/* --- טיפוגרפיה של ניקוד ------------------------------------------------
+   סימני הניקוד יושבים *מתחת* לאות (ושורוק/שין־ימנית גם מעליה), ובגובה
+   שורה רגיל הם נוגעים בגוף השורה שמעל ונקראים כלכלוך. לכן בכל מקום
+   שנקרא בקול השורות מתרווחות כשהמתג דולק.
+
+   המספרים נבחרו לפי מידה ולא לפי תחושה: בטקסט הקלף 50px עם line-height
+   1.22 נותן 61px לשורה, והסימנים צורכים בערך 0.28em מתחת לקו הבסיס —
+   כלומר 14px שלא היו קיימים. 1.52 מביא את השורה ל-76px ומשאיר רווח
+   אוויר אמיתי. באותיות עצמן letter-spacing חיובי קטן מונע מדגש ושורוק
+   של אות אחת להידחק לשכנה. אין כאן שינוי של font-size: דרישת ה-40px
+   במסך 1024 נשארת בתוקפה, והגובה הנוסף נלקח מריווח השורות בלבד. ---- */
+.nikud .card__text{line-height:1.52; letter-spacing:.012em}
+.nikud .mline,.nikud .megilla__empty{line-height:1.95; letter-spacing:.015em}
+.nikud .megilla__scene{line-height:1.5}
+.nikud .overlay__text{line-height:1.95; letter-spacing:.015em}
+.nikud .overlay__title{line-height:1.45}
+.nikud .tally__l{line-height:1.5}
+.nikud .worth{line-height:1.55}
+/* ממוקד בכותרת המגילה בלבד: היא ה-h2 היחיד שמחזיק טקסט מנוקד. כלל רחב
+   על .h2 היה מגביה גם כותרות ממשק ("למחוק את הכל?") ודוחף את התפריט. */
+.nikud #menu-story-title{line-height:1.45}
+/* שורות הסיכום נשברות לשתיים (חפיסה/צוות, ואז טקסט הקלף) ולכן גם הן */
+.nikud #summary-stars li{line-height:1.8}
+
 /* --- כפתורים ----------------------------------------------------------
    הכול בפלטה של המשחק: הזהב הוא "כן", והכחול הקריר הוא "האפשרות האחרת".
    אין ירוק/אדום שטוח — זה היה נראה כמו טופס ניהול. העומק נבנה מהדרגתיות,
@@ -94,68 +206,96 @@ body{
    צריך למצוא אותם בלי לכוון. ------------------------------------------ */
 .btn{
   position:relative; font:inherit; cursor:pointer; color:var(--ivory);
-  border:1px solid rgba(217,164,65,.5);
-  background:linear-gradient(180deg,#27406B,var(--raised) 46%,#12213D);
-  border-radius:calc(14px*var(--fit));
+  /* מסגרת עבה היא מה שהופך כפתור לעצם. קו שיער הוא טופס. */
+  border:var(--edge) solid rgba(255,194,74,.42);
+  background:linear-gradient(180deg,#2E4B7E,var(--raised) 46%,#13213C);
+  border-radius:calc(16px*var(--fit));
   padding:calc(13px*var(--fit)) calc(22px*var(--fit));
-  font-size:max(18px,calc(22px*var(--fit))); font-weight:700;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),
-             inset 0 calc(-2px*var(--fit)) calc(6px*var(--fit)) rgba(0,0,0,.3),
-             0 calc(4px*var(--fit)) calc(12px*var(--fit)) rgba(2,6,14,.5);
-  transition:transform .12s ease, filter .12s ease, box-shadow .12s ease;
+  font-size:max(18px,calc(22px*var(--fit))); font-weight:800;
+  /* bevel אמיתי: בהק פנימי למעלה, חריץ כהה למטה, וצל מתחת שמרים */
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.22),
+             inset 0 calc(-4px*var(--fit)) calc(8px*var(--fit)) rgba(0,0,0,.42),
+             0 calc(5px*var(--fit)) 0 #0A1120,
+             0 calc(9px*var(--fit)) calc(16px*var(--fit)) rgba(2,6,14,.55);
+  transition:transform .1s ease, filter .1s ease, box-shadow .1s ease;
 }
-.btn:hover{filter:brightness(1.1)}
+.btn:hover{filter:brightness(1.12)}
+/* הלחיצה אמיתית: הכפתור יורד אל תוך המשטח והצל שמתחתיו נקרס */
 .btn:active{
-  transform:translateY(calc(2px*var(--fit)));
-  box-shadow:inset 0 calc(3px*var(--fit)) calc(9px*var(--fit)) rgba(0,0,0,.45),
-             0 1px 2px rgba(2,6,14,.4);
-  filter:brightness(.96);
+  transform:translateY(calc(5px*var(--fit)));
+  box-shadow:inset 0 calc(4px*var(--fit)) calc(11px*var(--fit)) rgba(0,0,0,.55),
+             0 0 0 #0A1120, 0 1px 2px rgba(2,6,14,.5);
+  filter:brightness(.95);
 }
-.btn:focus-visible{outline:3px solid var(--foil); outline-offset:2px}
-.btn[disabled]{opacity:.4; cursor:not-allowed; filter:none; transform:none}
+.btn:focus-visible{outline:4px solid var(--foil); outline-offset:3px}
+.btn[disabled]{opacity:.38; cursor:not-allowed; filter:none; transform:none}
 /* זהב מוטבע: בהק עליון, גוף חם, קצה תחתון כבד וזוהר רך סביב */
 .btn--gold,.btn--ok{
-  background:linear-gradient(180deg,#FFF0CE 0%,var(--foil) 18%,var(--gold) 58%,#AE7A27 92%,#8E6119 100%);
-  color:#231804; border-color:#FFEBC2; text-shadow:0 1px 0 rgba(255,255,255,.35);
-  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.6),
-             inset 0 calc(-3px*var(--fit)) calc(7px*var(--fit)) rgba(96,62,12,.45),
-             0 calc(6px*var(--fit)) calc(16px*var(--fit)) rgba(2,6,14,.55),
-             0 0 calc(22px*var(--fit)) rgba(217,164,65,.22);
+  background:linear-gradient(180deg,#FFF6DC 0%,var(--foil) 20%,var(--gold) 58%,#C4851F 92%,#9A6410 100%);
+  color:#1E1402; border-color:#FFF0CC; text-shadow:0 1px 0 rgba(255,255,255,.45);
+  box-shadow:inset 0 calc(3px*var(--fit)) 0 rgba(255,255,255,.72),
+             inset 0 calc(-4px*var(--fit)) calc(9px*var(--fit)) rgba(96,62,12,.5),
+             0 calc(5px*var(--fit)) 0 #6E4409,
+             0 calc(10px*var(--fit)) calc(18px*var(--fit)) rgba(2,6,14,.55),
+             0 0 calc(28px*var(--fit)) rgba(255,194,74,.3);
 }
 .btn--gold:active,.btn--ok:active{
-  background:linear-gradient(180deg,#E8CE95 0%,var(--gold) 55%,#9A6A1F 100%);
-  box-shadow:inset 0 calc(3px*var(--fit)) calc(10px*var(--fit)) rgba(78,50,10,.5);
+  background:linear-gradient(180deg,#E6C77F 0%,var(--gold) 55%,#9A6410 100%);
+  box-shadow:inset 0 calc(4px*var(--fit)) calc(12px*var(--fit)) rgba(78,50,10,.55),
+             0 0 0 #6E4409, 0 1px 2px rgba(2,6,14,.5);
 }
-/* "האפשרות האחרת": משטח עמוק וקר, מסגרת מאופקת. לא שגיאה. */
+/* "האפשרות האחרת": משטח עמוק וקר, מסגרת רווייה. לא שגיאה. */
 .btn--no{
-  background:linear-gradient(180deg,#22334F,var(--cool-deep) 55%,#101A2C);
-  color:var(--cool); border-color:rgba(159,182,214,.55);
-  box-shadow:inset 0 1px 0 rgba(190,212,240,.22),
-             inset 0 calc(-2px*var(--fit)) calc(7px*var(--fit)) rgba(0,0,0,.4),
-             0 calc(4px*var(--fit)) calc(12px*var(--fit)) rgba(2,6,14,.5);
+  background:linear-gradient(180deg,#2B5B8C,var(--cool-deep) 55%,#0C1D33);
+  color:var(--cool); border-color:rgba(140,185,235,.6);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(190,212,240,.3),
+             inset 0 calc(-4px*var(--fit)) calc(9px*var(--fit)) rgba(0,0,0,.45),
+             0 calc(5px*var(--fit)) 0 #071324,
+             0 calc(9px*var(--fit)) calc(16px*var(--fit)) rgba(2,6,14,.55);
 }
-.btn--no:hover{color:#CFDFF2; border-color:rgba(190,212,240,.8)}
+.btn--no:hover{color:#E2EFFF; border-color:rgba(200,225,255,.9)}
+.btn--no:active{box-shadow:inset 0 calc(4px*var(--fit)) calc(11px*var(--fit)) rgba(0,0,0,.55),
+             0 0 0 #071324, 0 1px 2px rgba(2,6,14,.5)}
 .btn--ghost{
-  background:rgba(14,24,44,.5); border-color:rgba(168,182,206,.3);
-  color:var(--muted); font-weight:600;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 calc(2px*var(--fit)) calc(8px*var(--fit)) rgba(2,6,14,.4);
+  background:linear-gradient(180deg,rgba(32,48,80,.82),rgba(10,18,34,.82));
+  border-color:rgba(168,190,226,.4);
+  color:var(--muted); font-weight:700;
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.1),
+             0 calc(4px*var(--fit)) 0 #070C16,
+             0 calc(7px*var(--fit)) calc(12px*var(--fit)) rgba(2,6,14,.45);
 }
-.btn--danger{background:rgba(40,16,24,.5); border-color:rgba(224,105,122,.5); color:var(--no); box-shadow:none}
+.btn--ghost:active{box-shadow:inset 0 calc(3px*var(--fit)) calc(9px*var(--fit)) rgba(0,0,0,.5),
+             0 0 0 #070C16, 0 1px 2px rgba(2,6,14,.4)}
+.btn--danger{
+  background:linear-gradient(180deg,rgba(84,24,38,.9),rgba(38,10,18,.9));
+  border-color:rgba(240,86,110,.6); color:#FF9FAE;
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,160,180,.2),
+             0 calc(4px*var(--fit)) 0 #1A060C,
+             0 calc(7px*var(--fit)) calc(12px*var(--fit)) rgba(2,6,14,.45);
+}
 .btn--big{font-size:max(22px,calc(30px*var(--fit))); padding:calc(19px*var(--fit)) calc(26px*var(--fit))}
 .btn--wide{width:100%}
 .row{display:flex; gap:calc(10px*var(--fit)); flex-wrap:wrap}
 .row--end{justify-content:flex-end}
+/* שורת מתג: ההסבר נמתח, הכפתור נשאר בקצה ובגובה אחד איתו */
+.row--mid{align-items:center; justify-content:space-between}
+.row--mid .lead{flex:1 1 60%; min-width:0}
 .spacer{flex:1; min-height:0}
 
 /* --- שדות קלט --------------------------------------------------------- */
 .field{display:flex; flex-direction:column; gap:calc(5px*var(--fit)); min-width:0}
+/* שדה חרוט אל תוך המשטח — צל פנימי למעלה, מסגרת עבה */
 .input{
-  font:inherit; font-size:max(18px,calc(24px*var(--fit))); font-weight:600;
-  color:var(--ivory); background:#0C1832;
-  border:1px solid rgba(217,164,65,.35); border-radius:calc(12px*var(--fit));
-  padding:calc(12px*var(--fit)) calc(14px*var(--fit)); min-width:0; width:100%;
+  font:inherit; font-size:max(18px,calc(24px*var(--fit))); font-weight:700;
+  color:var(--ivory); background:#08101F;
+  border:var(--edge) solid rgba(255,194,74,.4); border-radius:calc(13px*var(--fit));
+  padding:calc(11px*var(--fit)) calc(14px*var(--fit)); min-width:0; width:100%;
+  box-shadow:inset 0 calc(4px*var(--fit)) calc(10px*var(--fit)) rgba(0,0,0,.65),
+             inset 0 calc(-2px*var(--fit)) 0 rgba(255,255,255,.07);
 }
-.input:focus{outline:none; border-color:var(--foil); box-shadow:0 0 0 3px rgba(217,164,65,.25)}
+.input:focus{outline:none; border-color:var(--foil);
+  box-shadow:inset 0 calc(4px*var(--fit)) calc(10px*var(--fit)) rgba(0,0,0,.6),
+             0 0 0 4px rgba(255,194,74,.3)}
 .input--age{text-align:center}
 
 /* --- פס המגילה: הגיבורה הוויזואלית ------------------------------------
@@ -221,10 +361,14 @@ body{
   display:flex; flex-direction:column; flex:1 1 auto;
   min-width:0; min-height:0; gap:calc(10px*var(--fit));
 }
+/* הגליל מוטה מעלה אחת לכיוון ההפוך מהקלף, ואינו מגיע לתחתית המסך:
+   הפס שנשאר למטה הוא המקום שבו הילד־המספר עומד על החומה שבעולם. */
 .megilla{
   flex:0 0 calc(312px*var(--fit)); max-width:34%; min-height:0;
   display:flex; flex-direction:column; background:transparent; border:0;
-  filter:drop-shadow(0 calc(12px*var(--fit)) calc(26px*var(--fit)) rgba(2,6,14,.6));
+  padding-bottom:calc(112px*var(--fit));
+  transform:rotate(.5deg);
+  filter:drop-shadow(0 calc(14px*var(--fit)) calc(30px*var(--fit)) rgba(2,6,14,.7));
 }
 /* --- המוט האופקי: גליל עץ שהקלף יוצא ממנו ---------------------------- */
 .roller{
@@ -271,10 +415,17 @@ body{
              rgba(132,94,36,.10) 37%,transparent 44%);
 }
 .megilla__head{
-  position:relative; display:flex; flex-direction:column; gap:calc(2px*var(--fit));
+  position:relative; display:flex; align-items:center; gap:calc(9px*var(--fit));
   min-width:0; padding-bottom:calc(6px*var(--fit));
-  border-bottom:1px solid rgba(120,85,35,.28);
+  border-bottom:calc(2px*var(--fit)) solid rgba(120,85,35,.4);
 }
+.megilla__headtxt{display:flex; flex-direction:column; gap:calc(2px*var(--fit)); min-width:0}
+/* הילד שמספר — חתום על הגליל בדיו, כדי שיהיה ברור שזה קול של מישהו */
+.megilla__teller{
+  flex:0 0 auto; width:calc(34px*var(--fit)); height:calc(42px*var(--fit));
+  min-width:26px; display:block;
+}
+.megilla__teller svg{width:100%; height:100%; display:block; fill:#5C4118; opacity:.9}
 .megilla__k{
   font-size:max(16px,calc(17px*var(--fit))); font-weight:700; color:#8A6228;
   letter-spacing:.04em;
@@ -308,10 +459,28 @@ body{
   min-width:5px; min-height:5px; margin-inline-start:calc(6px*var(--fit));
   border-radius:50%; background:#A8761F; box-shadow:0 0 calc(6px*var(--fit)) rgba(168,118,31,.6);
 }
-.mline--new{animation:lineIn .5s cubic-bezier(.2,.84,.3,1) both}
+/* --- ההתגלגלות: נקודה אחת = שורה אחת ---------------------------------
+   כשצוות מקבל ארבע נקודות, ארבע שורות נפרשות אחת אחרי השנייה ולא יחד.
+   --i הוא מקומה של השורה בתוך הקבוצה החדשה, ונכתב ב-renderMegilla.
+   התנועה היא של נייר שנפרש: השורה נמתחת מגובה אפס כלפי מטה, בהטיה
+   קטנה, ועם צל קצר שנמוג. transform ו-opacity בלבד. */
+.mline--new{
+  animation:lineIn .62s cubic-bezier(.17,.86,.28,1) both;
+  animation-delay:calc(var(--i,0) * .17s);
+  transform-origin:50% 0;
+}
 @keyframes lineIn{
-  from{opacity:0; transform:translateY(calc(9px*var(--fit)))}
-  to{opacity:1; transform:none}
+  0%{opacity:0; transform:translateY(calc(-7px*var(--fit))) scaleY(.1) rotate(-1.2deg)}
+  45%{opacity:1; transform:translateY(0) scaleY(1.06) rotate(.5deg)}
+  70%{transform:scaleY(.98) rotate(-.2deg)}
+  100%{opacity:1; transform:none}
+}
+/* הקלף כולו נדחף מטה טיפה בכל פרישה — הגליל זז, לא רק הטקסט */
+.parch--unroll{animation:parchNudge .7s cubic-bezier(.2,.8,.3,1) both}
+@keyframes parchNudge{
+  0%{transform:translateY(calc(-5px*var(--fit)))}
+  60%{transform:translateY(calc(2px*var(--fit)))}
+  100%{transform:none}
 }
 .megilla__empty{
   font-family:"Frank Ruhl Libre","David",Georgia,serif;
@@ -330,35 +499,86 @@ body{
 /* מסך צר: הגליל יורד למטה ברצועה נמוכה במקום לעמוד בצד */
 @media (max-width:760px), (orientation:portrait){
   .game{flex-direction:column}
-  .megilla{flex:0 0 auto; max-width:none; max-height:30%}
+  .megilla{flex:0 0 auto; max-width:none; max-height:30%;
+    padding-bottom:0; transform:none}
+  /* במסך המשחק בפריסה הזו אין פס פנוי בתחתית, ולכן הילד שבעולם מוסתר
+     במקום להיחתך. בשאר המסכים הוא נשאר. */
+  .world--game .w-boy{opacity:0}
 }
+/* הילד — צללית בפינה השמאלית התחתונה, בפס שהגליל מפנה. מתחתיו הילה
+   חמה רכה כדי שלא ייראה מודבק על הרקע. */
+.w-boy{
+  position:absolute; left:calc(14px*var(--fit)); bottom:0;
+  width:calc(82px*var(--fit)); height:calc(104px*var(--fit));
+  min-width:54px; min-height:68px; pointer-events:none;
+  transition:opacity .5s ease;
+}
+.w-boy::before{
+  content:''; position:absolute; left:50%; bottom:calc(-26px*var(--fit));
+  width:calc(240px*var(--fit)); height:calc(150px*var(--fit));
+  margin-left:calc(-120px*var(--fit));
+  background:radial-gradient(50% 50% at 50% 50%, rgba(255,180,92,.22), transparent 70%);
+}
+.w-boy svg{position:relative; width:100%; height:100%; display:block}
 
 /* --- לוח ניקוד -------------------------------------------------------- */
-.board{display:flex; flex:0 0 auto; gap:calc(8px*var(--fit)); min-width:0}
-/* לוח הניקוד — לוחיות מורמות עם קו שיער זהוב, לא גלולות שטוחות */
+/* הלוח יושב בשורה אחת, והתג של התור בולט מעליה — שבירת הרשת היא מה
+   שמבדיל לוח ניקוד של משחק משורת תאים בטבלה. */
+.board{display:flex; flex:0 0 auto; gap:calc(10px*var(--fit)); min-width:0;
+  padding-top:calc(7px*var(--fit))}
+/* לוחיות ניקוד מגולפות: מסגרת עבה, bevel ושפה תחתונה כבדה */
 .chip{
-  position:relative; overflow:hidden;
+  position:relative;
   flex:1 1 0; min-width:0; display:flex; align-items:center; gap:calc(10px*var(--fit));
   padding:calc(9px*var(--fit)) calc(13px*var(--fit));
-  border-radius:calc(13px*var(--fit));
-  background:linear-gradient(170deg,#2A3557,#1B2642 48%,#121B30);
-  border:1px solid rgba(217,164,65,.22);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),
-             0 calc(6px*var(--fit)) calc(14px*var(--fit)) rgba(1,4,10,.5);
+  border-radius:calc(15px*var(--fit));
+  background:linear-gradient(170deg,#30406B,#1B2642 48%,#101A2E);
+  border:var(--edge) solid rgba(255,194,74,.26);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.16),
+             inset 0 calc(-3px*var(--fit)) calc(8px*var(--fit)) rgba(0,0,0,.4),
+             0 calc(5px*var(--fit)) 0 #070C16,
+             0 calc(9px*var(--fit)) calc(16px*var(--fit)) rgba(1,4,10,.5);
+  transition:transform .18s ease;
 }
+/* הצוות שבתור מורם מהשורה ומוטה — הוא לא "תא מסומן", הוא קדימה */
 .chip--turn{
   border-color:var(--foil);
+  /* השבב שבתור נושא טקסט ארוך יותר ("צוות 2 · בתור") ולכן מקבל יותר רוחב —
+     אחרת דווקא השבב שחשוב לקרוא הוא זה שנחתך. */
+  flex-grow:1.3;
+  transform:translateY(calc(-6px*var(--fit))) rotate(-.5deg);
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(255,205,130,.22), transparent 70%),
-    linear-gradient(170deg,#36487A,#1F3159 50%,#15243F);
-  box-shadow:inset 0 1px 0 rgba(255,232,180,.4),
-             0 0 calc(24px*var(--fit)) rgba(217,164,65,.35),
-             0 calc(8px*var(--fit)) calc(18px*var(--fit)) rgba(1,4,10,.55);
+    radial-gradient(120% 90% at 50% 0%, rgba(255,205,130,.28), transparent 70%),
+    linear-gradient(170deg,#3E5590,#223768 50%,#15243F);
+  box-shadow:inset 0 calc(3px*var(--fit)) 0 rgba(255,232,180,.5),
+             inset 0 calc(-3px*var(--fit)) calc(9px*var(--fit)) rgba(0,0,0,.35),
+             0 0 calc(30px*var(--fit)) rgba(255,194,74,.4),
+             0 calc(7px*var(--fit)) 0 #4A2F07,
+             0 calc(13px*var(--fit)) calc(22px*var(--fit)) rgba(1,4,10,.6);
 }
-/* פתיל זהב דק לאורך הקצה העליון של הצוות שבתור */
+/* פתיל זהב לאורך הקצה העליון של הצוות שבתור */
 .chip--turn::before{
-  content:''; position:absolute; inset-inline:0; top:0; height:calc(3px*var(--fit));
-  background:linear-gradient(90deg,transparent,var(--foil) 22%,#FFF3D6 50%,var(--foil) 78%,transparent);
+  content:''; position:absolute; inset-inline:calc(6px*var(--fit)); top:calc(-3px*var(--fit));
+  height:calc(4px*var(--fit)); border-radius:99px;
+  background:linear-gradient(90deg,transparent,var(--foil) 22%,#FFFCEF 50%,var(--foil) 78%,transparent);
+}
+/* הרגע שבו הצוות קיבל נקודות: טבעת זהב נפתחת סביב הלוחית והמספר קופץ
+   ומטפס. מכוון בכוונה שלא לגעת ב-transform של .chip עצמו — הצוות שקיבל
+   את הנקודות אינו בהכרח הצוות שבתור ברגע הזה (התור כבר התקדם). */
+.chip--scored::after{
+  content:''; position:absolute; inset:calc(-7px*var(--fit)); border-radius:calc(22px*var(--fit));
+  border:calc(4px*var(--fit)) solid var(--foil); pointer-events:none;
+  animation:chipRing .8s ease-out both;
+}
+@keyframes chipRing{
+  0%{opacity:1; transform:scale(.9)}
+  100%{opacity:0; transform:scale(1.18)}
+}
+.chip--scored .chip__score{animation:chipNum .8s cubic-bezier(.16,.9,.25,1) both}
+@keyframes chipNum{
+  0%{transform:scale(1)}
+  18%{transform:scale(1.42); filter:drop-shadow(0 0 calc(18px*var(--fit)) rgba(255,194,74,.95))}
+  100%{transform:scale(1)}
 }
 .chip__txt{min-width:0; display:flex; flex-direction:column}
 .chip__name{
@@ -369,31 +589,45 @@ body{
   font-size:max(16px,calc(17px*var(--fit))); color:var(--muted);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
+/* הסך הרץ של הצוות — המספר הגדול ביותר בלוח, עם המילה "נקודות" מתחתיו
+   כדי שלא יתבלבל עם מספר הקלף או עם גיל */
+.chip__tot{
+  margin-inline-start:auto; flex:0 0 auto; text-align:center; line-height:1;
+}
 .chip__score{
-  margin-inline-start:auto; font-size:max(24px,calc(34px*var(--fit)));
+  font-size:max(26px,calc(40px*var(--fit)));
   font-weight:800; color:var(--ivory); font-variant-numeric:tabular-nums;
   text-shadow:0 calc(2px*var(--fit)) calc(10px*var(--fit)) rgba(1,4,10,.7);
 }
+/* המילה "נקודות" הוסרה מהשבבים. ארבע חזרות שלה גזלו כ-50px מכל שבב —
+   בדיוק הרוחב שבו שמות השחקנים נחתכו באמצע, ודווקא בשבב שבתור. מספר
+   גדול לצד שמות הצוות אינו זקוק לתווית. */
+.chip__unit{display:none}
 .chip--turn .chip__score{color:#FFC27A; text-shadow:0 0 calc(16px*var(--fit)) rgba(255,159,67,.6)}
+.chip--turn .chip__unit{color:var(--foil)}
 
 /* --- הקלף ------------------------------------------------------------- */
 /* הקלף הוא עצם שמונח על השולחן: משטח חם יותר מהעמוד, קו שיער זהוב,
    חותמת חפיסה דהויה ברקע וצל אמיתי שמרים אותו מעל הרקע. ------------- */
+/* הקלף מוטה במעלה אחת ומוזז ממרכז הרשת. היישור המושלם הוא מה שקרא
+   כשקופית; הטיה קטנה אומרת "זה עצם שמונח על השולחן". */
 .card{
   position:relative; flex:1; min-height:0; display:flex; flex-direction:column;
-  gap:calc(10px*var(--fit)); width:100%; max-width:calc(var(--deck-px)*2.1px);
-  margin:0 auto; padding:calc(16px*var(--fit)) calc(22px*var(--fit));
-  border-radius:calc(20px*var(--fit));
+  gap:calc(8px*var(--fit)); width:100%; max-width:calc(var(--deck-px)*2.1px);
+  margin:0 auto; padding:calc(13px*var(--fit)) calc(20px*var(--fit)) calc(12px*var(--fit));
+  border-radius:calc(22px*var(--fit));
+  transform:rotate(-.55deg);
   background:
-    radial-gradient(130% 70% at 50% -6%, rgba(255,205,130,.17), transparent 60%),
-    radial-gradient(90% 70% at 50% 108%, rgba(255,159,67,.10), transparent 66%),
-    linear-gradient(168deg,#2A3350 0%,#222B45 32%,#1A2338 66%,#181D2E 100%);
-  border:1px solid rgba(242,211,152,.5);
+    radial-gradient(130% 70% at 50% -6%, rgba(255,205,130,.2), transparent 60%),
+    radial-gradient(90% 70% at 50% 108%, rgba(255,138,43,.14), transparent 66%),
+    linear-gradient(168deg,#31406A 0%,#25304E 32%,#1A2338 66%,#151A29 100%);
+  border:calc(4px*var(--fit)) solid rgba(255,224,160,.62);
   box-shadow:
-    0 calc(2px*var(--fit)) 0 rgba(255,255,255,.07) inset,
-    0 0 0 calc(5px*var(--fit)) rgba(217,164,65,.07),
-    0 calc(22px*var(--fit)) calc(50px*var(--fit)) rgba(1,4,10,.66),
-    0 calc(5px*var(--fit)) calc(14px*var(--fit)) rgba(1,4,10,.5);
+    inset 0 calc(3px*var(--fit)) 0 rgba(255,255,255,.12),
+    inset 0 calc(-7px*var(--fit)) calc(16px*var(--fit)) rgba(0,0,0,.42),
+    0 0 0 calc(7px*var(--fit)) rgba(255,194,74,.09),
+    0 calc(10px*var(--fit)) 0 rgba(6,10,20,.85),
+    0 calc(26px*var(--fit)) calc(54px*var(--fit)) rgba(1,4,10,.7);
 }
 /* חותמת החפיסה: נראית, אך לא מתחרה בטקסט */
 .card__mark{
@@ -402,7 +636,7 @@ body{
   pointer-events:none; opacity:.13; z-index:0;
 }
 .card__mark svg{width:100%; height:100%; display:block}
-.card__top,.roles,.card__body,.card__foot{position:relative; z-index:1}
+.card__top,.roles,.card__body,.card__foot,.tally{position:relative; z-index:1}
 /* קלף סודי שעוד חתום הוא "גב של קלף": שורת התפקידים והכותרת התחתונה
    מתפנות כדי שהחותם, ההסבר וכפתור החשיפה ייכנסו בשלמותם בגוף הקלף.
    שתיהן חוזרות ברגע שהקלף נחשף. */
@@ -422,13 +656,16 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   border-bottom-right-radius:calc(8px*var(--fit)); border-bottom-left-radius:0}
 
 .card__top{display:flex; align-items:center; gap:calc(12px*var(--fit)); flex:0 0 auto}
+/* החותמת מגולפת ומוטה — חותם של חפיסה, לא אייקון ברשימה */
 .stamp{
   flex:0 0 auto; display:flex; align-items:center; justify-content:center;
   width:calc(46px*var(--fit)); height:calc(46px*var(--fit)); min-width:34px; min-height:34px;
-  border-radius:50%; border:1px solid rgba(242,211,152,.55);
-  background:radial-gradient(70% 70% at 36% 26%, #27324F, #0D1527 72%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),
-             0 calc(3px*var(--fit)) calc(9px*var(--fit)) rgba(1,4,10,.5);
+  border-radius:50%; border:var(--edge) solid rgba(255,224,160,.7);
+  transform:rotate(-7deg);
+  background:radial-gradient(70% 70% at 36% 26%, #33446E, #0A1222 74%);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.2),
+             inset 0 calc(-3px*var(--fit)) calc(7px*var(--fit)) rgba(0,0,0,.5),
+             0 calc(4px*var(--fit)) calc(10px*var(--fit)) rgba(1,4,10,.55);
 }
 .stamp svg{width:66%; height:66%; display:block}
 .card__deck{
@@ -438,32 +675,42 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
 .star{
   margin-inline-start:auto; flex:0 0 auto; display:flex; align-items:center;
   gap:calc(8px*var(--fit)); cursor:pointer; font:inherit;
-  font-size:max(16px,calc(18px*var(--fit))); font-weight:700; color:var(--muted);
-  background:transparent; border:1px solid rgba(168,182,206,.3);
-  border-radius:calc(99px*var(--fit)); padding:calc(7px*var(--fit)) calc(14px*var(--fit));
+  font-size:max(16px,calc(18px*var(--fit))); font-weight:800; color:var(--muted);
+  background:linear-gradient(180deg,rgba(30,45,76,.8),rgba(10,18,34,.8));
+  border:var(--edge) solid rgba(168,190,226,.38);
+  border-radius:calc(99px*var(--fit)); padding:calc(6px*var(--fit)) calc(14px*var(--fit));
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.1),
+             0 calc(3px*var(--fit)) 0 #070C16;
 }
+.star:active{transform:translateY(calc(3px*var(--fit))); box-shadow:none}
 .star svg{width:calc(22px*var(--fit)); min-width:18px; height:auto; display:block; fill:none;
   stroke:currentColor; stroke-width:1.6}
 .star[aria-pressed="true"]{color:var(--flame); border-color:var(--flame)}
 .star[aria-pressed="true"] svg{fill:var(--flame); stroke:var(--flame)}
 
-/* חלוקת התפקידים — שורה נפרדת מעל הטקסט */
+/* חלוקת התפקידים — שורה אחת דחוסה מעל הטקסט.
+   קודם היא לקחה שתי שורות (80px ב-1024), והגובה הזה נגזל מגוף הקלף.
+   עכשיו השמות והניסוח הקנוני יושבים באותה שורה, עם מפריד ביניהם,
+   ונשברים לשתיים רק כשאין באמת רוחב. */
 .roles{
-  flex:0 0 auto; text-align:center; padding:calc(9px*var(--fit)) calc(12px*var(--fit));
-  border-radius:calc(12px*var(--fit));
+  flex:0 0 auto; display:flex; align-items:baseline; justify-content:center;
+  flex-wrap:wrap; column-gap:calc(12px*var(--fit)); row-gap:calc(1px*var(--fit));
+  padding:calc(5px*var(--fit)) calc(13px*var(--fit));
+  border-radius:calc(13px*var(--fit));
   background:
-    radial-gradient(90% 120% at 50% -10%, rgba(255,186,110,.22), transparent 70%),
-    linear-gradient(176deg,rgba(255,159,67,.14),rgba(255,159,67,.04));
-  border:1px solid rgba(255,159,67,.4);
-  box-shadow:inset 0 1px 0 rgba(255,210,160,.3);
+    radial-gradient(90% 150% at 50% -20%, rgba(255,186,110,.3), transparent 70%),
+    linear-gradient(176deg,rgba(255,138,43,.22),rgba(255,138,43,.06));
+  border:var(--edge) solid rgba(255,138,43,.6);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,210,160,.35),
+             0 calc(4px*var(--fit)) calc(11px*var(--fit)) rgba(1,4,10,.4);
 }
 .roles__names{
-  font-size:max(20px,calc(28px*var(--fit))); font-weight:800; color:var(--flame);
-  line-height:1.2;
+  font-size:max(19px,calc(26px*var(--fit))); font-weight:800; color:var(--ember);
+  line-height:1.22; text-shadow:0 calc(2px*var(--fit)) calc(8px*var(--fit)) rgba(1,4,10,.7);
 }
 .roles__canon{
-  margin-top:calc(2px*var(--fit));
-  font-size:max(16px,calc(18px*var(--fit))); color:var(--muted); font-weight:600;
+  font-size:max(16px,calc(17px*var(--fit))); color:var(--muted); font-weight:700;
+  line-height:1.22;
 }
 
 .card__body{
@@ -471,11 +718,38 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   overflow:hidden; padding:calc(4px*var(--fit)) 0;
 }
 .card__text{
-  margin:0; text-align:center; font-weight:700; line-height:1.22;
+  margin:0; text-align:center; font-weight:800; line-height:1.22;
   color:var(--ivory); letter-spacing:-.01em;
   font-size:max(26px,calc(50px*var(--fit)));
   text-wrap:balance;
+  text-shadow:0 calc(3px*var(--fit)) calc(16px*var(--fit)) rgba(1,4,10,.75);
 }
+/* --- מצב דחוס: רשת הביטחון של fitAll -------------------------------
+   אחרי שגוף הטקסט הגיע לרצפת ההקטנה (40px ב-1024) ועדיין אינו נכנס,
+   מצמצמים את *הכרום* של הקלף ולא את הטקסט — התפקידים, ההצהרה, הקהל
+   והשעון. שום מידה כאן אינה יורדת מתחת ל-16px, וטקסט הקלף אינו נוגע.
+   מופעל רק במצבי קצה (מסך נמוך במיוחד, ניקוד + תפקידים + שעון יחד). */
+.card--tight{gap:calc(5px*var(--fit))}
+/* ובמצב הקצה של מצב הקצה — מסך נמוך מאוד שבו גם הכרום המצומצם וגם
+   רצפת הגופן לא נפגשים — הטקסט נגלל בתוך גוף הקלף. גלילה פנימית זמינה
+   עדיפה על טקסט שנחתך; זה הקלף, ואי אפשר לאבד ממנו מילים. */
+.card--tight .card__body{overflow-y:auto}
+.card--tight .roles{padding:calc(2px*var(--fit)) calc(10px*var(--fit))}
+.card--tight .roles__names{font-size:max(18px,calc(21px*var(--fit)))}
+.card--tight .roles__canon{font-size:16px}
+.card--tight .card__foot{gap:calc(7px*var(--fit))}
+.card--tight .aud,.card--tight .worth{font-size:16px; padding:calc(3px*var(--fit)) calc(10px*var(--fit))}
+.card--tight .timer__ring{width:calc(42px*var(--fit)); height:calc(42px*var(--fit));
+  min-width:38px; min-height:38px}
+.card--tight .timer__digits{font-size:16px}
+.card--tight .timer .btn{font-size:16px; padding:calc(6px*var(--fit)) calc(10px*var(--fit))}
+.card--tight .tally{padding:calc(3px*var(--fit)) calc(10px*var(--fit))}
+.card--tight .tally__l,.card--tight .tally__hint{font-size:16px}
+.card--tight .tally__i{font-size:max(20px,calc(22px*var(--fit)));
+  padding:calc(4px*var(--fit)) calc(8px*var(--fit)); flex:0 0 calc(92px*var(--fit))}
+.card--tight .stamp{width:calc(34px*var(--fit)); height:calc(34px*var(--fit))}
+.card--tight .card__deck{font-size:max(17px,calc(19px*var(--fit)))}
+.card--tight .star{font-size:16px; padding:calc(4px*var(--fit)) calc(10px*var(--fit))}
 /* הצצה פרטית: מה שמוצג במקום הטקסט. הטקסט עצמו אינו נכתב ל-DOM כלל. */
 .shroud{
   display:flex; flex-direction:column; align-items:center; text-align:center;
@@ -498,19 +772,138 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
 }
 .shroud__s{font-size:max(16px,calc(20px*var(--fit))); color:var(--muted); max-width:36ch; line-height:1.4}
 
+/* --- שורת הכותרת התחתונה של הקלף ------------------------------------
+   הבאג שהיה כאן: flex-wrap:wrap ושלושה פריטים רחבים (הקהל · כמה זה שווה ·
+   השעון) נערמו לשלוש שורות — 193px מתוך 428 של הקלף, וגוף הטקסט נשאר עם
+   46px במקום 161 הדרושים ל-40px בשלוש שורות. הטקסט נחתך בשקט.
+   התיקון מבני: השורה אינה נשברת יותר. "כמה זה שווה" הוא היחיד שמותר לו
+   להתכווץ ולהישבר בתוך עצמו, והשעון וה"קהל" נשארים בגודל קבוע. ------- */
 .card__foot{
-  flex:0 0 auto; display:flex; align-items:center; gap:calc(14px*var(--fit));
-  flex-wrap:wrap;
+  flex:0 0 auto; display:flex; align-items:center; gap:calc(10px*var(--fit));
+  flex-wrap:nowrap; min-width:0;
 }
 .aud{
-  font-size:max(18px,calc(24px*var(--fit))); font-weight:800; color:var(--gold);
-  padding:calc(6px*var(--fit)) calc(14px*var(--fit));
-  border-radius:calc(99px*var(--fit)); border:1px dashed rgba(217,164,65,.45);
+  flex:0 0 auto; white-space:nowrap;
+  font-size:max(17px,calc(21px*var(--fit))); font-weight:800; color:var(--gold);
+  padding:calc(5px*var(--fit)) calc(13px*var(--fit));
+  border-radius:calc(99px*var(--fit)); border:calc(2px*var(--fit)) dashed rgba(255,194,74,.55);
 }
-.timer{margin-inline-start:auto; display:flex; align-items:center; gap:calc(10px*var(--fit))}
+/* "כמה זה שווה" — נקרא לפני הביצוע, ולכן יושב על הקלף עצמו ולא בכפתורים.
+   משטח זהב מלא, כדי שזה ייקרא כתג מחיר ולא כעוד שורת הסבר. */
+.worth{
+  flex:1 1 auto; min-width:0;
+  font-size:max(17px,calc(20px*var(--fit))); font-weight:800; color:#1E1402;
+  padding:calc(5px*var(--fit)) calc(14px*var(--fit));
+  border-radius:calc(14px*var(--fit));
+  background:linear-gradient(180deg,var(--foil),var(--gold) 70%,var(--gold-deep));
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.6),
+             0 calc(4px*var(--fit)) 0 #6E4409,
+             0 calc(7px*var(--fit)) calc(12px*var(--fit)) rgba(1,4,10,.45);
+  line-height:1.2;
+}
+
+/* --- ספירת תוצאה (מצב count) ------------------------------------------
+   הצוות מבצע, אחד מהמשפחה סופר, והמספר נכנס לכאן. הערך לכל פריט והתקרה
+   כתובים על הקלף מראש — השדה רק חוזר עליהם כדי שלא יצטרכו לזכור. ----- */
+.tally{
+  flex:0 0 auto; display:flex; align-items:center; flex-wrap:wrap;
+  gap:calc(4px*var(--fit)) calc(12px*var(--fit));
+  padding:calc(6px*var(--fit)) calc(13px*var(--fit));
+  border-radius:calc(14px*var(--fit));
+  background:
+    radial-gradient(80% 160% at 50% -30%, rgba(255,186,110,.26), transparent 70%),
+    linear-gradient(176deg,rgba(255,138,43,.2),rgba(255,138,43,.05));
+  border:var(--edge) solid rgba(255,138,43,.6);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,210,160,.35),
+             0 calc(4px*var(--fit)) calc(11px*var(--fit)) rgba(1,4,10,.4);
+}
+.tally__l{font-size:max(18px,calc(22px*var(--fit))); font-weight:800; color:var(--ember)}
+.tally__i{
+  flex:0 0 calc(112px*var(--fit)); min-width:92px; text-align:center;
+  padding:calc(7px*var(--fit)) calc(10px*var(--fit));
+  font-size:max(22px,calc(28px*var(--fit))); font-variant-numeric:tabular-nums;
+}
+.tally__hint{font-size:max(16px,calc(17px*var(--fit))); color:var(--muted); font-weight:700}
+.tally .err{min-height:0; flex:1 1 100%}
+.card--sealed .tally{display:none}
+
+/* --- "+N": הרגע שבו רואים את הניקוד -----------------------------------
+   חייב להיקרא ממטר: מספר ענק בזהב, ומתחתיו המשפט שקושר אותו למגילה.
+   חולף מעצמו תוך שנייה ושמונה עשיריות, ואינו חוסם שום לחיצה. --------- */
+.plus{
+  position:fixed; inset-inline:0; top:10%; z-index:50;
+  display:flex; flex-direction:column; align-items:center; gap:calc(4px*var(--fit));
+  pointer-events:none; text-align:center;
+}
+/* זר קרני אור מאחורי המספר — בלעדיו "+3" הוא עוד מספר על מסך.
+   מיקום במרווחים פיזיים ולא בלוגיים: אין כאן טקסט, ו-translate קבוע
+   מתנהג אותו דבר בשני הכיוונים. */
+.plus__rays{
+  position:absolute; top:50%; left:50%;
+  width:calc(440px*var(--fit)); height:calc(440px*var(--fit));
+  margin-top:calc(-220px*var(--fit)); margin-left:calc(-220px*var(--fit));
+  opacity:0;
+}
+.plus__rays svg{width:100%; height:100%; display:block}
+.plus__n{
+  position:relative;
+  font-family:"Frank Ruhl Libre","David",Georgia,serif;
+  font-size:max(84px,calc(176px*var(--fit))); font-weight:700; line-height:1;
+  background:linear-gradient(176deg,#FFFDF2,var(--foil) 34%,var(--gold) 74%,#A86A10);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 calc(40px*var(--fit)) rgba(255,194,74,.75))
+         drop-shadow(0 calc(6px*var(--fit)) calc(4px*var(--fit)) rgba(1,4,10,.6));
+}
+.plus__t{
+  position:relative;
+  font-size:max(20px,calc(30px*var(--fit))); font-weight:800; color:var(--ivory);
+  text-shadow:0 calc(2px*var(--fit)) calc(14px*var(--fit)) rgba(1,4,10,.95);
+}
+/* נצנוצים — רק בניקוד גדול (שלוש נקודות ומעלה), ראו showPlus */
+.plus__sparks{position:absolute; top:50%; left:50%; width:0; height:0}
+.plus__sparks i{
+  position:absolute; width:calc(13px*var(--fit)); height:calc(13px*var(--fit));
+  margin:calc(-6px*var(--fit)); border-radius:2px; background:var(--foil);
+  box-shadow:0 0 calc(12px*var(--fit)) rgba(255,194,74,.9); opacity:0;
+}
+.plus.go .plus__n{animation:plusN 1.8s cubic-bezier(.16,.84,.26,1) both}
+.plus.go .plus__t{animation:plusT 1.8s ease-out both}
+.plus.go .plus__rays{animation:plusRays 1.8s cubic-bezier(.16,.84,.26,1) both}
+.plus.go.plus--big .plus__sparks i{animation:spark 1.25s cubic-bezier(.2,.7,.3,1) both}
+@keyframes plusN{
+  0%{opacity:0; transform:scale(.42) rotate(-7deg)}
+  14%{opacity:1; transform:scale(1.16) rotate(2deg)}
+  26%{transform:scale(.98) rotate(-1deg)}
+  36%{transform:scale(1) rotate(0)}
+  74%{opacity:1; transform:scale(1)}
+  100%{opacity:0; transform:scale(1.06) translateY(calc(-22px*var(--fit)))}
+}
+@keyframes plusT{
+  0%{opacity:0; transform:translateY(calc(12px*var(--fit)))}
+  20%{opacity:1; transform:none}
+  74%{opacity:1}
+  100%{opacity:0}
+}
+@keyframes plusRays{
+  0%{opacity:0; transform:scale(.3) rotate(0)}
+  18%{opacity:.8}
+  100%{opacity:0; transform:scale(1.3) rotate(44deg)}
+}
+/* --tx/--ty נכתבים ב-showPlus כמספרים מוכנים. בכוונה בלי sin()/cos() של
+   CSS: בטאבלט ישן הפונקציות האלה אינן נתמכות והנצנוצים היו קופאים. */
+@keyframes spark{
+  0%{opacity:0; transform:translate(0,0) scale(.4) rotate(0)}
+  12%{opacity:1}
+  100%{opacity:0;
+       transform:translate(calc(var(--tx,0) * 1px * var(--fit)),
+                           calc(var(--ty,0) * 1px * var(--fit))) scale(.3) rotate(260deg)}
+}
+.timer{flex:0 0 auto; display:flex; align-items:center; gap:calc(8px*var(--fit))}
+.timer .btn{padding:calc(9px*var(--fit)) calc(13px*var(--fit)); white-space:nowrap;
+  font-size:max(16px,calc(18px*var(--fit)))}
 .timer__ring{
-  position:relative; width:calc(74px*var(--fit)); height:calc(74px*var(--fit));
-  min-width:56px; min-height:56px;
+  position:relative; width:calc(54px*var(--fit)); height:calc(54px*var(--fit));
+  min-width:44px; min-height:44px;
 }
 .timer__ring svg{width:100%; height:100%; display:block; transform:rotate(-90deg)}
 .timer__track{fill:none; stroke:rgba(168,182,206,.22); stroke-width:7}
@@ -551,15 +944,21 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   display:grid; align-content:start; gap:calc(8px*var(--fit));
   grid-template-columns:repeat(auto-fill,minmax(calc(190px*var(--fit)),1fr));
 }
+/* כל שם ברשימה הוא לוחית מגולפת, והטיה קטנה מתחלפת מונעת מהרשימה
+   להיקרא כטבלה. */
 .person{
   display:flex; align-items:center; gap:calc(10px*var(--fit));
   padding:calc(9px*var(--fit)) calc(12px*var(--fit));
-  border-radius:calc(12px*var(--fit));
-  background:linear-gradient(170deg,#2A3557,#1B2642 50%,#121B30);
-  border:1px solid rgba(217,164,65,.2);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),
-             0 calc(5px*var(--fit)) calc(12px*var(--fit)) rgba(1,4,10,.45);
+  border-radius:calc(14px*var(--fit));
+  background:linear-gradient(170deg,#32416E,#1B2642 50%,#101A2E);
+  border:var(--edge) solid rgba(255,194,74,.26);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.14),
+             inset 0 calc(-3px*var(--fit)) calc(8px*var(--fit)) rgba(0,0,0,.4),
+             0 calc(4px*var(--fit)) 0 #070C16,
+             0 calc(8px*var(--fit)) calc(14px*var(--fit)) rgba(1,4,10,.45);
 }
+.person:nth-child(odd){transform:rotate(-.45deg)}
+.person:nth-child(even){transform:rotate(.4deg)}
 .person__name{
   font-size:max(18px,calc(22px*var(--fit))); font-weight:700; min-width:0;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
@@ -585,14 +984,18 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
 /* כרטיס צוות — אותו עצם כמו הקלף, בקטן */
 .team{
   position:relative; display:flex; flex-direction:column; gap:calc(8px*var(--fit));
-  padding:calc(15px*var(--fit)); border-radius:calc(16px*var(--fit));
+  padding:calc(15px*var(--fit)); border-radius:calc(18px*var(--fit));
   background:
-    radial-gradient(120% 60% at 50% -6%, rgba(255,205,130,.14), transparent 62%),
-    linear-gradient(168deg,#2A3350,#202940 40%,#161D2F);
-  border:1px solid rgba(242,211,152,.38);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),
-             0 calc(14px*var(--fit)) calc(30px*var(--fit)) rgba(1,4,10,.52);
+    radial-gradient(120% 60% at 50% -6%, rgba(255,205,130,.2), transparent 62%),
+    linear-gradient(168deg,#31406A,#222B45 40%,#141A2A);
+  border:var(--edge) solid rgba(255,224,160,.5);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.13),
+             inset 0 calc(-5px*var(--fit)) calc(13px*var(--fit)) rgba(0,0,0,.42),
+             0 calc(8px*var(--fit)) 0 rgba(5,9,17,.8),
+             0 calc(18px*var(--fit)) calc(32px*var(--fit)) rgba(1,4,10,.55);
 }
+.team:nth-child(odd){transform:rotate(-.7deg)}
+.team:nth-child(even){transform:rotate(.6deg)}
 .team::after{
   content:''; position:absolute; inset-inline:calc(14px*var(--fit)); top:0;
   height:calc(2px*var(--fit));
@@ -618,25 +1021,54 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   gap:calc(12px*var(--fit)); justify-content:center; max-width:calc(760px*var(--fit));
   width:100%; margin:0 auto}
 .panel{
-  padding:calc(14px*var(--fit)) calc(18px*var(--fit)); border-radius:calc(16px*var(--fit));
-  background:linear-gradient(170deg,rgba(38,50,80,.82),rgba(14,22,40,.82));
-  border:1px solid rgba(217,164,65,.26);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),
-             0 calc(10px*var(--fit)) calc(24px*var(--fit)) rgba(1,4,10,.42);
+  position:relative;
+  padding:calc(14px*var(--fit)) calc(18px*var(--fit)); border-radius:calc(18px*var(--fit));
+  background:linear-gradient(170deg,rgba(44,60,98,.9),rgba(11,19,36,.92));
+  border:var(--edge) solid rgba(255,194,74,.3);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.12),
+             inset 0 calc(-5px*var(--fit)) calc(12px*var(--fit)) rgba(0,0,0,.4),
+             0 calc(7px*var(--fit)) 0 rgba(5,9,17,.7),
+             0 calc(16px*var(--fit)) calc(30px*var(--fit)) rgba(1,4,10,.5);
   display:flex; flex-direction:column; gap:calc(8px*var(--fit));
 }
-.panel--warn{border-color:rgba(224,105,122,.5); background:rgba(224,105,122,.08)}
+.panel--warn{border-color:rgba(240,86,110,.65);
+  background:linear-gradient(170deg,rgba(92,26,40,.9),rgba(32,9,16,.92))}
 .panel ul{margin:0; padding-inline-start:calc(22px*var(--fit));
   font-size:max(16px,calc(19px*var(--fit))); color:var(--ivory); line-height:1.5}
 
 /* --- חשיפת קטע מגילה -------------------------------------------------- */
 .overlay{
   position:fixed; inset:0; z-index:40; display:flex; align-items:center; justify-content:center;
-  padding:calc(26px*var(--fit)) calc(18px*var(--fit)); background:rgba(3,7,16,.94);
+  padding:calc(26px*var(--fit)) calc(18px*var(--fit)); background:rgba(3,7,16,.9);
 }
+/* הרגע הגדול חייב להיראות מרווח: זר קרניים מסתובב מאחורי המגילה הנפרשת,
+   שלא נדלק באף רגע אחר במשחק. */
+.overlay__rays{
+  position:absolute; top:50%; left:50%;
+  width:min(170vh,170vw); height:min(170vh,170vw);
+  margin-top:min(-85vh,-85vw); margin-left:min(-85vh,-85vw);
+  pointer-events:none; opacity:0;
+  animation:sceneRays 1.4s cubic-bezier(.16,.84,.26,1) both, sceneSpin 48s linear 1.4s infinite;
+}
+.overlay__rays svg{width:100%; height:100%; display:block}
+@keyframes sceneRays{from{opacity:0; transform:scale(.55)}to{opacity:.5; transform:scale(1)}}
+@keyframes sceneSpin{from{transform:scale(1) rotate(0)}to{transform:scale(1) rotate(360deg)}}
+/* הילד שמספר, בגובה מלא בצד המגילה. זה הרגע שבו הוא מדבר. */
+.overlay__teller{
+  position:absolute; bottom:0; inset-inline-start:calc(-18px*var(--fit));
+  width:calc(132px*var(--fit)); height:calc(230px*var(--fit));
+  pointer-events:none; z-index:3;
+  animation:tellerIn .9s cubic-bezier(.16,.84,.26,1) .2s both;
+}
+.overlay__teller svg{width:100%; height:100%; display:block; overflow:visible}
+@keyframes tellerIn{
+  from{opacity:0; transform:translateY(calc(40px*var(--fit))) rotate(-5deg)}
+  to{opacity:1; transform:none}
+}
+@media (max-width:760px){.overlay__teller{display:none}}
 /* הרגע הגדול: המגילה עצמה נפרשת על המסך — קלף אמיתי בין שני גלילים */
 .overlay__panel{
-  position:relative;
+  position:relative; z-index:2;
   width:min(calc(900px*var(--fit)),96%); max-height:92%;
   display:flex; flex-direction:column; gap:calc(9px*var(--fit));
   padding:calc(24px*var(--fit)) calc(30px*var(--fit));
@@ -661,9 +1093,14 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
 }
 .overlay__panel::before{top:calc(-13px*var(--fit))}
 .overlay__panel::after{bottom:calc(-13px*var(--fit))}
+/* המגילה נפרשת באמת: מגובה כמעט אפס, בקפיצה קטנה מעל היעד ובהטיה
+   שמתיישרת — לא תיבה שעולה ב-fade. */
 @keyframes unseal{
-  from{transform:translateY(calc(26px*var(--fit))) scale(.9); opacity:0}
-  to{transform:none; opacity:1}
+  0%{transform:scaleY(.04) rotate(-1.6deg); opacity:0}
+  22%{opacity:1}
+  62%{transform:scaleY(1.04) rotate(.7deg)}
+  82%{transform:scaleY(.985) rotate(-.3deg)}
+  100%{transform:none; opacity:1}
 }
 .overlay__kicker{
   font-size:max(16px,calc(19px*var(--fit))); font-weight:700; color:#8A6228;
@@ -697,14 +1134,15 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   display:flex; flex-direction:column; min-height:0; gap:calc(8px*var(--fit))}
 .winner{
   position:relative; padding:calc(15px*var(--fit)) calc(18px*var(--fit));
-  border-radius:calc(16px*var(--fit));
+  border-radius:calc(18px*var(--fit)); transform:rotate(-.5deg);
   background:
-    radial-gradient(90% 120% at 50% -20%, rgba(255,214,140,.3), transparent 68%),
-    linear-gradient(176deg,rgba(242,211,152,.2),rgba(217,164,65,.06));
-  border:1px solid var(--gold); text-align:center;
-  box-shadow:inset 0 1px 0 rgba(255,243,214,.35),
-             0 calc(12px*var(--fit)) calc(30px*var(--fit)) rgba(1,4,10,.5),
-             0 0 calc(44px*var(--fit)) rgba(217,164,65,.18);
+    radial-gradient(90% 120% at 50% -20%, rgba(255,214,140,.38), transparent 68%),
+    linear-gradient(176deg,rgba(255,224,160,.26),rgba(255,194,74,.08));
+  border:calc(4px*var(--fit)) solid var(--gold); text-align:center;
+  box-shadow:inset 0 calc(3px*var(--fit)) 0 rgba(255,250,230,.45),
+             0 calc(9px*var(--fit)) 0 rgba(110,68,9,.9),
+             0 calc(20px*var(--fit)) calc(34px*var(--fit)) rgba(1,4,10,.55),
+             0 0 calc(56px*var(--fit)) rgba(255,194,74,.26);
 }
 .winner__k{font-size:max(16px,calc(20px*var(--fit))); color:var(--gold); font-weight:800}
 .winner__n{
@@ -715,35 +1153,44 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
 .table{display:flex; flex-direction:column; gap:calc(6px*var(--fit)); min-height:0; overflow:auto}
 .trow{
   display:flex; align-items:center; gap:calc(10px*var(--fit));
-  padding:calc(10px*var(--fit)) calc(13px*var(--fit)); border-radius:calc(11px*var(--fit));
-  background:linear-gradient(170deg,rgba(42,53,87,.85),rgba(18,27,48,.85));
-  border:1px solid rgba(217,164,65,.18);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),
-             0 calc(4px*var(--fit)) calc(10px*var(--fit)) rgba(1,4,10,.4);
+  padding:calc(10px*var(--fit)) calc(13px*var(--fit)); border-radius:calc(13px*var(--fit));
+  background:linear-gradient(170deg,rgba(50,65,110,.9),rgba(16,26,46,.9));
+  border:var(--edge) solid rgba(255,194,74,.22);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.11),
+             0 calc(4px*var(--fit)) 0 #070C16,
+             0 calc(8px*var(--fit)) calc(13px*var(--fit)) rgba(1,4,10,.4);
   font-size:max(18px,calc(22px*var(--fit))); font-weight:700;
 }
 .trow--top{
-  border-color:var(--gold);
-  background:linear-gradient(170deg,rgba(217,164,65,.22),rgba(217,164,65,.07));
-  box-shadow:inset 0 1px 0 rgba(255,243,214,.3),
-             0 0 calc(22px*var(--fit)) rgba(217,164,65,.22);
+  border-color:var(--gold); transform:rotate(-.5deg) scale(1.015);
+  background:linear-gradient(170deg,rgba(255,194,74,.3),rgba(255,194,74,.08));
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,250,230,.4),
+             0 0 calc(28px*var(--fit)) rgba(255,194,74,.3),
+             0 calc(5px*var(--fit)) 0 #6E4409;
 }
 .trow b{margin-inline-start:auto; font-size:max(20px,calc(28px*var(--fit))); font-variant-numeric:tabular-nums}
-.stars{list-style:none; margin:0; padding:0; min-height:0; overflow:auto;
+/* flex:1 1 0 הוא מה שהופך את overflow:auto לאפקטיבי: בלעדיו הרשימה
+   נמדדת לפי תוכנה, הטור גדל מעבר למסך ושורות נחתכות בתחתית במקום
+   להיגלל בתוך התיבה. נדרש כאן במיוחד במצב מנוקד, שבו כל שורה גבוהה
+   יותר ושמונה רגעים מסומנים הם מצב שולחן רגיל לגמרי. */
+.stars{list-style:none; margin:0; padding:0; flex:1 1 0; min-height:0; overflow:auto;
   display:flex; flex-direction:column; gap:calc(6px*var(--fit))}
 .stars li{
-  padding:calc(10px*var(--fit)) calc(13px*var(--fit)); border-radius:calc(11px*var(--fit));
-  background:linear-gradient(170deg,rgba(255,159,67,.16),rgba(255,159,67,.05));
-  border:1px solid rgba(255,159,67,.2); border-inline-start:3px solid var(--flame);
-  box-shadow:0 calc(4px*var(--fit)) calc(10px*var(--fit)) rgba(1,4,10,.35);
+  padding:calc(10px*var(--fit)) calc(13px*var(--fit)); border-radius:calc(13px*var(--fit));
+  background:linear-gradient(170deg,rgba(255,138,43,.22),rgba(255,138,43,.06));
+  border:calc(2px*var(--fit)) solid rgba(255,138,43,.34);
+  border-inline-start:calc(6px*var(--fit)) solid var(--flame);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,210,160,.2),
+             0 calc(5px*var(--fit)) calc(11px*var(--fit)) rgba(1,4,10,.4);
   font-size:max(16px,calc(20px*var(--fit))); line-height:1.4; white-space:pre-line;
 }
 .empty{font-size:max(16px,calc(19px*var(--fit))); color:var(--muted)}
 
-/* --- רצף הפתיחה: המגילה נמצאת ------------------------------------------
+/* --- רצף הפתיחה: המגילה נפרשת ------------------------------------------
    אין וידאו ואין קובץ חיצוני — הכול SVG בקו אחד ואנימציות CSS. הרצף נפתח
-   בנקודת אור אחת בחלל חשוך, מגלה צנצנת חרס חתומה, שובר את החותם, מרים
-   ממנה מגילה מגולגלת, פורש אותה ומסיים בשם המשחק. 8.4 שניות.
+   בנקודת אור אחת בחלל חשוך, שני גלילי עץ נכנסים מהצדדים, הקלף נפרש
+   ביניהם, האותיות מופיעות שורה-שורה, והכול נפתר לשם המשחק. 5.6 שניות.
+   אין כאן תגלית מומצאת: מגילה נפרשת וזה הכול.
    כל האנימציות תלויות במחלקה .go, ולכן הסרה והחזרה שלה מריצות את הרצף
    מחדש — זה מה שמאפשר הקרנה חוזרת מהתפריט. ---------------------------- */
 .intro{
@@ -783,27 +1230,24 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round;
 }
 /* --- שלבי הרצף -------------------------------------------------------- */
-.intro .i-glow,.intro .i-spark,.intro .i-jar,.intro .i-roll,
-.intro .i-sheet,.intro .i-rollerL,.intro .i-rollerR,.intro .i-ink,
-.intro .i-seal-a,.intro .i-seal-b{opacity:0}
-.intro.go .i-spark  {animation:iSpark 1.5s ease-out .15s both}
-.intro.go .i-glow   {animation:iGlow 7.6s ease-in-out .15s both}
-.intro.go .i-jar    {animation:iJar 1.6s ease-out 1.0s both}
-.intro.go .i-seal-a {animation:iSealA 1.5s cubic-bezier(.3,.1,.2,1) 2.5s both}
-.intro.go .i-seal-b {animation:iSealB 1.5s cubic-bezier(.3,.1,.2,1) 2.6s both}
-.intro.go .i-roll   {animation:iRoll 2.0s cubic-bezier(.3,.7,.2,1) 3.9s both}
-.intro.go .i-jarOut {animation:iFadeOut 1.1s ease-in 5.1s both}
-.intro.go .i-sheet  {animation:iUnroll 1.7s cubic-bezier(.26,.9,.3,1) 5.2s both}
-.intro.go .i-rollerL{animation:iRodL 1.7s cubic-bezier(.26,.9,.3,1) 5.2s both}
-.intro.go .i-rollerR{animation:iRodR 1.7s cubic-bezier(.26,.9,.3,1) 5.2s both}
+.intro .i-glow,.intro .i-spark,
+.intro .i-sheet,.intro .i-rollerL,.intro .i-rollerR,.intro .i-ink{opacity:0}
+.intro.go .i-spark  {animation:iSpark 1.3s ease-out .15s both}
+.intro.go .i-glow   {animation:iGlow 5.0s ease-in-out .15s both}
+.intro.go .i-sheet  {animation:iUnroll 1.8s cubic-bezier(.26,.9,.3,1) 1.0s both}
+.intro.go .i-rollerL{animation:iRodL 1.8s cubic-bezier(.26,.9,.3,1) 1.0s both}
+.intro.go .i-rollerR{animation:iRodR 1.8s cubic-bezier(.26,.9,.3,1) 1.0s both}
 .intro.go .i-ink    {animation:iInk .55s ease-out both}
-.intro.go .i-ink:nth-of-type(1){animation-delay:6.1s}
-.intro.go .i-ink:nth-of-type(2){animation-delay:6.26s}
-.intro.go .i-ink:nth-of-type(3){animation-delay:6.42s}
-.intro.go .i-ink:nth-of-type(4){animation-delay:6.58s}
-.intro.go .i-ink:nth-of-type(5){animation-delay:6.74s}
-.intro.go .i-stage  {animation:iFadeOut 1.0s ease-in 7.0s both}
-.intro.go .intro__title{animation:iTitle 1.5s cubic-bezier(.2,.8,.3,1) 7.1s both}
+.intro.go .i-ink:nth-of-type(1){animation-delay:2.30s}
+.intro.go .i-ink:nth-of-type(2){animation-delay:2.52s}
+.intro.go .i-ink:nth-of-type(3){animation-delay:2.74s}
+.intro.go .i-ink:nth-of-type(4){animation-delay:2.96s}
+.intro.go .i-ink:nth-of-type(5){animation-delay:3.18s}
+.intro.go .i-stage  {animation:iFadeOut 1.0s ease-in 3.9s both}
+.intro .i-city{opacity:0}
+.intro.go .i-city   {animation:iCity 1.4s ease-out 3.8s both}
+.intro.go .intro__title{animation:iTitle 1.5s cubic-bezier(.2,.8,.3,1) 4.0s both}
+@keyframes iCity{from{opacity:0; transform:translateY(16px)}to{opacity:1; transform:none}}
 
 @keyframes iSpark{
   0%{opacity:0; transform:scale(.2)}
@@ -815,25 +1259,6 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   18%{opacity:.75; transform:scale(.55)}
   46%{opacity:1; transform:scale(1)}
   100%{opacity:.9; transform:scale(1.05)}
-}
-@keyframes iJar{
-  0%{opacity:0; transform:translateY(calc(6px*var(--fit)))}
-  100%{opacity:1; transform:none}
-}
-@keyframes iSealA{
-  0%{opacity:1; transform:none}
-  18%{opacity:1; transform:translate(-2px,-1px) rotate(-5deg)}
-  100%{opacity:0; transform:translate(-46px,-30px) rotate(-54deg)}
-}
-@keyframes iSealB{
-  0%{opacity:1; transform:none}
-  18%{opacity:1; transform:translate(2px,-1px) rotate(5deg)}
-  100%{opacity:0; transform:translate(46px,-26px) rotate(50deg)}
-}
-@keyframes iRoll{
-  0%{opacity:0; transform:translateY(46px)}
-  22%{opacity:1}
-  100%{opacity:1; transform:translateY(-74px)}
 }
 @keyframes iUnroll{
   0%{opacity:0; transform:scaleX(.02)}
@@ -858,20 +1283,246 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
 }
 
 @media (prefers-reduced-motion:reduce){
-  .app::before{animation:none}
-  .seg--next{animation:none}
-  .overlay__panel{animation:none}
-  .mline--new{animation:none}
-  .btn,.seg,.mline,.timer__arc{transition:none}
+  .world__bloom,.seg--next,.overlay__panel,.mline--new{animation:none}
+  /* ה-"+N" עדיין מוצג — הוא מידע, לא קישוט — אבל בלי תנועה בכלל */
+  .plus.go .plus__n,.plus.go .plus__t{animation:none; opacity:1; transform:none}
   /* הפתיחה מוצגת כפריים אחד נייח — שם המשחק בלבד, בלי שום תנועה */
   .intro *,.intro.go *{animation:none!important; transition:none!important}
   .intro .i-stage{opacity:0}
   .intro .intro__title{opacity:1; transform:translateY(-50%)}
+  .btn,.seg,.mline,.timer__arc,.chip,.w-win,.w-tint,.w-boy,
+  .w-smoke,.w-spears,.w-stone,.w-cave,.w-brothers,.w-elephants,.w-lampbig{transition:none}
+  /* העולם נשאר מצויר במלואו, פשוט קופא: כוכבים, להבה ועשן בלי תנועה */
+  /* !important כאן אינו קיצור דרך: כללי הלהבה והעשן ממוקדים לפי
+     data-act ולכן ספציפיים יותר מהכלל הזה, ובלעדיו הם היו גוברים. */
+  .w-stars--a,.w-stars--b,.w-stars--c,.w-flame,.w-smoke path{animation:none!important; opacity:.7}
+  .world[data-act="6"] .w-wins > *{animation:none!important; opacity:.95}
+  /* המשוב האנרגטי הופך לשינוי מצב מיידי: הקרניים, הנצנוצים והפעימות
+     נעלמים, והמידע (המספר, הסך החדש, השורות שנפרשו) נשאר במקומו. */
+  .plus__rays,.plus__sparks{display:none}
+  .plus.go .plus__rays,.plus.go.plus--big .plus__sparks i{animation:none; opacity:0}
+  .chip--scored::after{display:none}
+  .chip--scored .chip__score{animation:none}
+  .mline--new{animation-delay:0s!important; opacity:1; transform:none}
+  .parch--unroll{animation:none}
+  .overlay__rays{animation:none; opacity:.28}
+  .overlay__teller{animation:none; opacity:1; transform:none}
+  .overlay__panel{opacity:1; transform:none}
 }
 </style>
 </head>
 <body>
 <div class="app">
+
+  <!-- ===== העולם המצויר ==============================================
+       ירושלים בלילה בשלוש שכבות עומק, הכול SVG בקו אחד בתוך הקובץ.
+       data-act (1..6) מתחלף לפי הסצנה שהמגילה נמצאת בה, ומחליף אביזרים:
+       1 הלילה השקט · 2 הגזרות (חלונות כבים, עשן) · 3 החרב והמצבה
+       4 המערה וחמשת האחים · 5 הפילים · 6 הפך — החלונות נדלקים אחד-אחד.
+       הילד שמספר עומד על החומה הקדמית, בפס שמתפנה בתחתית המסך. ------ -->
+  <div class="world" id="world" data-act="1" aria-hidden="true">
+    <svg class="world__svg" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="wg-sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0"   stop-color="#04070F"/>
+          <stop offset=".42" stop-color="#0A1430"/>
+          <stop offset=".74" stop-color="#16243E"/>
+          <stop offset="1"   stop-color="#2B2838"/>
+        </linearGradient>
+        <radialGradient id="wg-horizon" cx="50%" cy="100%" r="72%">
+          <stop offset="0"   stop-color="#FFB45C" stop-opacity=".42"/>
+          <stop offset=".45" stop-color="#C9711F" stop-opacity=".15"/>
+          <stop offset="1"   stop-color="#C9711F" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="wg-lamp" cx="50%" cy="50%" r="50%">
+          <stop offset="0"   stop-color="#FFE7B0" stop-opacity=".85"/>
+          <stop offset=".38" stop-color="#FFB45C" stop-opacity=".32"/>
+          <stop offset="1"   stop-color="#FF8A2B" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- שכבה רחוקה: שמיים, כוכבים, ירח, זוהר אופק -->
+      <rect x="0" y="0" width="1200" height="760" fill="url(#wg-sky)"/>
+      <g class="w-stars">
+        <g class="w-stars--a">
+          <circle cx="78"  cy="62"  r="1.8"/><circle cx="212" cy="128" r="1.4"/>
+          <circle cx="356" cy="48"  r="2.1"/><circle cx="498" cy="150" r="1.3"/>
+          <circle cx="640" cy="80"  r="1.7"/><circle cx="782" cy="42"  r="1.5"/>
+          <circle cx="908" cy="158" r="1.9"/><circle cx="1136" cy="96" r="1.4"/>
+        </g>
+        <g class="w-stars--b">
+          <circle cx="146" cy="196" r="1.5"/><circle cx="284" cy="86"  r="2"/>
+          <circle cx="430" cy="214" r="1.3"/><circle cx="566" cy="40"  r="1.6"/>
+          <circle cx="702" cy="190" r="1.9"/><circle cx="848" cy="104" r="1.4"/>
+          <circle cx="990" cy="56"  r="1.7"/><circle cx="1088" cy="206" r="1.5"/>
+        </g>
+        <g class="w-stars--c">
+          <circle cx="40"  cy="140" r="1.3"/><circle cx="252" cy="252" r="1.6"/>
+          <circle cx="392" cy="120" r="1.4"/><circle cx="604" cy="246" r="1.8"/>
+          <circle cx="736" cy="128" r="1.3"/><circle cx="880" cy="238" r="1.5"/>
+          <circle cx="1024" cy="150" r="2"/><circle cx="1168" cy="38" r="1.4"/>
+        </g>
+      </g>
+      <g class="w-moon">
+        <circle cx="1048" cy="92" r="34" fill="#F6E7C4" opacity=".82"/>
+        <circle cx="1034" cy="82" r="30" fill="#060B1A" opacity=".92"/>
+      </g>
+      <rect x="0" y="300" width="1200" height="460" fill="url(#wg-horizon)"/>
+
+      <!-- שכבה רחוקה 2: ההר והמקדש -->
+      <g class="w-far">
+        <path d="M0 476 L130 436 L258 458 L384 408 L470 428 L556 384 L706 374
+                 L826 410 L944 388 L1062 424 L1200 404 L1200 760 L0 760 Z"/>
+        <rect x="542" y="334" width="142" height="44" rx="3"/>
+        <path d="M534 336 L613 302 L692 336 Z"/>
+        <rect x="556" y="340" width="9" height="40"/><rect x="584" y="340" width="9" height="40"/>
+        <rect x="632" y="340" width="9" height="40"/><rect x="660" y="340" width="9" height="40"/>
+        <rect x="600" y="354" width="26" height="26" rx="2"/>
+      </g>
+      <!-- המערה שמחוץ לעיר (מערכה 4) -->
+      <g class="w-cave" fill="#02050B">
+        <path d="M118 462 q34 -48 68 0 z"/>
+        <path d="M118 462 q34 -48 68 0 l0 14 l-68 0 z"/>
+      </g>
+      <!-- עשן מההר (מערכה 2) -->
+      <g class="w-smoke">
+        <path d="M596 336 q-20 -36 4 -64 q22 -24 6 -52 l16 0 q14 32 -6 56 q-20 26 0 60 z"/>
+        <path d="M624 336 q-16 -30 2 -54 q18 -20 6 -42 l13 0 q10 26 -6 46 q-16 22 0 50 z"/>
+        <path d="M572 336 q-14 -26 2 -46 q14 -18 4 -36 l12 0 q9 22 -5 40 q-14 18 0 42 z"/>
+      </g>
+
+      <!-- שכבת אמצע: קו הגגות -->
+      <g class="w-mid">
+        <path d="M0 760 L0 562 L70 562 L70 520 L152 520 L152 548 L232 548 L232 500
+                 L302 500 L302 536 L372 536 L372 490 L452 490 L452 530 L522 530
+                 L522 504 L602 504 L602 540 L682 540 L682 496 L762 496 L762 534
+                 L842 534 L842 506 L922 506 L922 546 L1002 546 L1002 512 L1082 512
+                 L1082 552 L1200 552 L1200 760 Z"/>
+        <ellipse cx="192" cy="548" rx="36" ry="26"/>
+        <ellipse cx="562" cy="504" rx="30" ry="23"/>
+        <ellipse cx="882" cy="506" rx="28" ry="21"/>
+        <rect x="186" y="498" width="12" height="26" rx="6"/>
+      </g>
+      <!-- חלונות: הן שנדלקות אחת-אחת ברצף הפך -->
+      <g class="w-wins">
+        <rect class="w-win" style="--k:0"  x="24"  y="596" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:1"  x="92"  y="556" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:2"  x="170" y="594" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:3"  x="250" y="536" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:4"  x="318" y="572" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:5"  x="392" y="524" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:6"  x="470" y="566" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:7"  x="540" y="542" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:8"  x="620" y="578" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:9"  x="700" y="532" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:10" x="780" y="570" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:11" x="858" y="544" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:12" x="940" y="582" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:13" x="1018" y="548" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:14" x="1096" y="588" width="16" height="22" rx="3"/>
+        <rect class="w-win" style="--k:15" x="1152" y="596" width="16" height="22" rx="3"/>
+      </g>
+
+      <!-- חמשת האחים על הגג (מערכה 4) -->
+      <g class="w-brothers" fill="#05090F">
+        <circle cx="300" cy="518" r="7"/><path d="M292 528 l16 0 l4 32 l-24 0 z"/>
+        <circle cx="332" cy="514" r="7"/><path d="M324 524 l16 0 l4 36 l-24 0 z"/>
+        <circle cx="364" cy="510" r="7"/><path d="M356 520 l16 0 l4 40 l-24 0 z"/>
+        <circle cx="396" cy="514" r="7"/><path d="M388 524 l16 0 l4 36 l-24 0 z"/>
+        <circle cx="428" cy="518" r="7"/><path d="M420 528 l16 0 l4 32 l-24 0 z"/>
+      </g>
+      <!-- חניתות וקסדות (מערכות 3 ו-5) -->
+      <g class="w-spears" fill="#05090F" stroke="#05090F" stroke-width="5">
+        <path d="M700 646 L700 548"/><path d="M742 646 L742 532"/>
+        <path d="M784 646 L784 556"/><path d="M826 646 L826 538"/>
+        <path d="M868 646 L868 560"/><path d="M910 646 L910 544"/>
+        <g stroke="none">
+          <path d="M694 548 l6 -22 l6 22 z"/><path d="M736 532 l6 -22 l6 22 z"/>
+          <path d="M778 556 l6 -22 l6 22 z"/><path d="M820 538 l6 -22 l6 22 z"/>
+          <path d="M862 560 l6 -22 l6 22 z"/><path d="M904 544 l6 -22 l6 22 z"/>
+        </g>
+      </g>
+      <!-- הפילים על האופק (מערכה 5) -->
+      <g class="w-elephants" fill="#05090F">
+        <g transform="translate(860 600)">
+          <ellipse cx="0" cy="0" rx="62" ry="40"/>
+          <circle cx="58" cy="-12" r="27"/>
+          <path d="M48 -34 q30 -16 36 10 q4 20 -12 24 q-10 2 -10 -10 q0 -14 -14 -14 z"/>
+          <path d="M78 4 q16 10 12 32 q-2 16 -14 22 q-9 4 -11 -5 q-2 -8 6 -12 q8 -5 7 -18 z"/>
+          <path d="M70 12 q18 4 24 16 q-14 -2 -24 -8 z"/>
+          <rect x="-50" y="34" width="17" height="38" rx="7"/>
+          <rect x="-16" y="34" width="17" height="38" rx="7"/>
+          <rect x="18" y="34" width="17" height="38" rx="7"/>
+          <rect x="42" y="30" width="16" height="40" rx="7"/>
+          <path d="M-60 -16 q-18 10 -6 26 q8 10 14 2 z"/>
+        </g>
+        <g transform="translate(1092 628) scale(.72)">
+          <ellipse cx="0" cy="0" rx="62" ry="40"/>
+          <circle cx="58" cy="-12" r="27"/>
+          <path d="M48 -34 q30 -16 36 10 q4 20 -12 24 q-10 2 -10 -10 q0 -14 -14 -14 z"/>
+          <path d="M78 4 q16 10 12 32 q-2 16 -14 22 q-9 4 -11 -5 q-2 -8 6 -12 q8 -5 7 -18 z"/>
+          <rect x="-50" y="34" width="17" height="38" rx="7"/>
+          <rect x="-16" y="34" width="17" height="38" rx="7"/>
+          <rect x="18" y="34" width="17" height="38" rx="7"/>
+          <rect x="42" y="30" width="16" height="40" rx="7"/>
+          <path d="M-60 -16 q-18 10 -6 26 q8 10 14 2 z"/>
+        </g>
+      </g>
+
+      <!-- שכבה קדמית: החומה שעליה הילד עומד -->
+      <g class="w-near">
+        <path d="M0 676 L1200 676 L1200 760 L0 760 Z"/>
+        <path d="M0 652 L34 652 L34 676 L0 676 Z M60 652 L94 652 L94 676 L60 676 Z
+                 M120 652 L154 652 L154 676 L120 676 Z M180 652 L214 652 L214 676 L180 676 Z
+                 M240 652 L274 652 L274 676 L240 676 Z M300 652 L334 652 L334 676 L300 676 Z
+                 M360 652 L394 652 L394 676 L360 676 Z M420 652 L454 652 L454 676 L420 676 Z
+                 M480 652 L514 652 L514 676 L480 676 Z M540 652 L574 652 L574 676 L540 676 Z
+                 M600 652 L634 652 L634 676 L600 676 Z M660 652 L694 652 L694 676 L660 676 Z
+                 M720 652 L754 652 L754 676 L720 676 Z M780 652 L814 652 L814 676 L780 676 Z
+                 M840 652 L874 652 L874 676 L840 676 Z M900 652 L934 652 L934 676 L900 676 Z
+                 M960 652 L994 652 L994 676 L960 676 Z M1020 652 L1054 652 L1054 676 L1020 676 Z
+                 M1080 652 L1114 652 L1114 676 L1080 676 Z M1140 652 L1174 652 L1174 676 L1140 676 Z"/>
+      </g>
+      <!-- המצבה ששמה מקבי (מערכה 3) -->
+      <g class="w-stone" fill="#0B1222">
+        <circle cx="1006" cy="614" r="46" fill="url(#wg-lamp)" opacity=".35"/>
+        <rect x="978" y="628" width="58" height="24" rx="5"/>
+        <rect x="984" y="606" width="46" height="24" rx="5"/>
+        <rect x="990" y="584" width="34" height="24" rx="5"/>
+        <rect x="996" y="566" width="22" height="20" rx="5"/>
+      </g>
+      <!-- הפך — מערכה 6. הלהבה היא האובייקט היחיד שזז כאן בלי הפסקה. -->
+      <g class="w-lampbig">
+        <circle cx="1024" cy="596" r="92" fill="url(#wg-lamp)"/>
+        <path d="M988 652 q-10 -34 10 -46 q-10 -12 2 -18 l48 0 q12 6 2 18 q20 12 10 46 z"
+              fill="#120A04"/>
+        <path d="M1008 606 q-8 -10 -2 -20 q8 -10 2 -22 q18 10 18 26 q0 14 -18 16 z"
+              class="w-flame"/>
+      </g>
+
+      <rect class="w-tint" x="0" y="0" width="1200" height="760"/>
+    </svg>
+    <div class="world__bloom"></div>
+    <div class="world__veil"></div>
+    <!-- הילד שמספר.
+         הוא יושב *מחוץ* ל-SVG של העולם ולא בתוכו, וזה שיקול מדיד ולא
+         טעם: ה-SVG נפרס ב-slice, והחיתוך האופקי שלו תלוי ביחס המסך —
+         במסך צר (390 רוחב) הקצה השמאלי של ה-viewBox נחתך לגמרי, והילד
+         היה נעלם. כאלמנט ממוקם הוא תמיד בפינה השמאלית התחתונה, בפס
+         שהגליל מפנה לו, בכל אחד מהמסכים. -->
+    <div class="w-boy" aria-hidden="true">
+      <svg viewBox="0 0 110 140">
+        <circle class="w-sil" cx="54" cy="24" r="20"/>
+        <path class="w-sil" d="M34 48 q20 -9 40 0 l7 58 l-2 34 l-50 0 l-2 -34 z"/>
+        <path class="w-sil" d="M31 53 l-11 44 l10 4 l12 -41 z"/>
+        <path class="w-sil" d="M77 53 l12 40 l-9 4 l-13 -37 z"/>
+        <circle cx="88" cy="106" r="17" fill="url(#wg-lamp)"/>
+        <path class="w-sil" d="M81 96 l14 0 l3 16 l-20 0 z"/>
+        <path class="w-rim" d="M68 44 q14 -4 12 12 l-5 60 l-7 0 z"/>
+      </svg>
+    </div>
+  </div>
+
   <main class="stage">
 
   <!-- ===== 1. מסך הרכב ================================================= -->
@@ -941,11 +1592,24 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
         </div>
         <p class="lead" id="menu-progress"></p>
         <div class="row">
-          <button class="btn btn--ghost" type="button" onclick="playIntro()">איך נמצאה המגילה</button>
+          <button class="btn btn--ghost" type="button" onclick="playIntro()">רואים את הפתיחה שוב</button>
         </div>
       </div>
       <div class="panel">
         <p class="lead" id="menu-teams-line"></p>
+        <!-- מתג הניקוד יושב כאן, בפאנל ההגדרות של ההורים, ולא על מסך
+             המשחק: ילד לא נתקל בו בטעות באמצע תור, והורה מוצא אותו במקום
+             שבו ממילא מכבים, מדליקים ומוחקים. פאנל קיים ולא חדש — מסך
+             התפריט חייב להיכנס בלי גלילה גם כשאישור המחיקה פתוח. -->
+        <!-- שני המתגים יושבים באותה שורה בכוונה: מסך התפריט חייב להיכנס
+             בלי גלילה גם כשאישור המחיקה פתוח וגם במצב מנוקד. -->
+        <div class="row row--mid" id="nikud-row">
+          <span class="lead" id="nikud-line"></span>
+          <button class="btn btn--ghost" id="nikud-btn" type="button"
+                  aria-pressed="true" onclick="toggleNikud()">ניקוד</button>
+          <button class="btn btn--ghost" id="sound-btn" type="button"
+                  aria-pressed="true" onclick="toggleSound()">צלילים</button>
+        </div>
         <div class="row">
           <button class="btn btn--ghost" type="button" onclick="goTeams()">הצוותים</button>
           <button class="btn btn--ghost" type="button" onclick="goRoster()">עריכת ההרכב</button>
@@ -999,8 +1663,17 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
           <button class="btn btn--gold btn--big" type="button" onclick="toggleSecret()">גלו לנו</button>
         </div>
       </div>
+      <!-- מצב count: הצוות מבצע, אחד מהמשפחה סופר, והמספר נכנס לכאן -->
+      <div class="tally" id="card-tally" hidden>
+        <label class="tally__l" id="tally-label" for="tally-input">כמה יצא לכם?</label>
+        <input class="input tally__i" id="tally-input" type="number"
+               inputmode="numeric" min="0" step="1" autocomplete="off">
+        <span class="tally__hint" id="tally-hint"></span>
+        <span class="err" id="tally-error" role="alert" aria-live="polite"></span>
+      </div>
       <div class="card__foot">
         <span class="aud" id="card-audience"></span>
+        <span class="worth" id="card-worth"></span>
         <div class="timer" id="card-timer" hidden>
           <div class="timer__ring" id="timer-ring">
             <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -1021,12 +1694,22 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
     </div><!-- /game__main -->
 
     <!-- הגליל שבצד: כל נקודה מוסיפה שורה אחת, בלי להפריע למשחק -->
-    <aside class="megilla" id="megilla-side" aria-label="המגילה שנמצאה">
+    <aside class="megilla" id="megilla-side" aria-label="מגילת אנטיוכוס">
       <span class="roller" aria-hidden="true"></span>
       <div class="parch">
         <div class="megilla__head">
-          <div class="megilla__k" id="megilla-kicker"></div>
-          <div class="megilla__scene" id="megilla-scene"></div>
+          <span class="megilla__teller" aria-hidden="true">
+            <svg viewBox="0 0 34 42">
+              <circle cx="17" cy="8" r="7"/>
+              <path d="M10 17 q7 -3 14 0 l2 15 l-1 10 l-16 0 l-1 -10 z"/>
+              <path d="M9 18 l-4 12 l3 1 l4 -11 z"/>
+              <path d="M25 18 l4 11 l-3 2 l-5 -10 z"/>
+            </svg>
+          </span>
+          <div class="megilla__headtxt">
+            <div class="megilla__k" id="megilla-kicker"></div>
+            <div class="megilla__scene" id="megilla-scene"></div>
+          </div>
         </div>
         <ol class="mlines" id="megilla-lines" aria-live="polite" aria-relevant="additions"></ol>
         <div class="megilla__note" id="megilla-legend" hidden>
@@ -1069,10 +1752,11 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
 
   </main>
 
-  <!-- ===== רצף הפתיחה: המגילה נמצאת ==================================
+  <!-- ===== רצף הפתיחה: המגילה נפרשת ==================================
        SVG בקו אחד ואנימציות CSS בלבד — אין וידאו, אין תמונה, אין קובץ
-       חיצוני. מוצג אוטומטית רק בהפעלה הראשונה (S.introSeen), וניתן
-       להקרנה חוזרת מהתפריט. כפתור הדילוג גלוי מהרגע הראשון. -------- -->
+       חיצוני. אין כאן תגלית מומצאת: גלילי עץ נכנסים, הקלף נפרש, האותיות
+       מופיעות, והכול נפתר לשם המשחק. מוצג אוטומטית רק בהפעלה הראשונה
+       (S.introSeen), וניתן להקרנה חוזרת מהתפריט. הדילוג גלוי מיד. -->
   <div class="intro" id="intro" hidden>
     <div class="intro__scene">
       <svg class="intro__svg" viewBox="0 0 440 320" aria-hidden="true">
@@ -1083,18 +1767,6 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
             <stop offset="55%"  stop-color="#D98F32" stop-opacity=".18"/>
             <stop offset="100%" stop-color="#D98F32" stop-opacity="0"/>
           </radialGradient>
-          <linearGradient id="ig-clay" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%"   stop-color="#33200F"/>
-            <stop offset="22%"  stop-color="#7A4D26"/>
-            <stop offset="50%"  stop-color="#B57D4C"/>
-            <stop offset="76%"  stop-color="#6B4120"/>
-            <stop offset="100%" stop-color="#2A1A0B"/>
-          </linearGradient>
-          <linearGradient id="ig-wax" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%"   stop-color="#D06E36"/>
-            <stop offset="55%"  stop-color="#8A3418"/>
-            <stop offset="100%" stop-color="#4E1608"/>
-          </linearGradient>
           <linearGradient id="ig-parch" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%"   stop-color="#F7EDD6"/>
             <stop offset="46%"  stop-color="#EBDCB9"/>
@@ -1111,44 +1783,37 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
 
         <g class="i-stage">
           <!-- 1. חלל חשוך ונקודת אור אחת -->
-          <circle class="i-glow"  cx="220" cy="166" r="150" fill="url(#ig-spark)"/>
-          <circle class="i-spark" cx="220" cy="166" r="3.4" fill="#FFF8E8"/>
+          <circle class="i-glow"  cx="220" cy="160" r="150" fill="url(#ig-spark)"/>
+          <circle class="i-spark" cx="220" cy="160" r="3.4" fill="#FFF8E8"/>
 
-          <!-- 4. המגילה המגולגלת עולה מתוך הצנצנת (מאחורי גוף הצנצנת) -->
-          <g class="i-roll">
-            <rect x="211" y="150" width="18" height="76" rx="9" fill="url(#ig-parch)"/>
-            <rect x="211" y="150" width="18" height="7"  rx="3.5" fill="url(#ig-wood)"/>
-            <rect x="211" y="219" width="18" height="7"  rx="3.5" fill="url(#ig-wood)"/>
-            <path d="M220 160v56" stroke="rgba(132,94,36,.45)" stroke-width="1.4"/>
-          </g>
-
-          <!-- 2. צנצנת חרס סתומה בשעווה. העטיפה i-jarOut מעמעמת אותה
-               כשהמגילה כבר נפרשת, כדי שהפריים האחרון יהיה המגילה בלבד. -->
-          <g class="i-jarOut"><g class="i-jar">
-            <path d="M198 196h44l8 17c11 23 14 45 6 64-7 18-21 29-36 29s-29-11-36-29c-8-19-5-41 6-64z"
-                  fill="url(#ig-clay)"/>
-            <path d="M194 182h52v15h-52z" fill="url(#ig-clay)"/>
-            <ellipse cx="220" cy="182" rx="26" ry="7" fill="#1A1008"/>
-            <path d="M206 216c-7 17-9 35-4 50" stroke="rgba(255,226,186,.3)"
-                  stroke-width="4" fill="none" stroke-linecap="round"/>
-            <path d="M236 224c5 14 6 29 2 41" stroke="rgba(0,0,0,.3)"
-                  stroke-width="4" fill="none" stroke-linecap="round"/>
-            <!-- 3. החותם נשבר לשניים ועף -->
-            <path class="i-seal-a" d="M220 172a24 10 0 0 0 0 20z" fill="url(#ig-wax)"/>
-            <path class="i-seal-b" d="M220 172a24 10 0 0 1 0 20z" fill="url(#ig-wax)"/>
-          </g></g>
-
-          <!-- 5. הקלף נפרש בין שני גלילים, והאותיות מופיעות -->
+          <!-- 2. שני גלילי עץ נכנסים מהצדדים, הקלף נפרש ביניהם,
+               ואחר כך האותיות מופיעות שורה אחרי שורה -->
           <g>
-            <rect class="i-sheet" x="106" y="52" width="228" height="104" rx="2"
+            <rect class="i-sheet" x="106" y="106" width="228" height="108" rx="2"
                   fill="url(#ig-parch)"/>
-            <g class="i-ink"><rect x="146" y="70"  width="148" height="5" rx="2.5" fill="#3A2810"/></g>
-            <g class="i-ink"><rect x="128" y="88"  width="184" height="5" rx="2.5" fill="#3A2810"/></g>
-            <g class="i-ink"><rect x="152" y="106" width="142" height="5" rx="2.5" fill="#3A2810"/></g>
-            <g class="i-ink"><rect x="128" y="124" width="178" height="5" rx="2.5" fill="#3A2810"/></g>
-            <g class="i-ink"><rect x="176" y="142" width="96"  height="5" rx="2.5" fill="#3A2810"/></g>
-            <rect class="i-rollerL" x="92"  y="42" width="16" height="124" rx="8" fill="url(#ig-wood)"/>
-            <rect class="i-rollerR" x="332" y="42" width="16" height="124" rx="8" fill="url(#ig-wood)"/>
+            <g class="i-ink"><rect x="146" y="126" width="148" height="5" rx="2.5" fill="#3A2810"/></g>
+            <g class="i-ink"><rect x="128" y="146" width="184" height="5" rx="2.5" fill="#3A2810"/></g>
+            <g class="i-ink"><rect x="152" y="166" width="142" height="5" rx="2.5" fill="#3A2810"/></g>
+            <g class="i-ink"><rect x="128" y="186" width="178" height="5" rx="2.5" fill="#3A2810"/></g>
+            <g class="i-ink"><rect x="176" y="200" width="96"  height="5" rx="2.5" fill="#3A2810"/></g>
+            <rect class="i-rollerL" x="92"  y="96" width="16" height="128" rx="8" fill="url(#ig-wood)"/>
+            <rect class="i-rollerR" x="332" y="96" width="16" height="128" rx="8" fill="url(#ig-wood)"/>
+          </g>
+        </g>
+
+        <!-- 3. הקלף נמוג, והעיר שהסיפור קרה בה נשארת מתחת לשם המשחק:
+             קו גגות, חומה, והילד שעומד עליה עם פנס. -->
+        <g class="i-city">
+          <path d="M0 320 L0 268 L36 268 L36 250 L78 250 L78 262 L118 262 L118 240
+                   L158 240 L158 258 L198 258 L198 236 L242 236 L242 256 L282 256
+                   L282 244 L322 244 L322 262 L362 262 L362 248 L404 248 L404 266
+                   L440 266 L440 320 Z" fill="#070C16"/>
+          <path d="M0 296 L440 296 L440 320 L0 320 Z" fill="#04070E"/>
+          <g>
+            <circle cx="352" cy="276" r="8" fill="#04070E"/>
+            <path d="M344 284 q8 -4 16 0 l3 12 l-22 0 z" fill="#04070E"/>
+            <circle cx="366" cy="290" r="7" fill="url(#ig-spark)"/>
+            <path d="M361 286 l7 0 l2 8 l-11 0 z" fill="#1A1206"/>
           </g>
         </g>
       </svg>
@@ -1165,10 +1830,78 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
     </button>
   </div>
 
+  <!-- "+N נקודות · N שורות נחשפו" — נקרא ממטר, חולף מעצמו, לא חוסם כלום.
+       יושב מעל חגיגת הסצנה (z-index 50 מול 40) כדי שלא ייחסם על ידה. -->
+  <div class="plus" id="plus-burst" hidden aria-live="polite">
+    <div class="plus__rays" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <g fill="#FFC24A" fill-opacity=".5">
+          <path d="M100 100 L95 2 L105 2 Z"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(30 100 100)"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(60 100 100)"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(90 100 100)"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(120 100 100)"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(150 100 100)"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(180 100 100)"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(210 100 100)"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(240 100 100)"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(270 100 100)"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(300 100 100)"/>
+          <path d="M100 100 L95 2 L105 2 Z" transform="rotate(330 100 100)"/>
+        </g>
+      </svg>
+    </div>
+    <!-- נצנוצים — נדלקים רק בניקוד של שלוש נקודות ומעלה (plus--big).
+         הכיוונים מחושבים מראש כמספרים, בלי sin()/cos() של CSS. -->
+    <div class="plus__sparks" aria-hidden="true">
+      <i style="--tx:230;--ty:0"></i><i style="--tx:199;--ty:115"></i>
+      <i style="--tx:115;--ty:199"></i><i style="--tx:0;--ty:230"></i>
+      <i style="--tx:-115;--ty:199"></i><i style="--tx:-199;--ty:115"></i>
+      <i style="--tx:-230;--ty:0"></i><i style="--tx:-199;--ty:-115"></i>
+      <i style="--tx:-115;--ty:-199"></i><i style="--tx:0;--ty:-230"></i>
+      <i style="--tx:115;--ty:-199"></i><i style="--tx:199;--ty:-115"></i>
+    </div>
+    <div class="plus__n" id="plus-n"></div>
+    <div class="plus__t" id="plus-t"></div>
+  </div>
+
   <!-- השלמת סצנה — הרגע הגדול, בערך פעם בשבע נקודות.
        חשיפת שורה בודדת לא עוצרת את המשחק; היא נכנסת לגליל שבצד. -->
   <div class="overlay" id="scene-overlay" hidden>
+    <div class="overlay__rays" aria-hidden="true">
+      <svg viewBox="0 0 200 200">
+        <g fill="#FFC24A" fill-opacity=".34">
+          <path d="M100 100 L92 0 L108 0 Z"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(24 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(48 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(72 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(96 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(120 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(144 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(168 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(192 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(216 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(240 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(264 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(288 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(312 100 100)"/>
+          <path d="M100 100 L92 0 L108 0 Z" transform="rotate(336 100 100)"/>
+        </g>
+      </svg>
+    </div>
     <div class="overlay__panel">
+      <!-- הילד שמספר נכנס לרגע הזה. הוא הקול של כל השורות שנפרשו. -->
+      <span class="overlay__teller" aria-hidden="true">
+        <svg viewBox="0 0 130 230">
+          <circle class="w-sil" cx="62" cy="34" r="25"/>
+          <path class="w-sil" d="M37 60 q25 -11 50 0 l9 76 l-3 94 l-62 0 l-3 -94 z"/>
+          <path class="w-sil" d="M34 66 l-14 62 l13 5 l15 -58 z"/>
+          <path class="w-sil" d="M90 66 l15 56 l-12 6 l-16 -52 z"/>
+          <circle cx="104" cy="140" r="21" fill="url(#wg-lamp)"/>
+          <path class="w-sil" d="M96 128 l16 0 l4 20 l-24 0 z"/>
+          <path class="w-rim" d="M79 56 q17 -5 14 15 l-6 84 l-8 0 z"/>
+        </svg>
+      </span>
       <div class="overlay__kicker" id="scene-kicker"></div>
       <h2 class="overlay__title" id="scene-title"></h2>
       <div class="overlay__body">
@@ -1278,98 +2011,255 @@ KESHER.DECKS = {
 
 KESHER.CARDS = [
   // --- זיכרונות משפחתיים (1-10) — הרגש מגיע דרך סיפור, לא דרך הצהרה
-  { id:1,  deck:'memories', text:'ספרו על פעם שנתקעתם יחד במקום שלא תכננתם.' },
-  { id:2,  deck:'memories', text:'ספרו על הפעם שהכי צחקתם בטיול משפחתי.' },
-  { id:3,  deck:'memories', text:'ספרו על פעם שאחד מכם הציל את השני ממצב מביך.' },
-  { id:4,  deck:'memories', text:'מה הדבר הראשון שאתם זוכרים מהבית הקודם?' },
-  { id:5,  deck:'memories', text:'ספרו על ארוחה אחת שהמשפחה לא מפסיקה להזכיר.' },
-  { id:6,  deck:'memories', text:'ספרו על יום שבו משהו השתבש — והיום זה מצחיק.' },
-  { id:7,  deck:'memories', text:'הצעיר שואל: איך נראה היה ערב רגיל אצלנו לפני עשר שנים? הבוגר עונה.' },
-  { id:8,  deck:'memories', text:'ספרו על מתנה שקיבלתם וזוכרים עד היום.' },
-  { id:9,  deck:'memories', text:'ספרו על פעם שפחדתם — וגיליתם שלא היה ממה.' },
-  { id:10, deck:'memories', text:'מה המסורת הקטנה והמוזרה ביותר של המשפחה שלנו?' },
+  { id:1,  deck:'memories',
+    text:'ספרו על פעם שנתקעתם יחד במקום שלא תכננתם.',
+    textNikud:'סַפְּרוּ עַל פַּעַם שֶׁנִּתְקַעְתֶּם יַחַד בְּמָקוֹם שֶׁלֹּא תִּכְנַנְתֶּם.' },
+  { id:2,  deck:'memories',
+    text:'ספרו על הפעם שהכי צחקתם בטיול משפחתי.',
+    textNikud:'סַפְּרוּ עַל הַפַּעַם שֶׁהֲכִי צְחַקְתֶּם בְּטִיּוּל מִשְׁפַּחְתִּי.' },
+  { id:3,  deck:'memories',
+    text:'ספרו על פעם שאחד מכם הציל את השני ממצב מביך.',
+    textNikud:'סַפְּרוּ עַל פַּעַם שֶׁאֶחָד מִכֶּם הִצִּיל אֶת הַשֵּׁנִי מִמַּצָּב מֵבִיךְ.' },
+  { id:4,  deck:'memories',
+    text:'מה הדבר הראשון שאתם זוכרים מהבית הקודם?',
+    textNikud:'מַה הַדָּבָר הָרִאשׁוֹן שֶׁאַתֶּם זוֹכְרִים מֵהַבַּיִת הַקּוֹדֵם?' },
+  { id:5,  deck:'memories',
+    text:'ספרו על ארוחה אחת שהמשפחה לא מפסיקה להזכיר.',
+    textNikud:'סַפְּרוּ עַל אֲרוּחָה אַחַת שֶׁהַמִּשְׁפָּחָה לֹא מַפְסִיקָה לְהַזְכִּיר.' },
+  { id:6,  deck:'memories',
+    text:'ספרו על יום שבו משהו השתבש — והיום זה מצחיק.',
+    textNikud:'סַפְּרוּ עַל יוֹם שֶׁבּוֹ מַשֶּׁהוּ הִשְׁתַּבֵּשׁ — וְהַיּוֹם זֶה מַצְחִיק.' },
+  { id:7,  deck:'memories',
+    text:'הצעיר שואל: איך נראה היה ערב רגיל אצלנו לפני עשר שנים? הבוגר עונה.',
+    textNikud:'הַצָּעִיר שׁוֹאֵל: אֵיךְ נִרְאֶה הָיָה עֶרֶב רָגִיל אֶצְלֵנוּ לִפְנֵי עֶשֶׂר שָׁנִים? הַבּוֹגֵר עוֹנֶה.' },
+  { id:8,  deck:'memories',
+    text:'ספרו על מתנה שקיבלתם וזוכרים עד היום.',
+    textNikud:'סַפְּרוּ עַל מַתָּנָה שֶׁקִּיבַּלְתֶּם וְזוֹכְרִים עַד הַיּוֹם.' },
+  { id:9,  deck:'memories',
+    text:'ספרו על פעם שפחדתם — וגיליתם שלא היה ממה.',
+    textNikud:'סַפְּרוּ עַל פַּעַם שֶׁפְּחַדְתֶּם — וְגִילִּיתֶם שֶׁלֹּא הָיָה מִמָּה.' },
+  { id:10, deck:'memories',
+    text:'מה המסורת הקטנה והמוזרה ביותר של המשפחה שלנו?',
+    textNikud:'מַה הַמָּסוֹרֶת הַקְּטַנָּה וְהַמּוּזָרָה בְּיוֹתֵר שֶׁל הַמִּשְׁפָּחָה שֶׁלָּנוּ?' },
 
   // --- ההומור שלנו (11-20) — חלקם סודיים: הקהל לא אמור לראות
-  { id:11, deck:'humor', text:'הצעיר מחקה בן משפחה בלי לומר את שמו. הקהל מנחש את מי.' },
-  { id:12, deck:'humor', text:'הבוגר מחקה איך אבא עונה לטלפון. הצעיר מנחש מה מצחיק בה.' },
-  { id:13, deck:'humor', text:'הבוגר אומר משפט שבן משפחה אומר כל יום. הקהל מנחש מי.' },
-  { id:14, deck:'humor', text:'הצעיר מחקה איך המשפחה נראית בבוקר של יום ראשון. הבוגר מנחש מי.' },
-  { id:15, deck:'humor', text:'הבוגר משחק סצנה של המשפחה נתקעת בפקק. הצעיר מנחש מה קרה.' },
-  { id:16, deck:'humor', text:'הצעיר מחקה בן משפחה מנסה להפעיל מכשיר חדש. הבוגר מנחש איזה מכשיר.' },
-  { id:17, deck:'humor', text:'הבוגר ממציא פרסומת לחטיף הכי פופולרי בבית. הקהל מצביע אם נקנה.' },
-  { id:18, deck:'humor', text:'הצעיר מחקה את תגובת אמא כשמישהו שוכח לכבות אור. הבוגר מנחש מה קרה.' },
-  { id:19, deck:'humor', text:'שחקו ויכוח משפחתי על מה רואים בטלוויזיה — בלי מילים.' },
-  { id:20, deck:'humor', text:'הבוגר מחקה בן משפחה אוכל מאכל שהוא הכי שונא. הצעיר מנחש מי ומה.' },
+  { id:11, deck:'humor',
+    text:'הצעיר מחקה בן משפחה בלי לומר את שמו. הקהל מנחש את מי.',
+    textNikud:'הַצָּעִיר מְחַקֶּה בֶּן מִשְׁפָּחָה בְּלִי לוֹמַר אֶת שְׁמוֹ. הַקָּהָל מְנַחֵשׁ אֶת מִי.' },
+  { id:12, deck:'humor',
+    text:'הבוגר מחקה איך אבא עונה לטלפון. הצעיר מנחש מה מצחיק בה.',
+    textNikud:'הַבּוֹגֵר מְחַקֶּה אֵיךְ אַבָּא עוֹנֶה לַטֶּלֶפוֹן. הַצָּעִיר מְנַחֵשׁ מַה מַצְחִיק בָּה.' },
+  { id:13, deck:'humor',
+    text:'הבוגר אומר משפט שבן משפחה אומר כל יום. הקהל מנחש מי.',
+    textNikud:'הַבּוֹגֵר אוֹמֵר מִשְׁפָּט שֶׁבֶּן מִשְׁפָּחָה אוֹמֵר כָּל יוֹם. הַקָּהָל מְנַחֵשׁ מִי.' },
+  { id:14, deck:'humor',
+    text:'הצעיר מחקה איך המשפחה נראית בבוקר של יום ראשון. הבוגר מנחש מי.',
+    textNikud:'הַצָּעִיר מְחַקֶּה אֵיךְ הַמִּשְׁפָּחָה נִרְאֵית בַּבּוֹקֶר שֶׁל יוֹם רִאשׁוֹן. הַבּוֹגֵר מְנַחֵשׁ מִי.' },
+  { id:15, deck:'humor',
+    text:'הבוגר משחק סצנה של המשפחה נתקעת בפקק. הצעיר מנחש מה קרה.',
+    textNikud:'הַבּוֹגֵר מְשַׂחֵק סְצֵנָה שֶׁל הַמִּשְׁפָּחָה נִתְקַעַת בִּפְקָק. הַצָּעִיר מְנַחֵשׁ מַה קָרָה.' },
+  { id:16, deck:'humor',
+    text:'הצעיר מחקה בן משפחה מנסה להפעיל מכשיר חדש. הבוגר מנחש איזה מכשיר.',
+    textNikud:'הַצָּעִיר מְחַקֶּה בֶּן מִשְׁפָּחָה מְנַסֶּה לְהַפְעִיל מַכְשִׁיר חָדָשׁ. הַבּוֹגֵר מְנַחֵשׁ אֵיזֶה מַכְשִׁיר.' },
+  { id:17, deck:'humor',
+    text:'הבוגר ממציא פרסומת לחטיף הכי פופולרי בבית. הקהל מצביע אם נקנה.',
+    textNikud:'הַבּוֹגֵר מַמְצִיא פִּרְסוֹמֶת לַחֲטִיף הֲכִי פּוֹפּוּלָרִי בַּבַּיִת. הַקָּהָל מַצְבִּיעַ אִם נִקְנֶה.' },
+  { id:18, deck:'humor',
+    text:'הצעיר מחקה את תגובת אמא כשמישהו שוכח לכבות אור. הבוגר מנחש מה קרה.',
+    textNikud:'הַצָּעִיר מְחַקֶּה אֶת תְּגוּבַת אִמָּא כְּשֶׁמִּישֶׁהוּ שׁוֹכֵחַ לְכַבּוֹת אוֹר. הַבּוֹגֵר מְנַחֵשׁ מַה קָרָה.' },
+  { id:19, deck:'humor',
+    text:'שחקו ויכוח משפחתי על מה רואים בטלוויזיה — בלי מילים.',
+    textNikud:'שַׂחֲקוּ וִיכּוּחַ מִשְׁפַּחְתִּי עַל מַה רוֹאִים בַּטֶּלֶווִיזְיָה — בְּלִי מִילִּים.' },
+  { id:20, deck:'humor',
+    text:'הבוגר מחקה בן משפחה אוכל מאכל שהוא הכי שונא. הצעיר מנחש מי ומה.',
+    textNikud:'הַבּוֹגֵר מְחַקֶּה בֶּן מִשְׁפָּחָה אוֹכֵל מַאֲכָל שֶׁהוּא הֲכִי שׂוֹנֵא. הַצָּעִיר מְנַחֵשׁ מִי וּמַה.' },
 
   // --- מי מכיר את מי (21-30) — כל הקהל מצביע ואז נחשף
-  { id:21, deck:'whoknows', text:'מי במשפחה הכי סביר שיאחר? כולם מצביעים.' },
-  { id:22, deck:'whoknows', text:'מי הכי סביר שיזכור יום הולדת של כולם?' },
-  { id:23, deck:'whoknows', text:'מי הכי סביר שיתחיל לשיר באמצע הארוחה?' },
-  { id:24, deck:'whoknows', text:'מי הכי סביר שייקח את המנה האחרונה?' },
-  { id:25, deck:'whoknows', text:'מי הכי סביר שיתלבש הכי מהר בבוקר?' },
-  { id:26, deck:'whoknows', text:'מי הכי סביר שיירדם ראשון מול סרט?' },
-  { id:27, deck:'whoknows', text:'מי הכי סביר לארגן את כולם לתמונה?' },
-  { id:28, deck:'whoknows', text:'מי הכי סביר שיאבד את הטלפון בתוך הבית?' },
-  { id:29, deck:'whoknows', text:'מי הכי סביר שיגיד "רק עוד חמש דקות"?' },
-  { id:30, deck:'whoknows', text:'מי הכי סביר לזכור בדיוק מה קרה לפני שבע שנים?' },
+  { id:21, deck:'whoknows',
+    text:'מי במשפחה הכי סביר שיאחר? כולם מצביעים.',
+    textNikud:'מִי בַּמִּשְׁפָּחָה הֲכִי סָבִיר שֶׁיְּאַחֵר? כּוּלָּם מַצְבִּיעִים.' },
+  { id:22, deck:'whoknows',
+    text:'מי הכי סביר שיזכור יום הולדת של כולם?',
+    textNikud:'מִי הֲכִי סָבִיר שֶׁיִּזְכּוֹר יוֹם הוּלֶּדֶת שֶׁל כּוּלָּם?' },
+  { id:23, deck:'whoknows',
+    text:'מי הכי סביר שיתחיל לשיר באמצע הארוחה?',
+    textNikud:'מִי הֲכִי סָבִיר שֶׁיַּתְחִיל לָשִׁיר בְּאֶמְצַע הָאֲרוּחָה?' },
+  { id:24, deck:'whoknows',
+    text:'מי הכי סביר שייקח את המנה האחרונה?',
+    textNikud:'מִי הֲכִי סָבִיר שֶׁיִּיקַּח אֶת הַמָּנָה הָאַחֲרוֹנָה?' },
+  { id:25, deck:'whoknows',
+    text:'מי הכי סביר שיתלבש הכי מהר בבוקר?',
+    textNikud:'מִי הֲכִי סָבִיר שֶׁיִּתְלַבֵּשׁ הֲכִי מַהֵר בַּבּוֹקֶר?' },
+  { id:26, deck:'whoknows',
+    text:'מי הכי סביר שיירדם ראשון מול סרט?',
+    textNikud:'מִי הֲכִי סָבִיר שֶׁיֵּירָדֵם רִאשׁוֹן מוּל סֶרֶט?' },
+  { id:27, deck:'whoknows',
+    text:'מי הכי סביר לארגן את כולם לתמונה?',
+    textNikud:'מִי הֲכִי סָבִיר לְאַרְגֵּן אֶת כּוּלָּם לִתְמוּנָה?' },
+  { id:28, deck:'whoknows',
+    text:'מי הכי סביר שיאבד את הטלפון בתוך הבית?',
+    textNikud:'מִי הֲכִי סָבִיר שֶׁיְּאַבֵּד אֶת הַטֶּלֶפוֹן בְּתוֹךְ הַבַּיִת?' },
+  { id:29, deck:'whoknows',
+    text:'מי הכי סביר שיגיד "רק עוד חמש דקות"?',
+    textNikud:'מִי הֲכִי סָבִיר שֶׁיַּגִּיד "רַק עוֹד חָמֵשׁ דַּקּוֹת"?' },
+  { id:30, deck:'whoknows',
+    text:'מי הכי סביר לזכור בדיוק מה קרה לפני שבע שנים?',
+    textNikud:'מִי הֲכִי סָבִיר לִזְכּוֹר בְּדִיּוּק מַה קָרָה לִפְנֵי שֶׁבַע שָׁנִים?' },
 
   // --- אתגרים ומשימות (31-40) — הקהל שופט אם הצליחו
-  { id:31, deck:'challenges', text:'הצעיר מצייר חפץ מהבית. הבוגר מנחש תוך דקה.' },
-  { id:32, deck:'challenges', text:'הבוגר מסביר מילה בלי להשתמש בה ובלי תנועות ידיים. הצעיר מנחש תוך דקה.' },
-  { id:33, deck:'challenges', text:'בנו מגדל מכל מה שיש על השולחן, בלי להפיל.' },
-  { id:34, deck:'challenges', text:'ספרו סיפור לסירוגין — מילה אחת כל אחד, בלי לעצור ובלי לחשוב יותר משתי שניות.' },
-  { id:35, deck:'challenges', text:'מצאו שלושה דברים משותפים לשניכם תוך דקה.' },
-  { id:36, deck:'challenges', text:'הבוגר מתאר מקום, הצעיר מצייר אותו בעיניים עצומות. הקהל מצביע אם הציור תואם.' },
-  { id:37, deck:'challenges', text:'הצעיר מהמהם שיר שכולם מכירים, בלי מילים. הבוגר מנחש איזה שיר.' },
-  { id:38, deck:'challenges', text:'אמרו עשר מילים ברצף שמתחילות באותה אות, בלי לעצור ובלי לחזור על מילה.' },
-  { id:39, deck:'challenges', text:'הצעיר נותן הוראות, הבוגר מקפל נייר בלי להסתכל. הקהל מצביע אם הקיפול תואם להוראות.' },
-  { id:40, deck:'challenges', text:'המציאו יחד כלל חדש לבית. הקהל מצביע אם לאמץ.' }
+  { id:31, deck:'challenges',
+    text:'הצעיר מצייר חפץ מהבית. הבוגר מנחש תוך דקה.',
+    textNikud:'הַצָּעִיר מְצַיֵּיר חֵפֶץ מֵהַבַּיִת. הַבּוֹגֵר מְנַחֵשׁ תּוֹךְ דַּקָּה.' },
+  { id:32, deck:'challenges',
+    text:'הבוגר מסביר מילה בלי להשתמש בה ובלי תנועות ידיים. הצעיר מנחש תוך דקה.',
+    textNikud:'הַבּוֹגֵר מַסְבִּיר מִילָּה בְּלִי לְהִשְׁתַּמֵּשׁ בָּה וּבְלִי תְּנוּעוֹת יָדַיִים. הַצָּעִיר מְנַחֵשׁ תּוֹךְ דַּקָּה.' },
+  { id:33, deck:'challenges',
+    text:'בנו מגדל מכל מה שיש על השולחן, בלי להפיל. כל קומה שווה נקודה, עד 5.',
+    textNikud:'בְּנוּ מִגְדָּל מִכָּל מַה שֶׁיֵּשׁ עַל הַשּׁוּלְחָן, בְּלִי לְהַפִּיל. כָּל קוֹמָה שָׁווֶה נְקוּדָה, עַד 5.' },
+  { id:34, deck:'challenges',
+    text:'ספרו סיפור לסירוגין, מילה אחת כל אחד בלי לעצור. כל עשר מילים נקודה, עד 4.',
+    textNikud:'סַפְּרוּ סִיפּוּר לְסֵירוּגִין, מִילָּה אַחַת כָּל אֶחָד בְּלִי לַעֲצוֹר. כָּל עֶשֶׂר מִילִּים נְקוּדָה, עַד 4.' },
+  { id:35, deck:'challenges',
+    text:'מצאו דברים משותפים לשניכם תוך דקה. כל דבר משותף שווה נקודה, עד 6.',
+    textNikud:'מִצְאוּ דְּבָרִים מְשׁוּתָּפִים לִשְׁנֵיכֶם תּוֹךְ דַּקָּה. כָּל דָּבָר מְשׁוּתָּף שָׁווֶה נְקוּדָה, עַד 6.' },
+  { id:36, deck:'challenges',
+    text:'הבוגר מתאר מקום, הצעיר מצייר אותו בעיניים עצומות. הקהל מצביע אם הציור תואם.',
+    textNikud:'הַבּוֹגֵר מְתָאֵר מָקוֹם, הַצָּעִיר מְצַיֵּיר אוֹתוֹ בְּעֵינַיִים עֲצוּמוֹת. הַקָּהָל מַצְבִּיעַ אִם הַצִּיּוּר תּוֹאֵם.' },
+  { id:37, deck:'challenges',
+    text:'הצעיר מהמהם שיר שכולם מכירים, בלי מילים. הבוגר מנחש איזה שיר.',
+    textNikud:'הַצָּעִיר מְהַמְהֵם שִׁיר שֶׁכּוּלָּם מַכִּירִים, בְּלִי מִילִּים. הַבּוֹגֵר מְנַחֵשׁ אֵיזֶה שִׁיר.' },
+  { id:38, deck:'challenges',
+    text:'אמרו מילים ברצף שמתחילות באותה אות, בלי לחזור. כל מילה שווה נקודה, עד 6.',
+    textNikud:'אִמְרוּ מִילִּים בְּרֶצֶף שֶׁמַּתְחִילוֹת בְּאוֹתָהּ אוֹת, בְּלִי לַחֲזוֹר. כָּל מִילָּה שָׁווֶה נְקוּדָה, עַד 6.' },
+  { id:39, deck:'challenges',
+    text:'הצעיר נותן הוראות, הבוגר מקפל נייר בלי להסתכל. הקהל מצביע אם הקיפול תואם להוראות.',
+    textNikud:'הַצָּעִיר נוֹתֵן הוֹרָאוֹת, הַבּוֹגֵר מְקַפֵּל נְיָיר בְּלִי לְהִסְתַּכֵּל. הַקָּהָל מַצְבִּיעַ אִם הַקִּיפּוּל תּוֹאֵם לְהוֹרָאוֹת.' },
+  { id:40, deck:'challenges',
+    text:'המציאו יחד כלל חדש לבית. הקהל מצביע אם לאמץ.',
+    textNikud:'הַמְצִיאוּ יַחַד כְּלָל חָדָשׁ לַבַּיִת. הַקָּהָל מַצְבִּיעַ אִם לְאַמֵּץ.' }
 ];
 
+/* --- ניקוד: קושי, מצב וערך ---------------------------------------------
+   עד כה כל קלף היה שווה נקודה אחת בדיוק, וזה אמר שהמגדל שהחזיק חמש קומות
+   וה"מי הכי סביר שיאחר" שווים אותו דבר. לכל קלף יש עכשיו points, ובו:
+
+   difficulty 1-3 — הקושי האמיתי של המשימה, והוא זה שקובע את ערך הבסיס
+     (POINT_BASE). 1 = מהלך אחד קצר שאין בו באמת כישלון (זיכרונות,
+     הצבעות "מי הכי סביר"); 2 = הופעה או ניחוש מול שעון; 3 = משימה שקשה
+     גם לבוגרים (להסביר מילה בלי המילה, לצייר בעיניים עצומות, לקפל בלי
+     להסתכל).
+
+   mode — איך הערך מחושב בפועל:
+     'fixed' — השלמה מזכה בבסיס. זה המצב של רוב הקלפים.
+     'count' — המשימה מייצרת תוצאה שאפשר לספור. אחד מהמשפחה סופר, הצוות
+               מקליד את המספר, והערך הוא floor(count/step)*per עד cap.
+               האינדקס כתוב בטקסט הקלף עצמו מראש ("כל דבר משותף שווה
+               נקודה, עד 6") — אסור שהתקרה תתגלה רק אחרי הביצוע.
+     'time'  — הבסיס, ועוד bonus אם סיימו והשעון עוד רץ. רק לקלפים שיש
+               להם durationSec, כי בלי שעון אין מה למדוד.
+
+   קלפי זיכרונות תמיד fixed בדרגה 1: הנקודה היא על ההשתתפות ולא על איכות
+   הסיפור, ולכן אסור להם לטפס. ה"תקרה" של קלף (maxCardPoints) היא גם מה
+   ש-buildRound מאזן בין הצוותים. */
+KESHER.POINT_BASE = { 1:1, 2:2, 3:3 };
+
 KESHER.CARD_META = {
-  1: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery'},
-  2: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery'},
-  3: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery'},
-  4: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery'},
-  5: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'evergreen'},
-  6: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery'},
-  7: {roles:'young-asks',audience:'watch', scoring:'story',  secret:false, minYoungAge:10, durationSec:0,  replayPolicy:'discovery'},
-  8: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery'},
-  9: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery'},
-  10:{roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'evergreen'},
+  1: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  2: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  3: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  4: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  5: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  6: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  7: {roles:'young-asks',audience:'watch', scoring:'story',  secret:false, minYoungAge:10, durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  8: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  9: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  10:{roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
 
-  11:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:60, replayPolicy:'evergreen'},
-  12:{roles:'older-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:45, replayPolicy:'evergreen'},
-  13:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:45, replayPolicy:'evergreen'},
-  14:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:60, replayPolicy:'evergreen'},
-  15:{roles:'older-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:90, replayPolicy:'evergreen'},
-  16:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:60, replayPolicy:'evergreen'},
-  17:{roles:'older-acts',audience:'vote',  scoring:'vote',  secret:false, minYoungAge:10, durationSec:90, replayPolicy:'evergreen'},
-  18:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:45, replayPolicy:'evergreen'},
-  19:{roles:'together',  audience:'judge', scoring:'vote',  secret:false, minYoungAge:8,  durationSec:90, replayPolicy:'evergreen'},
-  20:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:45, replayPolicy:'evergreen'},
+  11:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  12:{roles:'older-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  13:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  14:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  15:{roles:'older-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
+  16:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  17:{roles:'older-acts',audience:'vote',  scoring:'vote',  secret:false, minYoungAge:10, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
+  18:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:1, bonus:1}},
+  19:{roles:'together',  audience:'judge', scoring:'vote',  secret:false, minYoungAge:8,  durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
+  20:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
 
-  21:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen'},
-  22:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen'},
-  23:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen'},
-  24:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen'},
-  25:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:0, replayPolicy:'evergreen'},
-  26:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen'},
-  27:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen'},
-  28:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen'},
-  29:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen'},
-  30:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:0, replayPolicy:'evergreen'},
+  21:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  22:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  23:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  24:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  25:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  26:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  27:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  28:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  29:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  30:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
 
-  31:{roles:'young-acts',audience:'judge',scoring:'vote', secret:true,  minYoungAge:8, durationSec:60, replayPolicy:'evergreen'},
-  32:{roles:'older-acts',audience:'guess',scoring:'guess',secret:true,  minYoungAge:10,durationSec:60, replayPolicy:'evergreen'},
-  33:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen'},
-  34:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen'},
-  35:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:60, replayPolicy:'evergreen'},
-  36:{roles:'older-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen'},
-  37:{roles:'young-acts', audience:'guess',scoring:'guess',secret:true,  minYoungAge:8, durationSec:60, replayPolicy:'evergreen'},
-  38:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:10,durationSec:45, replayPolicy:'evergreen'},
-  39:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen'},
-  40:{roles:'together',  audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:60, replayPolicy:'evergreen'}
+  31:{roles:'young-acts',audience:'judge',scoring:'vote', secret:true,  minYoungAge:8, durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  32:{roles:'older-acts',audience:'guess',scoring:'guess',secret:true,  minYoungAge:10,durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:3, bonus:1}},
+  33:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen',
+      points:{mode:'count', difficulty:2, step:1,  per:1, cap:5,
+              ask:'כמה קומות החזיק המגדל?',   index:'כל קומה שווה נקודה, עד 5',
+              askNikud:'כַּמָּה קוֹמוֹת הֶחְזִיק הַמִּגְדָּל?',
+              indexNikud:'כָּל קוֹמָה שָׁווֶה נְקוּדָה, עַד 5'}},
+  34:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen',
+      points:{mode:'count', difficulty:2, step:10, per:1, cap:4,
+              ask:'כמה מילים יצאו בסיפור?',   index:'כל עשר מילים נקודה, עד 4',
+              askNikud:'כַּמָּה מִילִּים יָצְאוּ בַּסִּיפּוּר?',
+              indexNikud:'כָּל עֶשֶׂר מִילִּים נְקוּדָה, עַד 4'}},
+  35:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:60, replayPolicy:'evergreen',
+      points:{mode:'count', difficulty:2, step:1,  per:1, cap:6,
+              ask:'כמה דברים משותפים מצאתם?', index:'כל דבר משותף שווה נקודה, עד 6',
+              askNikud:'כַּמָּה דְּבָרִים מְשׁוּתָּפִים מְצָאתֶם?',
+              indexNikud:'כָּל דָּבָר מְשׁוּתָּף שָׁווֶה נְקוּדָה, עַד 6'}},
+  36:{roles:'older-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:3}},
+  37:{roles:'young-acts', audience:'guess',scoring:'guess',secret:true,  minYoungAge:8, durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  38:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:10,durationSec:45, replayPolicy:'evergreen',
+      points:{mode:'count', difficulty:3, step:1,  per:1, cap:6,
+              ask:'כמה מילים אמרתם ברצף?',    index:'כל מילה שווה נקודה, עד 6',
+              askNikud:'כַּמָּה מִילִּים אֲמַרְתֶּם בְּרֶצֶף?',
+              indexNikud:'כָּל מִילָּה שָׁווֶה נְקוּדָה, עַד 6'}},
+  39:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:3}},
+  40:{roles:'together',  audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:60, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}}
+};
+
+/* --- שלוש פונקציות הניקוד ----------------------------------------------
+   גנריות: הן מכירות את מבנה points ולא את הקלפים עצמם.
+   cardPointsSpec  — המפרט הגולמי של הקלף (או null אם אין).
+   maxCardPoints   — התקרה: המקסימום שקלף יכול להניב. זו היחידה שבה
+                     buildRound מודד הוגנות, וזו גם מה שהקלף מצהיר מראש.
+   scoreCard       — הערך בפועל, לפי מה שקרה על השולחן:
+                     {count} לקלף count, {inTime} לקלף time.
+   כל החישוב כאן שלמים ולא שליליים, ותמיד חסום בתקרה. ----------------- */
+KESHER.cardPointsSpec = function(cardId){
+  const m = KESHER.CARD_META[cardId];
+  return (m && m.points) ? m.points : null;
+};
+
+KESHER.maxCardPoints = function(cardId){
+  const p = KESHER.cardPointsSpec(cardId);
+  if (!p) return 0;
+  const base = KESHER.POINT_BASE[p.difficulty] || 0;
+  if (p.mode === 'count') return p.cap;
+  if (p.mode === 'time')  return base + (p.bonus || 0);
+  return base;
+};
+
+KESHER.scoreCard = function(cardId, result){
+  const p = KESHER.cardPointsSpec(cardId);
+  if (!p) return 0;
+  const r = result || {};
+  const base = KESHER.POINT_BASE[p.difficulty] || 0;
+  if (p.mode === 'count'){
+    const raw = Math.floor(Number(r.count));
+    const n = Number.isFinite(raw) && raw > 0 ? raw : 0;
+    const step = p.step || 1, per = p.per || 1;
+    return Math.max(0, Math.min(p.cap, Math.floor(n / step) * per));
+  }
+  if (p.mode === 'time') return base + (r.inTime ? (p.bonus || 0) : 0);
+  return base;
 };
 
 /* --- חלק 4א: בניית סבב --------------------------------------------------
@@ -1435,22 +2325,96 @@ KESHER.buildRound = function(teams, size, cardStatus){
   const picked = universal.concat(restricted).slice(0, size);
   const turns = [];
 
-  // מעקב עומס לכל צוות: סך תורות — מונה יחיד, כי כל קלף מנקד ולכן
-  // 'תורות' ו'הזדמנויות ניקוד' הם אותו מספר בדיוק.
-  const turnsOf = {};
-  teams.forEach(t => { turnsOf[t.id] = 0; });
+  // שני מונים לכל צוות: תורות (כמה קלפים קיבל) ופוטנציאל (סכום התקרות).
+  // מאז שלקלף יש ערך משתנה, 'מספר קלפים שווה' כבר אינו הוגנות: שלושה
+  // קלפי "מי הכי סביר" (נקודה כל אחד) מול שלושה אתגרים (עד שש) הם אותו
+  // מספר תורות ופי שש פוטנציאל. לכן המונה שמכריע הוא הפוטנציאל.
+  const turnsOf = {}, potentialOf = {};
+  teams.forEach(t => { turnsOf[t.id] = 0; potentialOf[t.id] = 0; });
 
-  for (const c of picked){
-    const m = KESHER.CARD_META[c.id];
-    // תמיד יש לפחות צוות כשיר אחד — הקלף סונן מהמאגר אחרת.
-    const eligible = teams.filter(t => youngestOf[t.id] >= m.minYoungAge);
-    // בוחרים מתוך הכשירים את הצוות עם הכי פחות תורות בסך הכול.
-    let best = eligible[0];
-    for (const t of eligible){
-      if (turnsOf[t.id] < turnsOf[best.id]) best = t;
+  // תמיד יש לפחות צוות כשיר אחד — קלף שאין לו נפל מהמאגר למעלה.
+  const eligibleFor = c =>
+    teams.filter(t => youngestOf[t.id] >= KESHER.CARD_META[c.id].minYoungAge);
+
+  /* סדר השיבוץ הוא מה שקובע את איכות האיזון:
+     א. קודם הקלפים שכשירים לפחות צוותים. קלף מוגבל שמחכה לסוף עלול
+        למצוא את כל הצוותים הכשירים לו מלאים במכסת התורות.
+     ב. בתוך אותה דרגת כשירות — מהתקרה הגבוהה לנמוכה. זהו LPT הקלאסי:
+        האבנים הגדולות נכנסות ראשונות והחלוקה מתיישרת בשאריות הקטנות.
+        הפוך מזה (קטן→גדול) מותיר קלף של שש נקודות לסוף ואין במה לאזן
+        אותו, וההפרש נפתח לרווחה. קלפים שווי-תקרה נשארים בסדר האקראי
+        של shuffle למעלה (Array.prototype.sort יציב), ולכן אין צוות
+        שמקבל שיטתית את אותו קלף. */
+  const order = picked.slice().sort((a, b) => {
+    const ea = eligibleFor(a).length, eb = eligibleFor(b).length;
+    if (ea !== eb) return ea - eb;
+    return KESHER.maxCardPoints(b.id) - KESHER.maxCardPoints(a.id);
+  });
+
+  // מכסות התורות: כולם עד quotaLow, ורק אחר כך השאריות עד quotaHigh.
+  // זה מה ששומר על 'תורות מתחלקים ±1' גם כשהאיזון נעשה לפי נקודות.
+  const quotaLow  = Math.floor(order.length / teams.length);
+  const quotaHigh = Math.ceil(order.length / teams.length);
+
+  for (const c of order){
+    const eligible = eligibleFor(c);
+    let pool = eligible.filter(t => turnsOf[t.id] < quotaLow);
+    if (!pool.length) pool = eligible.filter(t => turnsOf[t.id] < quotaHigh);
+    // מצב הקצה: כל הכשירים לקלף הזה מלאים. כבוד הגיל קודם למכסה —
+    // עדיף תור אחד עודף מקלף שמוגש לצוות שאינו כשיר לו.
+    if (!pool.length) pool = eligible;
+    pool = shuffle(pool);
+    let best = pool[0];
+    for (const t of pool){
+      if (potentialOf[t.id] < potentialOf[best.id] ||
+         (potentialOf[t.id] === potentialOf[best.id] && turnsOf[t.id] < turnsOf[best.id])){
+        best = t;
+      }
     }
     turns.push({ cardId:c.id, teamId:best.id });
     turnsOf[best.id]++;
+    potentialOf[best.id] += KESHER.maxCardPoints(c.id);
+  }
+
+  /* --- יישור: החלפות זוגיות ------------------------------------------
+     השיבוץ הגרידי לבדו אינו מספיק כשמכסת התורות כופה חלוקה לא נוחה —
+     נמדדו פערים של עד חמש נקודות בסבב של עשרה קלפים. החלפה של קלף בין
+     הצוות העשיר לעני אינה משנה את מספר התורות של אף אחד (קלף אחד יוצא,
+     קלף אחד נכנס), ולכן אפשר ליישר את הפוטנציאל בלי לשבור את 'תורות
+     מתחלקים ±1'. בכל סבב בוחרים את ההחלפה שמקרבת הכי הרבה את הפער
+     לאפס, ועוצרים כשאין שיפור או כשהפער ירד ל-1. */
+  const canTake = (teamId, cardId) =>
+    youngestOf[teamId] >= KESHER.CARD_META[cardId].minYoungAge;
+
+  for (let pass = 0; pass < 200; pass++){
+    let hi = teams[0], lo = teams[0];
+    for (const t of teams){
+      if (potentialOf[t.id] > potentialOf[hi.id]) hi = t;
+      if (potentialOf[t.id] < potentialOf[lo.id]) lo = t;
+    }
+    const gap = potentialOf[hi.id] - potentialOf[lo.id];
+    if (gap <= 1) break;
+
+    const hiTurns = turns.filter(t => t.teamId === hi.id);
+    const loTurns = turns.filter(t => t.teamId === lo.id);
+    let bestPair = null, bestLeft = gap;
+    for (const a of hiTurns){
+      if (!canTake(lo.id, a.cardId)) continue;
+      for (const b of loTurns){
+        if (!canTake(hi.id, b.cardId)) continue;
+        const d = KESHER.maxCardPoints(a.cardId) - KESHER.maxCardPoints(b.cardId);
+        if (d <= 0) continue;
+        const left = Math.abs(gap - 2 * d);   // הפער שיישאר בין השניים
+        if (left < bestLeft){ bestLeft = left; bestPair = [a, b]; }
+      }
+    }
+    if (!bestPair) break;
+    const d = KESHER.maxCardPoints(bestPair[0].cardId) -
+              KESHER.maxCardPoints(bestPair[1].cardId);
+    bestPair[0].teamId = lo.id;
+    bestPair[1].teamId = hi.id;
+    potentialOf[hi.id] -= d;
+    potentialOf[lo.id] += d;
   }
 
   return shuffle(turns).slice(0, size);
@@ -1469,7 +2433,8 @@ KESHER.buildRound = function(teams, size, cardStatus){
    השורות (from/to הם אינדקסים כוללניים ב-lines, מאופס מאפס). ------- */
 KESHER.STORY = {
   id: 'megillat-antiochus',
-  title: 'המגילה שנמצאה',
+  title: 'מגילת אנטיוכוס',
+  titleNikud: 'מְגִילַּת אַנְטְיוֹכוּס',
   source: 'מגילת אנטיוכוס — מגילה ארמית עתיקה על סיפור חנוכה',
   note: 'מגילה עתיקה בת אלף שנה לפחות. נקראת עד היום בבתי כנסת בנוסח ' +
         'תימן בשבת חנוכה, ומופיעה כנספח בחלק מהסידורים. אינה ספר ' +
@@ -1477,150 +2442,265 @@ KESHER.STORY = {
         'מספרים אותה כאן מחדש, במילים שלנו, מהעיניים של ילד שהיה שם.',
 
   scenes: [
-    { n:1,  title:'הצנצנת',             from:0,  to:4  },
-    { n:2,  title:'הלחש ברחוב',         from:5,  to:11 },
-    { n:3,  title:'מה שעשו במקדש',      from:12, to:17 },
-    { n:4,  title:'החרב מתחת לגלימה',   from:18, to:23 },
-    { n:5,  title:'הפגישה',             from:24, to:30 },
-    { n:6,  title:'המצבה ששמה מקבי',    from:31, to:35 },
-    { n:7,  title:'המערה',              from:36, to:42 },
-    { n:8,  title:'חמש הברכות',         from:43, to:49 },
-    { n:9,  title:'הפילים',             from:50, to:56 },
-    { n:10, title:'אלעזר',              from:57, to:64 },
-    { n:11, title:'הפך',                from:65, to:70 },
-    { n:12, title:'סוף המגילה',         from:71, to:73 }
+    { n:1,  title:'מגילת אנטיוכוס',      from:0,  to:3,
+      titleNikud:'מְגִילַּת אַנְטְיוֹכוּס' },
+    { n:2,  title:'הלחש ברחוב',         from:4,  to:10,
+      titleNikud:'הַלַּחַשׁ בָּרְחוֹב' },
+    { n:3,  title:'מה שעשו במקדש',      from:11, to:16,
+      titleNikud:'מַה שֶׁעָשׂוּ בַּמִּקְדָּשׁ' },
+    { n:4,  title:'החרב מתחת לגלימה',   from:17, to:22,
+      titleNikud:'הַחֶרֶב מִתַּחַת לַגְּלִימָה' },
+    { n:5,  title:'הפגישה',             from:23, to:29,
+      titleNikud:'הַפְּגִישָׁה' },
+    { n:6,  title:'המצבה ששמה מקבי',    from:30, to:34,
+      titleNikud:'הַמַּצֵּבָה שֶׁשְּׁמָהּ מַקַּבִּי' },
+    { n:7,  title:'המערה',              from:35, to:41,
+      titleNikud:'הַמְּעָרָה' },
+    { n:8,  title:'חמש הברכות',         from:42, to:48,
+      titleNikud:'חֲמֵשׁ הַבְּרָכוֹת' },
+    { n:9,  title:'הפילים',             from:49, to:55,
+      titleNikud:'הַפִּילִים' },
+    { n:10, title:'אלעזר',              from:56, to:63,
+      titleNikud:'אֶלְעָזָר' },
+    { n:11, title:'הפך',                from:64, to:69,
+      titleNikud:'הַפַּךְ' },
+    { n:12, title:'סוף המגילה',         from:70, to:72,
+      titleNikud:'סוֹף הַמְּגִילָּה' }
   ],
 
   lines: [
-    /* --- סצנה 1: הצנצנת --- */
-    { n:1,  text:'בחורף מצאו צנצנת חרס במחסן של בית כנסת ישן.' },
-    { n:2,  text:'הפה שלה היה סתום בשעווה, והשעווה הייתה קשה כמו אבן.' },
-    { n:3,  text:'בפנים הייתה מגילה מגולגלת, צפודה, שאף אחד לא פתח המון זמן.',
-      source:'מגילת אנטיוכוס עצמה שרדה בכתבי יד ובסידורים, לא בצנצנת. ' +
-             'הצנצנת כאן היא דרך לספר, לא תגלית.' },
-    { n:4,  text:'קוראים לה מגילת אנטיוכוס, והיא מספרת מה קרה בחנוכה.',
+    /* --- סצנה 1: מגילת אנטיוכוס ---
+       בלי מסגרת מומצאת. המגילה הזאת קיימת, היא נקראת, והיא פשוט לא
+       מוכרת — וזה כל מה שצריך להגיד לפני שהילד מתחיל לדבר. */
+    { n:1,  text:'יש מגילה עתיקה בארמית שמספרת מה קרה בחנוכה.',
+      textNikud:'יֵשׁ מְגִילָּה עַתִּיקָה בַּאֲרָמִית שֶׁמְּסַפֶּרֶת מַה קָרָה בַּחֲנוּכָּה.',
       source:'מגילה עתיקה בת אלף שנה לפחות, במקור בארמית. התיארוך שלה ' +
              'שנוי במחלוקת בין חוקרים.' },
-    { n:5,  text:'נספר אותה כאן מחדש, במילים שלנו, מהעיניים של ילד שהיה שם.' },
+    { n:2,  text:'קוראים לה מגילת אנטיוכוס, וכמעט אף אחד לא מכיר אותה.',
+      textNikud:'קוֹרְאִים לָהּ מְגִילַּת אַנְטְיוֹכוּס, וְכִמְעַט אַף אֶחָד לֹא מַכִּיר אוֹתָהּ.' },
+    { n:3,  text:'בנוסח תימן קוראים אותה בבית הכנסת בשבת חנוכה, עד היום.',
+      textNikud:'בְּנוּסַח תֵּימָן קוֹרְאִים אוֹתָהּ בְּבֵית הַכְּנֶסֶת בְּשַׁבַּת חֲנוּכָּה, עַד הַיּוֹם.',
+      source:'בחלק מהסידורים היא מודפסת בסוף כנספח, ורוב הקוראים מדפדפים ' +
+             'מעליה בלי לדעת מה זה.' },
+    { n:4,  text:'נספר אותה כאן מחדש, במילים שלנו, מהעיניים של ילד שהיה שם.',
+      textNikud:'נְסַפֵּר אוֹתָהּ כָּאן מֵחָדָשׁ, בְּמִילִּים שֶׁלָּנוּ, מֵהָעֵינַיִים שֶׁל יֶלֶד שֶׁהָיָה שָׁם.' },
 
     /* --- סצנה 2: הלחש ברחוב --- */
-    { n:6,  text:'אבא אמר לי לא לצאת מהבית.' },
-    { n:7,  text:'יצאתי.' },
-    { n:8,  text:'ברחוב כולם דיברו בלחש, וזה מוזר, כי ברחוב שלנו לא מדברים בלחש.' },
-    { n:9,  text:'אמרו שהמלך אנטיוכוס שלח לכאן את שר הצבא שלו, ניקנור.' },
-    { n:10, text:'אמרו שאסור יהיה לשמור שבת, ואסור ראש חודש, ואסור למול.',
+    { n:5,  text:'אבא אמר לי לא לצאת מהבית.',
+      textNikud:'אַבָּא אָמַר לִי לֹא לָצֵאת מֵהַבַּיִת.' },
+    { n:6,  text:'יצאתי.',
+      textNikud:'יָצָאתִי.' },
+    { n:7,  text:'ברחוב כולם דיברו בלחש, וזה מוזר, כי ברחוב שלנו לא מדברים בלחש.',
+      textNikud:'בָּרְחוֹב כּוּלָּם דִּיבְּרוּ בְּלַחַשׁ, וְזֶה מוּזָר, כִּי בָּרְחוֹב שֶׁלָּנוּ לֹא מְדַבְּרִים בְּלַחַשׁ.' },
+    { n:8,  text:'אמרו שהמלך אנטיוכוס שלח לכאן את שר הצבא שלו, ניקנור.',
+      textNikud:'אָמְרוּ שֶׁהַמֶּלֶךְ אַנְטְיוֹכוּס שָׁלַח לְכָאן אֶת שַׂר הַצָּבָא שֶׁלּוֹ, נִיקָנוֹר.' },
+    { n:9, text:'אמרו שאסור יהיה לשמור שבת, ואסור ראש חודש, ואסור למול.',
+      textNikud:'אָמְרוּ שֶׁאָסוּר יִהְיֶה לִשְׁמוֹר שַׁבָּת, וְאָסוּר רֹאשׁ חוֹדֶשׁ, וְאָסוּר לָמוּל.',
       source:'המגילה פותחת בדיוק בשלוש המצוות האלה — שבת, ראש חודש ומילה. ' +
              'אותן גזרות מופיעות גם בספר מקבים.' },
-    { n:11, text:'שאלתי את אמא מה זה אומר. היא אמרה לי לך לשחק בחוץ.' },
-    { n:12, text:'היא לא אמרה לי לך לשחק בחוץ מאז שהייתי בן שש.' },
+    { n:10, text:'שאלתי את אמא מה זה אומר. היא אמרה לי לך לשחק בחוץ.',
+      textNikud:'שָׁאַלְתִּי אֶת אִמָּא מַה זֶה אוֹמֵר. הִיא אָמְרָה לִי לֵךְ לְשַׂחֵק בַּחוּץ.' },
+    { n:11, text:'היא לא אמרה לי לך לשחק בחוץ מאז שהייתי בן שש.',
+      textNikud:'הִיא לֹא אָמְרָה לִי לֵךְ לְשַׂחֵק בַּחוּץ מֵאָז שֶׁהָיִיתִי בֶּן שֵׁשׁ.' },
 
     /* --- סצנה 3: מה שעשו במקדש --- */
-    { n:13, text:'אחר כך הם עלו להר.' },
-    { n:14, text:'בנו שם מזבח חדש, שלא היה שם קודם.' },
-    { n:15, text:'והביאו חזיר.' },
-    { n:16, text:'לא אספר מה עשו לו. עד הערב כל העיר ידעה.' },
-    { n:17, text:'את הדם הכניסו לקודש הקודשים, לחדר שרק הכוהן הגדול נכנס אליו.',
+    { n:12, text:'אחר כך הם עלו להר.',
+      textNikud:'אַחַר כָּךְ הֵם עָלוּ לָהָר.' },
+    { n:13, text:'בנו שם מזבח חדש, שלא היה שם קודם.',
+      textNikud:'בָּנוּ שָׁם מִזְבֵּחַ חָדָשׁ, שֶׁלֹּא הָיָה שָׁם קוֹדֶם.' },
+    { n:14, text:'והביאו חזיר.',
+      textNikud:'וְהֵבִיאוּ חֲזִיר.' },
+    { n:15, text:'לא אספר מה עשו לו. עד הערב כל העיר ידעה.',
+      textNikud:'לֹא אֲסַפֵּר מַה עָשׂוּ לוֹ. עַד הָעֶרֶב כָּל הָעִיר יָדְעָה.' },
+    { n:16, text:'את הדם הכניסו לקודש הקודשים, לחדר שרק הכוהן הגדול נכנס אליו.',
+      textNikud:'אֶת הַדָּם הִכְנִיסוּ לְקוֹדֶשׁ הַקּוֹדָשִׁים, לַחֶדֶר שֶׁרַק הַכּוֹהֵן הַגָּדוֹל נִכְנַס אֵלָיו.',
       source:'זו נקודת האל-חזור במגילה: לא רק גזרה על אנשים, אלא חילול ' +
              'המקום עצמו.' },
-    { n:18, text:'סבתא שלי התיישבה על הרצפה ולא קמה עד למחרת בבוקר.' },
+    { n:17, text:'סבתא שלי התיישבה על הרצפה ולא קמה עד למחרת בבוקר.',
+      textNikud:'סַבְתָּא שֶׁלִּי הִתְיַישְּׁבָה עַל הָרִצְפָּה וְלֹא קָמָה עַד לְמָחֳרָת בַּבּוֹקֶר.' },
 
     /* --- סצנה 4: החרב מתחת לגלימה --- */
-    { n:19, text:'לכוהן הגדול שלנו קוראים יוחנן בן מתתיהו.',
+    { n:18, text:'לכוהן הגדול שלנו קוראים יוחנן בן מתתיהו.',
+      textNikud:'לַכּוֹהֵן הַגָּדוֹל שֶׁלָּנוּ קוֹרְאִים יוֹחָנָן בֶּן מַתִּתְיָהוּ.',
       source:'שימו לב מי הגיבור במגילה הזו: יוחנן, ולא יהודה המקבי. ' +
              'בספר מקבים הגיבור הוא יהודה.' },
-    { n:20, text:'ראיתי אותו פעם אחת מרחוק, והוא נראה כמו כל אדם.' },
-    { n:21, text:'באותו לילה הוא בא לבית של דוד שלי, ונכנסו לחדר הפנימי.' },
-    { n:22, text:'עמדתי מחוץ לדלת. אסור היה לי. עמדתי.' },
-    { n:23, text:'שמעתי אותו אומר: אני אבקש להיפגש איתו לבד.' },
-    { n:24, text:'למחרת ראיתי שמתחת לגלימה שלו יש חרב קצרה.',
+    { n:19, text:'ראיתי אותו פעם אחת מרחוק, והוא נראה כמו כל אדם.',
+      textNikud:'רָאִיתִי אוֹתוֹ פַּעַם אַחַת מֵרָחוֹק, וְהוּא נִרְאָה כְּמוֹ כָּל אָדָם.' },
+    { n:20, text:'באותו לילה הוא בא לבית של דוד שלי, ונכנסו לחדר הפנימי.',
+      textNikud:'בְּאוֹתוֹ לַיְלָה הוּא בָּא לַבַּיִת שֶׁל דּוֹד שֶׁלִּי, וְנִכְנְסוּ לַחֶדֶר הַפְּנִימִי.' },
+    { n:21, text:'עמדתי מחוץ לדלת. אסור היה לי. עמדתי.',
+      textNikud:'עָמַדְתִּי מִחוּץ לַדֶּלֶת. אָסוּר הָיָה לִי. עָמַדְתִּי.' },
+    { n:22, text:'שמעתי אותו אומר: אני אבקש להיפגש איתו לבד.',
+      textNikud:'שָׁמַעְתִּי אוֹתוֹ אוֹמֵר: אֲנִי אֲבַקֵּשׁ לְהִיפָּגֵשׁ אִיתּוֹ לְבַד.' },
+    { n:23, text:'למחרת ראיתי שמתחת לגלימה שלו יש חרב קצרה.',
+      textNikud:'לְמָחֳרָת רָאִיתִי שֶׁמִּתַּחַת לַגְּלִימָה שֶׁלּוֹ יֵשׁ חֶרֶב קְצָרָה.',
       source:'במגילה יוחנן מחביא חרב קצרה מתחת לבגדיו לפני הפגישה.' },
 
     /* --- סצנה 5: הפגישה --- */
-    { n:25, text:'יוחנן הלך אל ניקנור לבד.' },
-    { n:26, text:'ניקנור אמר לו: תקריב חזיר, ותקבל בגדי מלכות וכבוד.' },
-    { n:27, text:'יוחנן אמר שהוא מסכים.' },
-    { n:28, text:'אני לא הבנתי איך הוא מסכים.' },
-    { n:29, text:'ואז הוא אמר: אני מתבייש מהאנשים שעומדים כאן. שיצאו.' },
-    { n:30, text:'כולם יצאו.' },
-    { n:31, text:'יוחנן הוציא את החרב, וניקנור לא יצא משם.',
+    { n:24, text:'יוחנן הלך אל ניקנור לבד.',
+      textNikud:'יוֹחָנָן הָלַךְ אֶל נִיקָנוֹר לְבַד.' },
+    { n:25, text:'ניקנור אמר לו: תקריב חזיר, ותקבל בגדי מלכות וכבוד.',
+      textNikud:'נִיקָנוֹר אָמַר לוֹ: תַּקְרִיב חֲזִיר, וּתְקַבֵּל בִּגְדֵי מַלְכוּת וְכָבוֹד.' },
+    { n:26, text:'יוחנן אמר שהוא מסכים.',
+      textNikud:'יוֹחָנָן אָמַר שֶׁהוּא מַסְכִּים.' },
+    { n:27, text:'אני לא הבנתי איך הוא מסכים.',
+      textNikud:'אֲנִי לֹא הֵבַנְתִּי אֵיךְ הוּא מַסְכִּים.' },
+    { n:28, text:'ואז הוא אמר: אני מתבייש מהאנשים שעומדים כאן. שיצאו.',
+      textNikud:'וְאָז הוּא אָמַר: אֲנִי מִתְבַּיֵּישׁ מֵהָאֲנָשִׁים שֶׁעוֹמְדִים כָּאן. שֶׁיֵּצְאוּ.' },
+    { n:29, text:'כולם יצאו.',
+      textNikud:'כּוּלָּם יָצְאוּ.' },
+    { n:30, text:'יוחנן הוציא את החרב, וניקנור לא יצא משם.',
+      textNikud:'יוֹחָנָן הוֹצִיא אֶת הַחֶרֶב, וְנִיקָנוֹר לֹא יָצָא מִשָּׁם.',
       source:'תחבולה, לא קרב גלוי. המגילה אינה מתביישת בזה ומספרת את זה ' +
              'בפירוט.' },
 
     /* --- סצנה 6: המצבה ששמה מקבי --- */
-    { n:32, text:'אחרי זה היו קרבות ברחובות, ואנחנו היינו במרתף.' },
-    { n:33, text:'כשיצאנו, ראיתי שיוחנן בנה מצבה מאבנים בכניסה לשוק.' },
-    { n:34, text:'היה חרוט עליה שם. שאלתי מה כתוב.' },
-    { n:35, text:'אמרו לי: מקבי. זה אומר ממית החזקים.',
+    { n:31, text:'אחרי זה היו קרבות ברחובות, ואנחנו היינו במרתף.',
+      textNikud:'אַחֲרֵי זֶה הָיוּ קְרָבוֹת בָּרְחוֹבוֹת, וַאֲנַחְנוּ הָיִינוּ בַּמַּרְתֵּף.' },
+    { n:32, text:'כשיצאנו, ראיתי שיוחנן בנה מצבה מאבנים בכניסה לשוק.',
+      textNikud:'כְּשֶׁיָּצָאנוּ, רָאִיתִי שֶׁיּוֹחָנָן בָּנָה מַצֵּבָה מֵאֲבָנִים בַּכְּנִיסָה לַשּׁוּק.' },
+    { n:33, text:'היה חרוט עליה שם. שאלתי מה כתוב.',
+      textNikud:'הָיָה חָרוּט עָלֶיהָ שֵׁם. שָׁאַלְתִּי מַה כָּתוּב.' },
+    { n:34, text:'אמרו לי: מקבי. זה אומר ממית החזקים.',
+      textNikud:'אָמְרוּ לִי: מַקַּבִּי. זֶה אוֹמֵר מֵמִית הַחֲזָקִים.',
       source:'כאן המגילה נותנת את המקור לשם "מקבי" — ממית החזקים. זה ההסבר ' +
              'שהמגילה מציעה; לחוקרים יש הסברים אחרים לגמרי.' },
-    { n:36, text:'חזרתי הביתה ואמרתי את המילה הזאת בלחש כל הדרך.' },
+    { n:35, text:'חזרתי הביתה ואמרתי את המילה הזאת בלחש כל הדרך.',
+      textNikud:'חָזַרְתִּי הַבַּיְתָה וְאָמַרְתִּי אֶת הַמִּילָּה הַזֹּאת בְּלַחַשׁ כָּל הַדֶּרֶךְ.' },
 
     /* --- סצנה 7: המערה --- */
-    { n:37, text:'אחרי יוחנן בא שר אחר, בגריס, והגזרות חזרו.' },
-    { n:38, text:'אנשים בשכונה שלנו הפסיקו להגיד שלום בקול.' },
-    { n:39, text:'כמה מהם הלכו למערה מחוץ לעיר, כדי לשמור שבת בשקט.' },
-    { n:40, text:'בגריס מצא אותם. הוא עמד בפתח וקרא להם לצאת.' },
-    { n:41, text:'הם אמרו: היום שבת.' },
-    { n:42, text:'הם לא יצאו, ולא חזרו.',
+    { n:36, text:'אחרי יוחנן בא שר אחר, בגריס, והגזרות חזרו.',
+      textNikud:'אַחֲרֵי יוֹחָנָן בָּא שַׂר אַחֵר, בַּגְרִיס, וְהַגְּזֵרוֹת חָזְרוּ.' },
+    { n:37, text:'אנשים בשכונה שלנו הפסיקו להגיד שלום בקול.',
+      textNikud:'אֲנָשִׁים בַּשְּׁכוּנָה שֶׁלָּנוּ הִפְסִיקוּ לְהַגִּיד שָׁלוֹם בְּקוֹל.' },
+    { n:38, text:'כמה מהם הלכו למערה מחוץ לעיר, כדי לשמור שבת בשקט.',
+      textNikud:'כַּמָּה מֵהֶם הָלְכוּ לַמְּעָרָה מִחוּץ לָעִיר, כְּדֵי לִשְׁמוֹר שַׁבָּת בְּשֶׁקֶט.' },
+    { n:39, text:'בגריס מצא אותם. הוא עמד בפתח וקרא להם לצאת.',
+      textNikud:'בַּגְרִיס מָצָא אוֹתָם. הוּא עָמַד בַּפֶּתַח וְקָרָא לָהֶם לָצֵאת.' },
+    { n:40, text:'הם אמרו: היום שבת.',
+      textNikud:'הֵם אָמְרוּ: הַיּוֹם שַׁבָּת.' },
+    { n:41, text:'הם לא יצאו, ולא חזרו.',
+      textNikud:'הֵם לֹא יָצְאוּ, וְלֹא חָזְרוּ.',
       source:'ספר מקבים מספר את אותו סיפור ומוסיף מה קרה אחריו: מתתיהו ' +
              'וחבריו החליטו שמעתה נילחם גם בשבת. זהו שורש דין פיקוח נפש.' },
-    { n:43, text:'אבא לא דיבר כמעט כל אותו שבוע.' },
+    { n:42, text:'אבא לא דיבר כמעט כל אותו שבוע.',
+      textNikud:'אַבָּא לֹא דִּיבֵּר כִּמְעַט כָּל אוֹתוֹ שָׁבוּעַ.' },
 
     /* --- סצנה 8: חמש הברכות --- */
-    { n:44, text:'למתתיהו היו חמישה בנים, וכולם יצאו לקרב.' },
-    { n:45, text:'הוא בירך אותם אחד-אחד בחצר, ואני ישבתי על הגדר.' },
-    { n:46, text:'ליהודה הוא אמר שהוא כמו יהודה בן יעקב.' },
-    { n:47, text:'לשמעון הוא אמר שהוא כמו שמעון בן יעקב.' },
-    { n:48, text:'ליוחנן הוא אמר שהוא כמו אבנר שר הצבא.' },
-    { n:49, text:'ליונתן הוא אמר שהוא כמו יונתן בן שאול.' },
-    { n:50, text:'ולאלעזר הוא אמר שהוא כמו פינחס.',
+    { n:43, text:'למתתיהו היו חמישה בנים, וכולם יצאו לקרב.',
+      textNikud:'לְמַתִּתְיָהוּ הָיוּ חֲמִישָּׁה בָּנִים, וְכוּלָּם יָצְאוּ לַקְּרָב.' },
+    { n:44, text:'הוא בירך אותם אחד-אחד בחצר, ואני ישבתי על הגדר.',
+      textNikud:'הוּא בֵּירֵךְ אוֹתָם אֶחָד-אֶחָד בֶּחָצֵר, וַאֲנִי יָשַׁבְתִּי עַל הַגָּדֵר.' },
+    { n:45, text:'ליהודה הוא אמר שהוא כמו יהודה בן יעקב.',
+      textNikud:'לִיהוּדָה הוּא אָמַר שֶׁהוּא כְּמוֹ יְהוּדָה בֶּן יַעֲקֹב.' },
+    { n:46, text:'לשמעון הוא אמר שהוא כמו שמעון בן יעקב.',
+      textNikud:'לְשִׁמְעוֹן הוּא אָמַר שֶׁהוּא כְּמוֹ שִׁמְעוֹן בֶּן יַעֲקֹב.' },
+    { n:47, text:'ליוחנן הוא אמר שהוא כמו אבנר שר הצבא.',
+      textNikud:'לְיוֹחָנָן הוּא אָמַר שֶׁהוּא כְּמוֹ אַבְנֵר שַׂר הַצָּבָא.' },
+    { n:48, text:'ליונתן הוא אמר שהוא כמו יונתן בן שאול.',
+      textNikud:'לְיוֹנָתָן הוּא אָמַר שֶׁהוּא כְּמוֹ יוֹנָתָן בֶּן שָׁאוּל.' },
+    { n:49, text:'ולאלעזר הוא אמר שהוא כמו פינחס.',
+      textNikud:'וּלְאֶלְעָזָר הוּא אָמַר שֶׁהוּא כְּמוֹ פִּינְחָס.',
       source:'כל ברכה היא רמז לסיפור מקראי אחר — שווה לבדוק בבית למה דווקא ' +
              'ההשוואות האלה, ובמיוחד פינחס לאלעזר.' },
 
     /* --- סצנה 9: הפילים --- */
-    { n:51, text:'בגריס חזר, והפעם הביא איתו פילים.',
+    { n:50, text:'בגריס חזר, והפעם הביא איתו פילים.',
+      textNikud:'בַּגְרִיס חָזַר, וְהַפַּעַם הֵבִיא אִיתּוֹ פִּילִים.',
       source:'פילי מלחמה היו הטנקים של התקופה, והצבא הסלאוקי אכן השתמש בהם.' },
-    { n:52, text:'לא ראיתי פיל לפני זה. חשבתי שזה סיפור.' },
-    { n:53, text:'זה לא סיפור. רואים אותם מרחוק ומרגישים אותם באדמה.' },
-    { n:54, text:'האחים הלכו למצפה גלעד לפני הקרב.' },
-    { n:55, text:'לא אכלו כל היום.' },
-    { n:56, text:'ישבו על אפר והתפללו, וזה לא נראה בכלל כמו צבא.' },
-    { n:57, text:'רצתי אחריהם חצי הדרך, עד שהעיפו אותי חזרה.' },
+    { n:51, text:'לא ראיתי פיל לפני זה. חשבתי שזה סיפור.',
+      textNikud:'לֹא רָאִיתִי פִּיל לִפְנֵי זֶה. חָשַׁבְתִּי שֶׁזֶּה סִיפּוּר.' },
+    { n:52, text:'זה לא סיפור. רואים אותם מרחוק ומרגישים אותם באדמה.',
+      textNikud:'זֶה לֹא סִיפּוּר. רוֹאִים אוֹתָם מֵרָחוֹק וּמַרְגִּישִׁים אוֹתָם בָּאֲדָמָה.' },
+    { n:53, text:'האחים הלכו למצפה גלעד לפני הקרב.',
+      textNikud:'הָאַחִים הָלְכוּ לְמִצְפֵּה גִלְעָד לִפְנֵי הַקְּרָב.' },
+    { n:54, text:'לא אכלו כל היום.',
+      textNikud:'לֹא אָכְלוּ כָּל הַיּוֹם.' },
+    { n:55, text:'ישבו על אפר והתפללו, וזה לא נראה בכלל כמו צבא.',
+      textNikud:'יָשְׁבוּ עַל אֵפֶר וְהִתְפַּלְּלוּ, וְזֶה לֹא נִרְאָה בִּכְלָל כְּמוֹ צָבָא.' },
+    { n:56, text:'רצתי אחריהם חצי הדרך, עד שהעיפו אותי חזרה.',
+      textNikud:'רַצְתִּי אַחֲרֵיהֶם חֲצִי הַדֶּרֶךְ, עַד שֶׁהֵעִיפוּ אוֹתִי חֲזָרָה.' },
 
     /* --- סצנה 10: אלעזר --- */
-    { n:58, text:'בקרב הזה נפל יהודה.',
+    { n:57, text:'בקרב הזה נפל יהודה.',
+      textNikud:'בַּקְּרָב הַזֶּה נָפַל יְהוּדָה.',
       source:'הפתעה: במגילה הזו יהודה נהרג בקרב. בספר מקבים מתתיהו הוא ' +
              'שמת ראשון, והסדר הפוך.' },
-    { n:59, text:'אמרו לי את זה בשתי מילים, וזה היה כל מה שאמרו.' },
-    { n:60, text:'אלעזר ראה פיל אחד שהיה גדול מכל השאר.' },
-    { n:61, text:'הוא רץ בין החיילים, ואף אחד לא הצליח לעצור אותו.' },
-    { n:62, text:'הוא נכנס מתחת לפיל ודקר אותו מלמטה.' },
-    { n:63, text:'הפיל נפל, ואלעזר נשאר מתחתיו.' },
-    { n:64, text:'במגילה כתוב שהוא טבע בגללי הפיל. ככה בדיוק כתוב שם.',
+    { n:58, text:'אמרו לי את זה בשתי מילים, וזה היה כל מה שאמרו.',
+      textNikud:'אָמְרוּ לִי אֶת זֶה בִּשְׁתֵּי מִילִּים, וְזֶה הָיָה כָּל מַה שֶׁאָמְרוּ.' },
+    { n:59, text:'אלעזר ראה פיל אחד שהיה גדול מכל השאר.',
+      textNikud:'אֶלְעָזָר רָאָה פִּיל אֶחָד שֶׁהָיָה גָּדוֹל מִכָּל הַשְּׁאָר.' },
+    { n:60, text:'הוא רץ בין החיילים, ואף אחד לא הצליח לעצור אותו.',
+      textNikud:'הוּא רָץ בֵּין הַחַיָּילִים, וְאַף אֶחָד לֹא הִצְלִיחַ לַעֲצוֹר אוֹתוֹ.' },
+    { n:61, text:'הוא נכנס מתחת לפיל ודקר אותו מלמטה.',
+      textNikud:'הוּא נִכְנַס מִתַּחַת לַפִּיל וְדָקַר אוֹתוֹ מִלְּמַטָּה.' },
+    { n:62, text:'הפיל נפל, ואלעזר נשאר מתחתיו.',
+      textNikud:'הַפִּיל נָפַל, וְאֶלְעָזָר נִשְׁאַר מִתַּחְתָּיו.' },
+    { n:63, text:'במגילה כתוב שהוא טבע בגללי הפיל. ככה בדיוק כתוב שם.',
+      textNikud:'בַּמְּגִילָּה כָּתוּב שֶׁהוּא טָבַע בְּגִלְלֵי הַפִּיל. כָּכָה בְּדִיּוּק כָּתוּב שָׁם.',
       source:'זה באמת מופיע בנוסח הארמי של המגילה, מילה במילה. לא ריככנו ' +
              'ולא המצאנו.' },
-    { n:65, text:'האחים חיפשו אותו בין החיים ובין המתים, עד שמצאו אותו.' },
+    { n:64, text:'האחים חיפשו אותו בין החיים ובין המתים, עד שמצאו אותו.',
+      textNikud:'הָאַחִים חִיפְּשׂוּ אוֹתוֹ בֵּין הַחַיִּים וּבֵין הַמֵּתִים, עַד שֶׁמָּצְאוּ אוֹתוֹ.' },
 
     /* --- סצנה 11: הפך --- */
-    { n:66, text:'אחר כך עלינו להר, והם טיהרו את המקדש.' },
-    { n:67, text:'חיפשו שמן, וכל הפכים היו פתוחים או שבורים.' },
-    { n:68, text:'מצאו פך אחד שהחותם של הכוהן הגדול עוד היה עליו.',
+    { n:65, text:'אחר כך עלינו להר, והם טיהרו את המקדש.',
+      textNikud:'אַחַר כָּךְ עָלִינוּ לָהָר, וְהֵם טִיהֲרוּ אֶת הַמִּקְדָּשׁ.' },
+    { n:66, text:'חיפשו שמן, וכל הפכים היו פתוחים או שבורים.',
+      textNikud:'חִיפְּשׂוּ שֶׁמֶן, וְכָל הַפַּכִּים הָיוּ פְּתוּחִים אוֹ שְׁבוּרִים.' },
+    { n:67, text:'מצאו פך אחד שהחותם של הכוהן הגדול עוד היה עליו.',
+      textNikud:'מָצְאוּ פַּךְ אֶחָד שֶׁהַחוֹתָם שֶׁל הַכּוֹהֵן הַגָּדוֹל עוֹד הָיָה עָלָיו.',
       source:'פך אחד, חתום. במגילה זה הפרט שמסביר למה שמונה ימים ולא שבעה ' +
              'או עשרה.' },
-    { n:69, text:'היה בו שמן ליום אחד.' },
-    { n:70, text:'הוא דלק שמונה ימים.',
+    { n:68, text:'היה בו שמן ליום אחד.',
+      textNikud:'הָיָה בּוֹ שֶׁמֶן לְיוֹם אֶחָד.' },
+    { n:69, text:'הוא דלק שמונה ימים.',
+      textNikud:'הוּא דָּלַק שְׁמוֹנָה יָמִים.',
       source:'נס פך השמן אינו מופיע בספר מקבים כלל. המקור הקדום לחנוכה, ' +
              'מגילת תענית, הוא משפט אחד ואין בו שמן. הנס מופיע בתלמוד, ' +
              'שבת כ"א ע"ב.' },
-    { n:71, text:'עליתי לשם כל יום לבדוק, ובכל יום זה עוד דלק.' },
+    { n:70, text:'עליתי לשם כל יום לבדוק, ובכל יום זה עוד דלק.',
+      textNikud:'עָלִיתִי לְשָׁם כָּל יוֹם לִבְדּוֹק, וּבְכָל יוֹם זֶה עוֹד דָּלַק.' },
 
     /* --- סצנה 12: סוף המגילה --- */
-    { n:72, text:'כאן המגילה נגמרת, ולא כתוב בה מה קרה לילד אחר כך.' },
-    { n:73, text:'בבתי כנסת בנוסח תימן קוראים אותה עד היום, בשבת של חנוכה.',
+    { n:71, text:'כאן המגילה נגמרת, ולא כתוב בה מה קרה לילד אחר כך.',
+      textNikud:'כָּאן הַמְּגִילָּה נִגְמֶרֶת, וְלֹא כָּתוּב בָּהּ מַה קָרָה לַיֶּלֶד אַחַר כָּךְ.' },
+    { n:72, text:'בבתי כנסת בנוסח תימן קוראים אותה עד היום, בשבת של חנוכה.',
+      textNikud:'בְּבָתֵּי כְּנֶסֶת בְּנוּסַח תֵּימָן קוֹרְאִים אוֹתָהּ עַד הַיּוֹם, בְּשַׁבָּת שֶׁל חֲנוּכָּה.',
       source:'קהילות תימן קוראות את מגילת אנטיוכוס בשבת חנוכה, בארמית ' +
              'ובתרגום. בשאר הקהילות היא כמעט לא מוכרת.' },
-    { n:74, text:'ובחלק מהסידורים אפשר למצוא אותה מודפסת בסוף, כנספח.' }
+    { n:73, text:'ובחלק מהסידורים אפשר למצוא אותה מודפסת בסוף, כנספח.',
+      textNikud:'וּבְחֵלֶק מֵהַסִּידּוּרִים אֶפְשָׁר לִמְצוֹא אוֹתָהּ מוּדְפֶּסֶת בַּסּוֹף, כְּנִסְפָּח.' }
   ]
+};
+
+/* --- ניקוד: שדה מקביל, לא החלפה ---------------------------------------
+   לכל מחרוזת שנקראת בקול יש שתי גרסאות: text/title ללא ניקוד,
+   ו-textNikud/titleNikud/askNikud/indexNikud עם ניקוד. הערות ה-source
+   נכתבו למבוגרים ונשארות בלי ניקוד בכוונה.
+
+   stripNikud הוא הערובה: הסרת כל סימני הניקוד מהגרסה המנוקדת חייבת
+   להחזיר את המחרוזת הפשוטה מילה במילה. זו הבדיקה שתופסת מילה שנשמטה,
+   נוספה או שונתה בזמן הניקוד — ולכן היא בודקת גם את עצמה (הטווח כאן הוא
+   סימני ניקוד וטעמים בלבד, בלי מקף־עברי ובלי פיסוק).
+
+   pickText בוחר גרסה לפי הדגל. נפילה חזרה לטקסט הפשוט כשאין וריאנט
+   מנוקדת היא מכוונת: טקסט בלי ניקוד נקרא, טקסט חסר לא. */
+KESHER.NIKUD_MARKS = /[֑-ׇֽֿׁׂׅׄ]/g;
+
+KESHER.stripNikud = function(s){
+  return String(s == null ? '' : s).replace(KESHER.NIKUD_MARKS, '');
+};
+
+KESHER.hasNikud = function(s){
+  return /[ְ-ׇּֿׁׂ]/.test(String(s == null ? '' : s));
+};
+
+// obj — האובייקט; field — שם השדה הפשוט ('text'/'title'/'ask'/'index')
+KESHER.pickText = function(obj, field, nikud){
+  if (!obj) return '';
+  const vocal = obj[field + 'Nikud'];
+  return (nikud && vocal) ? vocal : (obj[field] || '');
 };
 
 /* שלוש פונקציות המגילה. גנריות לחלוטין: אינן מכירות את הסיפור הספציפי
@@ -1687,14 +2767,33 @@ let S = {
   familyScore: 0,    // סכום נקודות כל הצוותים, מצטבר בין ערבים — זה מניע את המגילה
   shownScenes: [],   // מספרי סצנות שחגיגת ההשלמה שלהן כבר הוצגה
   introSeen: false,  // רצף הפתיחה כבר רץ פעם אחת — לא מוקרן שוב מעצמו
+  // ניקוד דולק כברירת מחדל: הקורא הצעיר הוא זה שצריך את העזרה, והמבוגר
+  // שלא רוצה אותו יודע לכבות. ההיפך — ילד בן שמונה שנתקע ולא יודע שיש
+  // מתג — הוא הכישלון שאסור.
+  nikud: true,
+  // צלילים דולקים כברירת מחדל. המתג יושב בפאנל ההורים ליד הניקוד, וכל
+  // פונקציית אודיו בקובץ נשאלת soundOn() לפני שהיא פותחת אוסילטור.
+  sound: true,
   round: null        // {turns:[{cardId,teamId}], idx, size}
 };
+
+/* --- בחירת גרסת הטקסט -------------------------------------------------
+   עטיפות דקות סביב KESHER.pickText. כל מקום בממשק שכותב טקסט שנקרא
+   בקול עובר דרכן, וכך המתג משפיע על הכול ממקום אחד. */
+function cardText(card){   return KESHER.pickText(card, 'text', S.nikud); }
+function lineText(line){   return KESHER.pickText(line, 'text', S.nikud); }
+function sceneTitle(scene){ return KESHER.pickText(scene, 'title', S.nikud); }
+function storyTitle(){     return KESHER.pickText(KESHER.STORY, 'title', S.nikud); }
 
 // מצב רגעי שאינו נשמר. secretShown מתאפס בכוונה בכל טעינה:
 // אחרי רענון הקלף הסודי חוזר להיות מוסתר.
 // painted הוא מספר השורות שכבר יושבות ברשימה שבצד — רק מה שמעליו מונפש.
-const UI = { secretShown:false, sceneQueue:[], painted:0, timer:null,
-             timerLeft:0, timerTotal:0, timerEnd:0, audio:null, introTimer:null };
+// timerRan מסמן שהשעון באמת הופעל על הקלף הזה — בלעדיו אי אפשר להבדיל
+// בין "סיימו כשעוד נשאר זמן" ובין "לא נגעו בשעון בכלל", ובונוס הזמן היה
+// נופל לכל מי שלא לחץ.
+const UI = { secretShown:false, sceneQueue:[], sceneOnScreen:null, painted:0, timer:null,
+             timerLeft:0, timerTotal:0, timerEnd:0, timerRan:false,
+             audio:null, introTimer:null, plusTimer:null };
 
 /* --- שמירה ושחזור ------------------------------------------------------
    מפתח אחד בלבד: STORAGE_KEY. כל כתיבה עוברת דרך save(). */
@@ -1735,16 +2834,21 @@ function load(){
     ? d.shownScenes.filter(n => typeof n === 'number')
     : KESHER.STORY.scenes.filter(s => S.familyScore >= s.to + 1).map(s => s.n);
   S.introSeen    = d.introSeen === true;
+  // שמירה מגרסה שקדמה לניקוד אינה מכילה את הדגל כלל — ואז ברירת המחדל
+  // היא דולק, בדיוק כמו במכשיר חדש. רק false מפורש מכבה.
+  S.nikud        = d.nikud !== false;
+  // כמו הניקוד: רק false מפורש מכבה, וערך פסול אינו משתיק בטעות
+  S.sound        = d.sound !== false;
   S.round        = validRound(d.round) ? d.round : null;
   if (S.round && !S.teams.length) S.round = null;
 }
 
 /* --- רצף הפתיחה -------------------------------------------------------
-   8.4 שניות של SVG + CSS. רץ אוטומטית פעם אחת בלבד בחיי המכשיר (הדגל
+   5.6 שניות של SVG + CSS. רץ אוטומטית פעם אחת בלבד בחיי המכשיר (הדגל
    S.introSeen נשמר יחד עם שאר המצב, במפתח האחסון היחיד), ואחר כך רק
    בלחיצה מהתפריט. הדילוג זמין מהרגע הראשון, וגם Escape עוצר.
    עם prefers-reduced-motion אין תנועה בכלל: פריים נייח, ומסירה קצרה. */
-const INTRO_MS = 8800;
+const INTRO_MS = 6000;
 const INTRO_STILL_MS = 2600;
 
 function prefersReducedMotion(){
@@ -1787,6 +2891,11 @@ function showScreen(id){
     const node = document.getElementById(sid);
     if (node) node.classList.toggle('active', sid === id);
   });
+  // world--game: רק במסך המשחק הפריסה האנכית תופסת את תחתית המסך, ושם
+  // (ושם בלבד) הילד שבעולם מוסתר בפריסה הצרה כדי שלא ייחתך.
+  const world = el('world');
+  if (world) world.classList.toggle('world--game', id === 'game-screen');
+  worldAct();
   fitAll();
 }
 
@@ -1955,7 +3064,9 @@ function reshuffleTeams(){
 /* --- 3. מסך תפריט ------------------------------------------------------ */
 function renderMenu(){
   renderScenePips(el('menu-scene-pips'));
-  el('menu-story-title').textContent = KESHER.STORY.title;
+  el('menu-story-title').textContent = storyTitle();
+  renderNikudToggle();
+  renderSoundToggle();
   el('menu-progress').textContent = progressLine();
   el('menu-teams-line').textContent = S.teams.length
     ? plural(S.teams.length, 'צוות אחד', 'צוותים') + ' · ' +
@@ -1963,6 +3074,115 @@ function renderMenu(){
       (S.round ? ' · יש סבב פעיל שנעצר באמצע' : '')
     : 'אין עוד צוותים.';
   cancelWipe();
+  fitAll();
+}
+
+/* --- מתג הניקוד -------------------------------------------------------
+   applyNikud הוא הפעולה היחידה שנוגעת בטיפוגרפיה: היא תולה class על
+   השורש, וה-CSS הוא שמרווח את השורות כדי שהסימנים לא ייגעו בשורה שמעל.
+   toggleNikud שומר, מצייר מחדש *את כל מה שעל המסך עכשיו*, ומריץ fitAll
+   כי טקסט מנוקד תופס יותר גובה וטקסט הקלף עשוי להזדקק להקטנה אחרת. */
+function applyNikud(){
+  const root = document.documentElement;
+  if (root) root.classList.toggle('nikud', S.nikud !== false);
+}
+
+function renderNikudToggle(){
+  const btn = el('nikud-btn'), line = el('nikud-line');
+  const on = S.nikud !== false;
+  if (btn){
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.textContent = on ? 'ניקוד · דולק' : 'ניקוד · כבוי';
+  }
+  if (line){
+    line.textContent = on
+      ? 'הטקסט מנוקד — כדי שהקורא הצעיר יוכל לקרוא בקול בלי להיתקע.'
+      : 'הטקסט בלי ניקוד. אפשר להדליק בשביל מי שעוד לומד לקרוא.';
+  }
+}
+
+function toggleNikud(){
+  S.nikud = !(S.nikud !== false);
+  save();
+  applyNikud();
+  renderNikudToggle();
+  repaintVocalText();
+}
+
+/* --- מתג הצלילים ------------------------------------------------------
+   יושב ליד הניקוד, באותה שורה, כי שניהם אותו סוג החלטה של הורה. כיבוי
+   משתיק מיד ושורד רענון; הדלקה מנגנת נימה אחת כאישור שהרמקול עובד. */
+function renderSoundToggle(){
+  const btn = el('sound-btn');
+  if (!btn) return;
+  const on = soundOn();
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.textContent = on ? 'צלילים · דולקים' : 'צלילים · כבויים';
+}
+
+function toggleSound(){
+  S.sound = !soundOn();
+  save();
+  renderSoundToggle();
+  if (soundOn()) playScore(1);
+}
+
+/* --- העולם המצויר: מערכה לפי התקדמות המגילה --------------------------
+   שתים-עשרה סצנות מתורגמות לשש מערכות. אין צורך בשתים-עשרה יצירות:
+   חבורה של מצבים שמחליפה אביזרים וגוון עושה את העבודה טוב יותר מרקע
+   קפוא, וזול בהרבה בצמתים.
+     1  סצנות 1-2   הלילה השקט לפני הגזרות
+     2  סצנות 3-4   הגזרות וחילול המקדש — החלונות כבים, עשן עולה
+     3  סצנות 5-6   החרב, הפגישה, והמצבה ששמה מקבי
+     4  סצנות 7-8   המערה וחמשת האחים
+     5  סצנות 9-10  הפילים על האופק
+     6  סצנות 11-12 הפך — החלונות נדלקים אחד-אחד
+   את המערכה קובעת הסצנה שבעיצומה, ולכן היא מתחלפת באמצע תור בדיוק
+   כשהמגילה חוצה סצנה. */
+function sceneAct(sceneNo){
+  const n = Math.floor(Number(sceneNo) || 0);
+  if (n <= 0) return 1;
+  return Math.max(1, Math.min(6, Math.ceil(n / 2)));
+}
+
+function worldAct(){
+  const node = el('world');
+  if (!node) return;
+  const p = KESHER.storyProgress(S.familyScore);
+  node.setAttribute('data-act', String(sceneAct(p.scene ? p.scene.n : 0)));
+}
+
+/* ציור מחדש של כל מה שעלול להיות על המסך ברגע הזה — התפריט, הקלף, הגליל,
+   הסצנה שמוצגת והסיכום. כל כתיבה מוגנת, כי המתג יכול להילחץ מכל מסך,
+   וחלק מהצמתים פשוט אינם קיימים (או שאין DOM בכלל, בסביבת הבדיקות). */
+function repaintVocalText(){
+  const title = el('menu-story-title');
+  if (title) title.textContent = storyTitle();
+
+  const turn = S.round ? currentTurn() : null;
+  if (turn){
+    const card = KESHER.CARDS.find(c => c.id === turn.cardId);
+    const meta = KESHER.CARD_META[turn.cardId];
+    if (card && meta && el('card-text')){
+      applyCardText(card, meta);
+      const worth = el('card-worth');
+      if (worth) worth.textContent = worthLine(turn.cardId);
+      const label = el('tally-label'), spec = KESHER.cardPointsSpec(turn.cardId);
+      if (label && spec && spec.mode === 'count'){
+        label.textContent = KESHER.pickText(spec, 'ask', S.nikud);
+      }
+    }
+  }
+
+  // quiet: החלפת מצב אינה "שורה חדשה" ואין להנפיש שבעים שורות
+  renderMegilla({ quiet:true });
+  renderScenePips(el('menu-scene-pips'));
+  renderScenePips(el('summary-scene-pips'));
+
+  const ov = el('scene-overlay');
+  if (ov && !ov.hidden) repaintScene();
+  const sum = el('summary-screen');
+  if (sum && sum.classList.contains('active')) renderSummary();
   fitAll();
 }
 
@@ -1984,23 +3204,38 @@ function askWipe(){
     ul.append(li);
   });
   el('menu-wipe').hidden = false;
+  // כשאישור המחיקה פתוח הוא התוכן היחיד שחשוב, ושורת ההגדרות מתפנה כדי
+  // שהתפריט ייכנס במסך בלי גלילה — גם במצב מנוקד, שבו השורות גבוהות יותר.
+  setNikudRow(false);
   fitAll();
 }
 
 function cancelWipe(){
   const node = el('menu-wipe');
   if (node) node.hidden = true;
+  setNikudRow(true);
+}
+
+function setNikudRow(show){
+  const row = el('nikud-row');
+  if (row) row.hidden = !show;
 }
 
 function confirmWipe(){
   try { localStorage.removeItem(STORAGE_KEY); } catch(e){ }
   // introSeen נשמר בכוונה גם במחיקה: "משפחה חדשה" לא אמור להקרין מחדש
   // את רצף הפתיחה על אותו טאבלט. מהתפריט אפשר להריץ אותו ידנית.
+  // העדפת הניקוד אינה נתון של המשפחה אלא של המכשיר, ולכן היא שורדת את
+  // המחיקה בדיוק כמו introSeen — "משפחה חדשה" לא אמור לכבות לילד את הניקוד.
+  const keepNikud = S.nikud !== false;
+  const keepSound = S.sound !== false;
   S = { players:[], teams:[], cardStatus:{}, starred:[], familyScore:0,
-        shownScenes:[], introSeen:true, round:null };
+        shownScenes:[], introSeen:true, nikud:keepNikud, sound:keepSound, round:null };
   save();
   stopTimer();
-  UI.painted = 0; UI.sceneQueue = [];
+  applyNikud();
+  worldAct();
+  UI.painted = 0; UI.sceneQueue = []; UI.sceneOnScreen = null;
   el('roster-name').value = ''; el('roster-age').value = '';
   el('roster-error').textContent = '';
   goRoster();
@@ -2020,7 +3255,7 @@ function renderScenePips(node){
     d.className = 'seg' + (done ? ' seg--open' : (live ? ' seg--next' : ''));
     d.textContent = String(s.n);
     d.title = (done || live)
-      ? s.title
+      ? sceneTitle(s)
       : 'סצנה ' + s.n + ' · נפתחת בעוד ' + (s.from + 1 - p.revealed) + ' נקודות';
     node.append(d);
   });
@@ -2054,13 +3289,13 @@ function renderMegilla(opts){
   el('megilla-kicker').textContent = p.revealed
     ? 'שורה ' + p.revealed + ' מתוך ' + p.total
     : KESHER.STORY.source;
-  el('megilla-scene').textContent = p.scene ? p.scene.title : KESHER.STORY.title;
+  el('megilla-scene').textContent = p.scene ? sceneTitle(p.scene) : storyTitle();
 
   list.textContent = '';
   if (!lines.length){
     const li = document.createElement('li');
     li.className = 'megilla__empty';
-    li.textContent = 'הצנצנת עוד סתומה. הנקודה הראשונה פותחת אותה.';
+    li.textContent = 'המגילה עוד מגולגלת. כל נקודה פורשת ממנה שורה אחת.';
     list.append(li);
     el('megilla-legend').hidden = true;
     UI.painted = 0;
@@ -2072,16 +3307,29 @@ function renderMegilla(opts){
   lines.forEach((ln, i) => {
     const li = document.createElement('li');
     const live = scene && i >= scene.from;     // השורות של הסצנה שבעיצומה
+    const isNew = i >= animateFrom;
     li.className = 'mline' +
       (live ? ' mline--live' : '') +
       (i === lines.length - 1 ? ' mline--last' : '') +
       (ln.source ? ' mline--src' : '') +
-      (i >= animateFrom ? ' mline--new' : '');
-    li.textContent = ln.text;
+      (isNew ? ' mline--new' : '');
+    // --i הוא מקומה של השורה בתוך הקבוצה שנפרשה *עכשיו*, וה-CSS גוזר
+    // ממנו את ההשהיה. ארבע נקודות = ארבע שורות שנפרשות אחת אחרי השנייה,
+    // וזה מה שהופך את הקשר נקודה→שורה לנראה בלי הסבר.
+    if (isNew) li.style.setProperty('--i', String(i - animateFrom));
+    li.textContent = lineText(ln);
     list.append(li);
   });
   el('megilla-legend').hidden = !lines.some(ln => ln.source);
+  // הגליל כולו נדחף מעט — הנייר זז, לא רק הטקסט
+  const sheet = list.closest ? list.closest('.parch') : null;
+  if (sheet && lines.length > animateFrom){
+    sheet.classList.remove('parch--unroll');
+    void sheet.offsetWidth;
+    sheet.classList.add('parch--unroll');
+  }
   UI.painted = lines.length;
+  worldAct();
   // תמיד מראים את השורה החדשה, גם כשהגליל כבר ארוך מהמסך
   list.scrollTop = list.scrollHeight;
 }
@@ -2148,6 +3396,9 @@ function renderGame(){
   }
 
   el('card-audience').textContent = AUDIENCE_LABEL[meta.audience] || '';
+  // "כמה זה שווה" נקרא לפני הביצוע, ולכן הוא על הקלף ולא בכפתורים
+  el('card-worth').textContent = worthLine(turn.cardId);
+  setupTally(turn.cardId);
 
   UI.secretShown = false;          // מעבר קלף מסתיר תמיד
   applyCardText(card, meta);
@@ -2181,6 +3432,7 @@ function renderBoard(turnTeamId){
   S.teams.forEach(t => {
     const chip = document.createElement('div');
     chip.className = 'chip' + (t.id === turnTeamId ? ' chip--turn' : '');
+    chip.setAttribute('data-team', String(t.id));
     const txt = document.createElement('div');
     txt.className = 'chip__txt';
     const name = document.createElement('div');
@@ -2190,10 +3442,18 @@ function renderBoard(turnTeamId){
     who.className = 'chip__who';
     who.textContent = t.members.map(m => m.name).join(' · ');
     txt.append(name, who);
+    // הסך הרץ של הצוות, עם המילה "נקודות" מתחתיו — בלי זה המספר הגדול
+    // על הלוח אינו אומר כלום למי שמסתכל מהצד השני של השולחן.
+    const tot = document.createElement('div');
+    tot.className = 'chip__tot';
     const score = document.createElement('div');
     score.className = 'chip__score';
     score.textContent = String(t.score || 0);
-    chip.append(txt, score);
+    const unit = document.createElement('div');
+    unit.className = 'chip__unit';
+    unit.textContent = (t.score || 0) === 1 ? 'נקודה' : 'נקודות';
+    tot.append(score, unit);
+    chip.append(txt, tot);
     box.append(chip);
   });
 }
@@ -2217,7 +3477,7 @@ function applyCardText(card, meta){
   } else {
     shroud.hidden = true;
     txt.hidden = false;
-    txt.textContent = card.text;
+    txt.textContent = cardText(card);
   }
   btn.hidden = !meta.secret || concealed;
 }
@@ -2245,9 +3505,11 @@ function renderActions(meta){
   box.textContent = '';
   const main = document.createElement('div');
   main.className = 'actions__main';
-  if (meta.scoring === 'story'){
-    // קלפי זיכרון: הנקודה היא על השתתפות, אין שיפוט הצלחה/כישלון —
-    // כפתור בודד, שמעניק את הנקודה בלחיצה (בלי שאלת הצלחה).
+  const mode = (meta.points && meta.points.mode) || 'fixed';
+  if (meta.scoring === 'story' || mode === 'count'){
+    // קלפי זיכרון: הנקודה היא על השתתפות, אין שיפוט הצלחה/כישלון.
+    // קלפי count: ה"הצלחה" היא המספר עצמו — אפס פריטים זה אפס נקודות,
+    // ולכן גם כאן אין שאלת הצליחו/לא הצליחו, רק כפתור אחד.
     main.append(actionBtn('done', 'סיימנו', 'btn btn--gold btn--big'));
   } else {
     main.append(actionBtn('ok', 'הצליחו', 'btn btn--ok btn--big'));
@@ -2257,6 +3519,68 @@ function renderActions(meta){
   box.append(actionBtn('skip', 'דלגו', 'btn btn--ghost btn--wide'));
 }
 
+/* --- "כמה זה שווה": הצהרה מראש ----------------------------------------
+   אסור שהתקרה או הבונוס יתגלו אחרי הביצוע. כל שלושת המצבים מקבלים כאן
+   ניסוח קצר שנקרא על הקלף עצמו, לפני שמישהו קם מהכיסא. */
+function worthLine(cardId){
+  const p = KESHER.cardPointsSpec(cardId);
+  if (!p) return '';
+  const base = KESHER.POINT_BASE[p.difficulty] || 0;
+  // האינדקס הוא ההצהרה עצמה — והוא נקרא בקול, ולכן גם הוא מתנקד
+  if (p.mode === 'count') return KESHER.pickText(p, 'index', S.nikud);
+  if (p.mode === 'time'){
+    return 'שווה ' + ptsWord(base) + ' · ועוד ' + ptsWord(p.bonus || 0) +
+           ' אם סיימתם והשעון עוד רץ';
+  }
+  return 'שווה ' + ptsWord(base);
+}
+
+function ptsWord(n){ return n === 1 ? 'נקודה אחת' : n + ' נקודות'; }
+
+/* --- שדה הספירה (מצב count) -------------------------------------------
+   מוצג רק לקלפי count. השאלה מנוסחת לפי הקלף ("כמה קומות החזיק המגדל?"),
+   והרמז חוזר על האינדקס. הערך נקרא רק בלחיצה על "סיימנו". */
+function setupTally(cardId){
+  const box = el('card-tally'), inp = el('tally-input');
+  const p = KESHER.cardPointsSpec(cardId);
+  el('tally-error').textContent = '';
+  if (!p || p.mode !== 'count'){ box.hidden = true; inp.value = ''; return; }
+  const step = p.step || 1;
+  box.hidden = false;
+  inp.value = '';
+  inp.max = String(p.cap * step);
+  el('tally-label').textContent = KESHER.pickText(p, 'ask', S.nikud);
+  el('tally-hint').textContent = 'מעל ' + (p.cap * step) + ' לא מוסיף נקודות';
+}
+
+// קריאת השדה. מחזיר null כשהקלט אינו מספר שלם אי-שלילי בטווח — ואז
+// הקלף אינו מתקדם, כי אף אחד לא רוצה לגלות אחר כך שהניקוד נאכל.
+function readTally(p){
+  const inp = el('tally-input'), err = el('tally-error');
+  const raw = String(inp.value || '').trim();
+  const step = p.step || 1, limit = p.cap * step;
+  if (!raw){
+    err.textContent = 'כמה יצא לכם? צריך מספר כדי לדעת כמה נקודות.';
+    inp.focus(); return null;
+  }
+  const n = Number(raw);
+  if (!Number.isFinite(n) || !Number.isInteger(n) || n < 0){
+    err.textContent = 'מספר שלם, מאפס ומעלה.'; inp.focus(); return null;
+  }
+  if (n > limit){
+    err.textContent = 'עד ' + limit + ' — מעל זה לא מוסיף נקודות.';
+    inp.focus(); return null;
+  }
+  err.textContent = '';
+  return n;
+}
+
+// בונוס הזמן ניתן רק אם השעון באמת רץ ונעצר לפני שנגמר. מי שלא הפעיל
+// אותו מקבל את הבסיס — זה כתוב על הקלף מראש.
+function finishedInTime(meta){
+  return !!meta.durationSec && UI.timerRan && UI.timerLeft > 0;
+}
+
 function actionBtn(act, label, cls){
   const b = document.createElement('button');
   b.type = 'button'; b.className = cls; b.textContent = label;
@@ -2264,13 +3588,16 @@ function actionBtn(act, label, cls){
   return b;
 }
 
-function awardPoint(teamId){
+function awardPoints(teamId, n){
+  const pts = Math.max(0, Math.floor(Number(n) || 0));
+  if (!pts) return 0;
   const team = S.teams.find(t => t.id === teamId);
-  if (!team) return;
-  team.score = (team.score || 0) + 1;
+  if (!team) return 0;
+  team.score = (team.score || 0) + pts;
   // הניקוד המשפחתי שמניע את המגילה הוא סכום נקודות כל הצוותים, והוא
   // מצטבר בין סבבים וערבים — לכן מונה נפרד ולא חישוב מחדש מהצוותים.
-  S.familyScore += 1;
+  S.familyScore += pts;
+  return pts;
 }
 
 function finishCard(markDone, scored){
@@ -2278,22 +3605,113 @@ function finishCard(markDone, scored){
   if (!turn) return;
   stopTimer();
   UI.secretShown = false;
-  if (scored) awardPoint(turn.teamId);
+  const earned = awardPoints(turn.teamId, scored);
   if (markDone) S.cardStatus[turn.cardId] = 'done';
   S.round.idx += 1;
   save();
   if (S.round.idx >= S.round.turns.length) endRound();
   else renderGame();
-  flushMegilla();    // שורה אחת נכנסת לגליל; סצנה שהושלמה עולה על המסך
+  // N נקודות → N שורות. ה-"+N", פעימת הלוחית וההתגלגלות קורים באותו רגע
+  // בכוונה, כדי שהקשר בין השלושה ייראה ולא יצטרך הסבר.
+  showPlus(earned);
+  pulseChip(turn.teamId, earned);
+  flushMegilla();    // השורות נכנסות לגליל; סצנה שהושלמה עולה על המסך
 }
 
-function cardOk(){   finishCard(true,  true);  }
-function cardNo(){   finishCard(true,  false); }
-// "סיימנו" מופיע רק על קלפי scoring:'story' (ראו renderActions) — הנקודה
-// היא על ההשתתפות עצמה, ולכן תמיד מוענקת, בלי שאלת הצלחה/כישלון.
-function cardDone(){ finishCard(true,  true); }
+/* --- פעימת לוחית הניקוד -----------------------------------------------
+   הלוחית של הצוות שקיבל את הנקודות (ולא של הצוות שבתור — התור כבר
+   התקדם) מקבלת טבעת זהב, והמספר מטפס מהסך הקודם לחדש בחצי שנייה.
+   טיפוס הוא מה שאומר "קיבלתם"; הצבה פשוטה אומרת "המספר התחלף".
+   עם prefers-reduced-motion אין טיפוס ואין טבעת — הסך החדש פשוט שם. */
+function pulseChip(teamId, earned){
+  const chip = document.querySelector('.chip[data-team="' + teamId + '"]');
+  if (!chip || !earned) return;
+  const node = chip.querySelector('.chip__score');
+  const team = S.teams.find(t => t.id === teamId);
+  const to = team ? (team.score || 0) : 0;
+  if (prefersReducedMotion()){
+    if (node) node.textContent = String(to);
+    return;
+  }
+  chip.classList.remove('chip--scored');
+  void chip.offsetWidth;
+  chip.classList.add('chip--scored');
+  if (!node || typeof requestAnimationFrame !== 'function') return;
+  const from = Math.max(0, to - earned), t0 = Date.now(), MS = 520;
+  node.textContent = String(from);
+  const step = () => {
+    const k = Math.min(1, (Date.now() - t0) / MS);
+    node.textContent = String(Math.round(from + (to - from) * k));
+    if (k < 1) requestAnimationFrame(step);
+    else node.textContent = String(to);
+  };
+  requestAnimationFrame(step);
+  /* רשת ביטחון, ולא קישוט: requestAnimationFrame אינו רץ בלשונית שאינה
+     גלויה (וגם לא כשהמכשיר ננעל באמצע), ובלעדיה הלוחית הייתה נשארת
+     תקועה על הסך הקודם — כלומר ניקוד שגוי על המסך. setTimeout כן רץ. */
+  setTimeout(() => {
+    const live = document.querySelector('.chip[data-team="' + teamId + '"] .chip__score');
+    const team2 = S.teams.find(t => t.id === teamId);
+    if (live && team2) live.textContent = String(team2.score || 0);
+  }, MS + 80);
+}
+
+/* הניקוד בפועל של הקלף הנוכחי. count קורא את השדה (ועוצר בקלט פסול),
+   time בודק את השעון, fixed פשוט מחזיר את הבסיס. */
+function cardSucceed(){
+  const turn = currentTurn();
+  if (!turn) return;
+  const meta = KESHER.CARD_META[turn.cardId];
+  const p = meta.points || {};
+  let count = 0;
+  if (p.mode === 'count'){
+    const n = readTally(p);
+    if (n === null) return;         // קלט פסול — הקלף נשאר על המסך
+    count = n;
+  }
+  finishCard(true, KESHER.scoreCard(turn.cardId, {
+    count: count, inTime: finishedInTime(meta)
+  }));
+}
+
+function cardOk(){   cardSucceed(); }
+function cardNo(){   finishCard(true, 0); }
+// "סיימנו" מופיע על קלפי scoring:'story' ועל קלפי count (ראו renderActions)
+function cardDone(){ cardSucceed(); }
 // "דלגו" אינו מסמן את הקלף כמשוחק — הוא יוכל לחזור בסבב אחר
-function cardSkip(){ finishCard(false, false); }
+function cardSkip(){ finishCard(false, 0); }
+
+/* --- "+N נקודות · N שורות נחשפו" --------------------------------------
+   הדרישה היא שכל השולחן יקרא את זה ממטר, ושהקשר למגילה יהיה מפורש.
+   חולף מעצמו; אינו חוסם לחיצות (pointer-events:none) ואינו דורש אישור. */
+const PLUS_MS = 1900;
+
+function showPlus(n){
+  const box = el('plus-burst');
+  if (!box) return;
+  if (UI.plusTimer){ clearTimeout(UI.plusTimer); UI.plusTimer = null; }
+  if (!n){ box.hidden = true; box.classList.remove('go'); return; }
+  const before = KESHER.storyProgress(S.familyScore - n).revealed;
+  const after  = KESHER.storyProgress(S.familyScore).revealed;
+  const opened = after - before;        // שורות שבאמת נפרשו (בסוף המגילה: 0)
+  el('plus-n').textContent = '+' + n;
+  el('plus-t').textContent = ptsWord(n) + ' · ' + (opened === 0
+    ? 'המגילה כולה כבר נחשפה'
+    : (opened === 1 ? 'שורה אחת נחשפה' : opened + ' שורות נחשפו'));
+  box.hidden = false;
+  box.classList.remove('go');
+  // שלוש נקודות ומעלה הן רגע אחר: נצנוצים נפרשים מהמספר. נקודה בודדת
+  // מקבלת את הקרניים ואת המספר, ולא את החגיגה — אחרת החגיגה מאבדת ערך.
+  box.classList.toggle('plus--big', n >= 3);
+  void box.offsetWidth;                 // מאלץ הרצה מחדש בנקודה הבאה
+  box.classList.add('go');
+  playScore(n);
+  UI.plusTimer = setTimeout(() => {
+    const b = el('plus-burst');
+    if (b){ b.hidden = true; b.classList.remove('go'); }
+    UI.plusTimer = null;
+  }, PLUS_MS);
+}
 
 /* --- כוכב: רגע לאלבום -------------------------------------------------- */
 function renderStar(cardId){
@@ -2330,6 +3748,7 @@ const TIMER_C = 2 * Math.PI * TIMER_R;
 
 function setupTimer(meta){
   stopTimer();
+  UI.timerRan = false;
   const box = el('card-timer');
   if (!meta.durationSec){ box.hidden = true; return; }
   box.hidden = false;
@@ -2359,6 +3778,7 @@ function toggleTimer(){
     el('timer-ring').classList.remove('timer--out');
   }
   UI.timerEnd = Date.now() + UI.timerLeft * 1000;
+  UI.timerRan = true;                 // מכאן והלאה בונוס הזמן אפשרי
   UI.timer = setInterval(tickTimer, 200);
   el('timer-btn').textContent = 'עוצרים';
   paintTimer();
@@ -2380,9 +3800,84 @@ function stopTimer(){
   if (UI.timer){ clearInterval(UI.timer); UI.timer = null; }
 }
 
+/* --- אודיו -------------------------------------------------------------
+   הכול מסונתז ב-Web Audio API, אין קובץ צליל אחד בפרויקט. שלוש פונקציות:
+   playChime (השעון נגמר), playScore (נקודות — האקורד גדל עם N), ו-
+   playFanfare (סצנה הושלמה — הרגע הגדול).
+
+   soundOn הוא השער היחיד. כל פונקציה כאן נשאלת אותו לפני שהיא פותחת
+   AudioContext, ולכן מתג "צלילים · כבוי" אינו משאיר אפילו קונטקסט פתוח.
+   ctx() גם מחזיר null כשהדפדפן אינו תומך — ואז המשחק פשוט שקט. */
+function soundOn(){ return S.sound !== false; }
+
+function audioCtx(){
+  if (!soundOn()) return null;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    const ctx = UI.audio || (UI.audio = new AC());
+    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    return ctx;
+  } catch(e){ return null; }
+}
+
+/* נימה אחת: גל, תדר, רגע התחלה, אורך ועוצמה. הדעיכה אקספונציאלית כדי
+   שזה יישמע כמכה על גוף מתכתי ולא כציפצוף שנחתך. */
+function tone(ctx, bus, type, hz, at, dur, vol){
+  const osc = ctx.createOscillator(), g = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(hz, at);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.linearRampToValueAtTime(vol, at + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+  osc.connect(g); g.connect(bus);
+  osc.start(at); osc.stop(at + dur + 0.05);
+}
+
+/* הצליל של נקודות. סולם פנטטוני עולה, נימה לכל נקודה — שתי נקודות
+   נשמעות כשתיים ושש נשמעות כטיפוס. מתחת לזה מכה רכה שנותנת לזה גוף. */
+function playScore(n){
+  const ctx = audioCtx();
+  if (!ctx) return;
+  try{
+    const pts = Math.max(1, Math.min(6, Math.floor(n) || 1));
+    const t0 = ctx.currentTime + 0.02;
+    const bus = ctx.createGain();
+    bus.connect(ctx.destination);
+    bus.gain.setValueAtTime(0.42, t0);
+    const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+    for (let i = 0; i < pts; i++){
+      tone(ctx, bus, 'triangle', scale[i], t0 + i * 0.085, 0.55, 0.3);
+      if (pts >= 3) tone(ctx, bus, 'sine', scale[i] * 2, t0 + i * 0.085, 0.3, 0.07);
+    }
+    // מכה תחתונה: נותנת לרגע משקל, ונשמעת גם ברמקול חלש של טאבלט
+    tone(ctx, bus, 'sine', 110, t0, 0.3, 0.26);
+  } catch(e){ /* אין אודיו — המשחק ממשיך בשקט */ }
+}
+
+/* סצנה הושלמה: חמש נימות עולות באקורד פתוח, עם שכבת ברק גבוהה מעליהן.
+   זה הצליל שנשמע בערך פעם בשבע נקודות, ואסור שיישמע כמו ניקוד רגיל. */
+function playFanfare(){
+  const ctx = audioCtx();
+  if (!ctx) return;
+  try{
+    const t0 = ctx.currentTime + 0.03;
+    const bus = ctx.createGain();
+    bus.connect(ctx.destination);
+    bus.gain.setValueAtTime(0.44, t0);
+    [392.00, 523.25, 587.33, 783.99, 1046.50].forEach((hz, i) => {
+      tone(ctx, bus, 'triangle', hz, t0 + i * 0.1, 1.5, 0.24);
+      tone(ctx, bus, 'sine', hz * 2, t0 + i * 0.1 + 0.03, 1.1, 0.06);
+    });
+    tone(ctx, bus, 'sine', 130.81, t0, 1.6, 0.22);
+    tone(ctx, bus, 'sine', 196.00, t0 + 0.5, 1.4, 0.16);
+  } catch(e){ }
+}
+
 /* צליל סיום: אקורד של ארבע הרמוניות עם זנב דעיכה ארוך — נשמע כפעמון
    ולא כציפצוף דק, כדי שיישמע מעל שמונה אנשים מדברים. */
 function playChime(){
+  if (!soundOn()) return;
   try{
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -2427,18 +3922,17 @@ function flushMegilla(){
   showNextScene();
 }
 
-function showNextScene(){
-  const scene = UI.sceneQueue.shift();
-  if (!scene){ el('scene-overlay').hidden = true; return; }
-  if (S.shownScenes.indexOf(scene.n) === -1) S.shownScenes.push(scene.n);
-  save();
-
+/* ציור תוכן הסצנה בלבד, בלי נגיעה בתור ובלי אנימציה — כך מתג הניקוד
+   יכול לצבוע מחדש סצנה שכבר על המסך בלי להקרין אותה שוב מהתחלה. */
+function paintScene(scene){
+  if (!scene) return;
   const lines = KESHER.STORY.lines.slice(scene.from, scene.to + 1);
   el('scene-kicker').textContent = 'סצנה ' + scene.n + ' מתוך ' +
-    KESHER.STORY.scenes.length + ' · ' + KESHER.STORY.title;
-  el('scene-title').textContent = scene.title;
-  el('scene-text').textContent = lines.map(l => l.text).join(' ');
+    KESHER.STORY.scenes.length + ' · ' + storyTitle();
+  el('scene-title').textContent = sceneTitle(scene);
+  el('scene-text').textContent = lines.map(lineText).join(' ');
 
+  // הערות ה-source נכתבו למבוגרים ולטינאייג'רים ולכן נשארות בלי ניקוד
   const notes = lines.filter(l => l.source);
   const box = el('scene-adults-text');
   box.textContent = '';
@@ -2449,18 +3943,36 @@ function showNextScene(){
     box.append(p);
   });
   el('scene-adults').hidden = !notes.length;
+}
+
+function repaintScene(){ paintScene(UI.sceneOnScreen); }
+
+function showNextScene(){
+  const scene = UI.sceneQueue.shift();
+  if (!scene){ el('scene-overlay').hidden = true; return; }
+  if (S.shownScenes.indexOf(scene.n) === -1) S.shownScenes.push(scene.n);
+  save();
+  UI.sceneOnScreen = scene;      // מי מוצגת כרגע — כדי לצבוע אותה מחדש
+  paintScene(scene);
 
   const ov = el('scene-overlay');
   ov.hidden = false;
   // מאלצים הרצה מחדש של אנימציית הכניסה גם בסצנה שנייה ברצף
-  const panel = ov.firstElementChild;
+  const panel = ov.querySelector('.overlay__panel');
   if (panel){ panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = ''; }
+  const rays = ov.querySelector('.overlay__rays');
+  if (rays){ rays.style.animation = 'none'; void rays.offsetWidth; rays.style.animation = ''; }
+  // הרגע הגדול מקבל את הצליל הגדול. סצנה מושלמת קורית בערך פעם בשבע
+  // נקודות, ולכן מותר לה להיות רועשת יותר מניקוד רגיל.
+  playFanfare();
+  worldAct();
   renderScenePips(el('menu-scene-pips'));
   renderScenePips(el('summary-scene-pips'));
 }
 
 function closeScene(){
   if (UI.sceneQueue.length){ showNextScene(); return; }
+  UI.sceneOnScreen = null;
   el('scene-overlay').hidden = true;
   fitAll();
 }
@@ -2530,7 +4042,7 @@ function renderSummary(){
       const card = KESHER.CARDS.find(c => c.id === s.cardId);
       const li = document.createElement('li');
       const body = (s.revealed !== false && card)
-        ? card.text
+        ? cardText(card)
         : 'קלף סודי שסומן ולא נחשף — נשמר לערב הבא.';
       li.textContent = (s.deck ? s.deck + ' · ' : '') + (s.team ? s.team + '\n' : '') + body;
       stars.append(li);
@@ -2569,16 +4081,62 @@ function fitAll(){
   root.style.setProperty('--fit', f.toFixed(3));
   root.style.setProperty('--deck-px', String(Math.round(Math.min(430, w * 0.46))));
 
+  const cardEl = el('card');
+  // מתחילים תמיד מהמצב הרחב ומצמצמים רק אם צריך — אחרת הקלף היה נשאר
+  // דחוס גם אחרי שעברנו לקלף קצר או למסך גדול יותר.
+  if (cardEl) cardEl.classList.remove('card--tight');
   const body = el('card-body'), txt = el('card-text');
   if (!body || !txt || txt.hidden) return;
+  if (fitCardText(f) && cardEl){
+    /* הטקסט הגיע לרצפת ההקטנה ועדיין חורג. במקום לחתוך אותו — וזה מה
+       שקרה כאן קודם, בשקט — מצמצמים את *הכרום* של הקלף (שורת התפקידים,
+       ההצהרה, הקהל והשעון) ומודדים שוב. טקסט הקלף הוא כל העניין שבקלף,
+       ולכן הוא האחרון בתור לשלם. */
+    cardEl.classList.add('card--tight');
+    fitCardText(f);
+  }
+}
+
+/* מתאים את גודל הגופן של טקסט הקלף לגוף הקלף. מחזיר true אם גם אחרי
+   כל ההקטנות הוא עוד חורג — וזו הדרך של fitAll לדעת שצריך לדחוס. */
+function fitCardText(f){
+  const body = el('card-body'), txt = el('card-text');
+  if (!body || !txt) return false;
   let fs = Math.round(Math.max(26, 50 * f));
-  const min = Math.max(22, Math.round(36 * f));
+  // רצפת ההקטנה היא 40px במסך של 1024 (f=1) — זו דרישת הקריאוּת מהמפרט,
+  // וקלפי count צרכו שורה נוספת על הקלף ולכן הרצפה הזו נהייתה אפקטיבית.
+  const min = Math.max(22, Math.round(40 * f));
   txt.style.fontSize = fs + 'px';
+
+  /* מצב מנוקד: גובה השורה מתכווץ *לפני* הגופן.
+     טקסט מנוקד תופס יותר גובה מאותו טקסט פשוט, ובלי הצעד הזה הקלף היה
+     נחתך דווקא במצב שנועד לעזור לקרוא. הסדר הוא לכן: קודם לגזול מהאוויר
+     שבין השורות, ורק אחר כך מהאותיות עצמן — אות קטנה יותר פוגעת
+     בקריאוּת מעבר למה שהמפרט מתיר, ואוויר עודף אינו.
+
+     NIKUD_LH_FLOOR נגזר ממדידה ולא מהערכה: בגופן הקלף הדיו של שורה
+     מנוקדת (אות, ניקוד מתחתיה, דגש או שורוק מעליה) צורך כ-1.05 מגודל
+     הגופן — 42px ב-40px גופן. 1.34 נותן תיבת שורה של 53.6px, כלומר
+     כ-11px אוויר אמיתי, והסימנים אינם נוגעים בשורה שמעליהם גם ברצפה.
+     מתחת לזה הם היו מתחילים להתנגש, ולכן שם עוברים להקטנת הגופן. */
+  const NIKUD_LH_TOP = 1.52, NIKUD_LH_FLOOR = 1.34, NIKUD_LH_STEP = 0.03;
+  const vocal = S.nikud !== false;
+  txt.style.lineHeight = vocal ? String(NIKUD_LH_TOP) : '';
+  if (vocal){
+    let lh = NIKUD_LH_TOP, lhGuard = 0;
+    while (txt.scrollHeight > body.clientHeight &&
+           lh > NIKUD_LH_FLOOR + 0.001 && lhGuard++ < 20){
+      lh = Math.max(NIKUD_LH_FLOOR, lh - NIKUD_LH_STEP);
+      txt.style.lineHeight = String(lh);
+    }
+  }
+
   let guard = 0;
   while (txt.scrollHeight > body.clientHeight && fs > min && guard++ < 60){
     fs -= 2;
     txt.style.fontSize = fs + 'px';
   }
+  return txt.scrollHeight > body.clientHeight;
 }
 
 /* --- חיווט ואתחול ------------------------------------------------------ */
@@ -2614,6 +4172,12 @@ function bindEvents(){
   el('roster-name').addEventListener('keydown', onEnter);
   el('roster-age').addEventListener('keydown', onEnter);
 
+  // Enter בשדה הספירה מסיים את הקלף — אותה פעולה כמו "סיימנו"
+  el('tally-input').addEventListener('keydown', ev => {
+    if (ev.key === 'Enter'){ ev.preventDefault(); cardDone(); }
+  });
+  el('tally-input').addEventListener('input', () => { el('tally-error').textContent = ''; });
+
   // Escape מדלג על רצף הפתיחה, בלי לחפש את הכפתור
   document.addEventListener('keydown', ev => {
     if (ev.key === 'Escape' && introIsOpen()){ ev.preventDefault(); endIntro(); }
@@ -2622,6 +4186,9 @@ function bindEvents(){
 
 function boot(){
   load();
+  applyNikud();      // לפני הציור הראשון: הטיפוגרפיה נקבעת מהשמירה
+  worldAct();        // והעולם נפתח במערכה שהמגילה נמצאת בה
+  renderSoundToggle();
   bindEvents();
   if (S.players.length >= KESHER.MIN_PLAYERS && (!S.teams.length || teamsStale())){
     try { S.teams = numberTeams(KESHER.formTeams(S.players)); } catch(e){ S.teams = []; }
