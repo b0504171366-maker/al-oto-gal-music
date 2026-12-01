@@ -641,6 +641,10 @@ body{
    מתפנות כדי שהחותם, ההסבר וכפתור החשיפה ייכנסו בשלמותם בגוף הקלף.
    שתיהן חוזרות ברגע שהקלף נחשף. */
 .card--sealed .roles,.card--sealed .card__foot{display:none}
+/* בזמן ההצבעה הכרום מתפנה מאותה סיבה בדיוק: רשת השמות צריכה את כל
+   גוף הקלף כדי שהכפתורים יישארו גדולים, והתווית "כולם מצביעים"
+   מיותרת ברגע שבאמת מצביעים. */
+.card--poll .roles,.card--poll .card__foot,.card--poll .tally{display:none}
 /* פינות זהב — מוסיפות תחושת קלף מודפס ולא תיבה */
 .card::before,.card::after{
   content:''; position:absolute; width:calc(26px*var(--fit)); height:calc(26px*var(--fit));
@@ -778,6 +782,87 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
    46px במקום 161 הדרושים ל-40px בשלוש שורות. הטקסט נחתך בשקט.
    התיקון מבני: השורה אינה נשברת יותר. "כמה זה שווה" הוא היחיד שמותר לו
    להתכווץ ולהישבר בתוך עצמו, והשעון וה"קהל" נשארים בגודל קבוע. ------- */
+/* --- הצבעת הקהל -------------------------------------------------------
+   הגודל כאן אינו העדפה אסתטית אלא דרישה: הטאבלט מונח שטוח על השולחן
+   וילד בן שמונה נוגע בשם ממטר. לכן כפתור השם אינו יורד מ-56px גובה
+   ולא מ-21px טקסט, והרשת מצטמצמת בעמודות לפני שהיא מצטמצמת בגובה.
+   כל הפאנל יושב בתוך גוף הקלף, ולכן אינו יכול להאריך את העמוד; אם
+   באמת אין גובה (12 שמות במסך נמוך) הרשת עצמה נגללת פנימית — בדיוק
+   כמו card--tight, ולעולם לא העמוד. */
+.card--poll .card__body{align-items:stretch; justify-content:stretch}
+.poll{
+  flex:1 1 auto; min-width:0; min-height:0;
+  display:flex; flex-direction:column; text-align:center;
+  gap:calc(8px*var(--fit));
+}
+.poll__q{
+  flex:0 0 auto; margin:0; font-weight:800; line-height:1.2; color:var(--ivory);
+  font-size:max(20px,calc(31px*var(--fit)));
+  text-shadow:0 calc(3px*var(--fit)) calc(14px*var(--fit)) rgba(1,4,10,.75);
+  overflow:hidden;
+}
+/* "תורו של דניאל" — זו ההוראה שמניעה את השולחן, ולכן היא בצבע הלהבה */
+.poll__who{
+  flex:0 0 auto; font-weight:800; line-height:1.24; color:var(--ember);
+  font-size:max(18px,calc(23px*var(--fit)));
+}
+.poll__names{
+  flex:1 1 auto; min-height:0; overflow-y:auto; align-content:center;
+  display:grid; gap:calc(9px*var(--fit));
+  grid-template-columns:repeat(auto-fit,minmax(calc(128px*var(--fit)),1fr));
+}
+.pname{
+  display:flex; align-items:center; justify-content:center; text-align:center;
+  min-height:max(56px,calc(64px*var(--fit))); padding:calc(6px*var(--fit)) calc(8px*var(--fit));
+  cursor:pointer; font:inherit; font-weight:800; color:#1A1205;
+  font-size:max(21px,calc(27px*var(--fit)));
+  line-height:1.1; overflow-wrap:anywhere;
+  border-radius:calc(15px*var(--fit)); border:var(--edge) solid rgba(255,236,196,.9);
+  background:linear-gradient(180deg,#FFD98C,#F0A93C 55%,#D9852A);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.55),
+             0 calc(5px*var(--fit)) 0 #70410E;
+}
+.pname:active{transform:translateY(calc(5px*var(--fit))); box-shadow:none}
+.pname:focus-visible{outline:4px solid var(--foil); outline-offset:3px}
+/* החשיפה: שורה לכל שם/מנחש. הזהב הוא "זה התואם" והעמום "זה לא" —
+   ההבדל אינו בצבע בלבד אלא גם בעובי המסגרת, כדי שייקרא גם למי שאינו
+   מבחין בין השניים. */
+/* החשיפה מתפרשת לעמודות מאותה סיבה שרשת השמות מתפרשת: עם שישה
+   מנחשים, טור יחיד היה דורש גלילה דווקא ברגע שכל השולחן מסתכל. */
+.poll__out{
+  flex:1 1 auto; min-height:0; overflow-y:auto; align-content:center;
+  display:grid; gap:calc(7px*var(--fit));
+  grid-template-columns:repeat(auto-fit,minmax(calc(182px*var(--fit)),1fr));
+}
+.prow{
+  flex:0 0 auto;
+  display:flex; align-items:center; justify-content:space-between;
+  gap:calc(9px*var(--fit)); padding:calc(5px*var(--fit)) calc(11px*var(--fit));
+  border-radius:calc(12px*var(--fit)); font-weight:800;
+  font-size:max(17px,calc(23px*var(--fit)));
+  color:var(--muted); background:rgba(10,18,34,.5);
+  border:var(--edge) solid rgba(168,190,226,.3);
+  overflow:hidden; white-space:nowrap;
+}
+.prow > span{overflow:hidden; text-overflow:ellipsis}
+.prow--hit{
+  color:#1A1205; border-color:rgba(255,236,196,.9); border-width:calc(3px*var(--fit));
+  background:linear-gradient(180deg,#FFD98C,#EFA63A);
+}
+.prow__n{flex:0 0 auto; font-variant-numeric:tabular-nums}
+/* החשיפה נופלת שורה-שורה. זה לא קישוט: אחרי שישה אנשים שנגעו בשקט,
+   הרגע הזה הוא כל מה שהם חיכו לו, והוא צריך להרגיש כמו פתיחה. */
+@keyframes prowIn{
+  from{opacity:0; transform:translateY(calc(12px*var(--fit))) scale(.96)}
+  to{opacity:1; transform:none}
+}
+.prow{animation:prowIn .3s cubic-bezier(.2,.9,.3,1.25) both}
+.prow:nth-child(2){animation-delay:.07s}
+.prow:nth-child(3){animation-delay:.14s}
+.prow:nth-child(4){animation-delay:.21s}
+.prow:nth-child(5){animation-delay:.28s}
+.prow:nth-child(n+6){animation-delay:.35s}
+
 .card__foot{
   flex:0 0 auto; display:flex; align-items:center; gap:calc(10px*var(--fit));
   flex-wrap:nowrap; min-width:0;
@@ -1053,19 +1138,49 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
 .overlay__rays svg{width:100%; height:100%; display:block}
 @keyframes sceneRays{from{opacity:0; transform:scale(.55)}to{opacity:.5; transform:scale(1)}}
 @keyframes sceneSpin{from{transform:scale(1) rotate(0)}to{transform:scale(1) rotate(360deg)}}
-/* הילד שמספר, בגובה מלא בצד המגילה. זה הרגע שבו הוא מדבר. */
-.overlay__teller{
-  position:absolute; bottom:0; inset-inline-start:calc(-18px*var(--fit));
-  width:calc(132px*var(--fit)); height:calc(230px*var(--fit));
-  pointer-events:none; z-index:3;
-  animation:tellerIn .9s cubic-bezier(.16,.84,.26,1) .2s both;
+/* --- הרגע הגדול: הציור הוא האירוע ------------------------------------
+   עד כה השלמת סצנה הציגה עוד טקסט, ולבן שמונה זה פרס שצריך לקרוא.
+   עכשיו העולם עצמו עולה אל תוך המגילה ומשתנה מול העיניים: החלונות כבים
+   בגזרות, החניתות עולות, הפילים מופיעים על האופק, הנרות נדלקים
+   אחד-אחד. הטקסט נשאר במלואו — אבל מתחת לציור, ככיתוב.
+   את השינוי עושה החלפת data-act על צומת שנושא את אותה מחלקת .world,
+   ולכן כל כללי שש המערכות שכבר קיימים חלים כאן בלי שורת CSS כפולה. */
+.overlay__scene{
+  position:relative; inset:auto; flex:0 0 auto; z-index:1;
+  width:100%; height:min(34vh, calc(250px*var(--fit))); min-height:146px;
+  border-radius:calc(10px*var(--fit)); overflow:hidden; background:#070F20;
+  border:calc(3px*var(--fit)) solid rgba(120,85,35,.7);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.5),
+             inset 0 calc(10px*var(--fit)) calc(22px*var(--fit)) rgba(0,0,0,.45),
+             0 calc(6px*var(--fit)) calc(16px*var(--fit)) rgba(1,4,10,.45);
 }
-.overlay__teller svg{width:100%; height:100%; display:block; overflow:visible}
-@keyframes tellerIn{
-  from{opacity:0; transform:translateY(calc(40px*var(--fit))) rotate(-5deg)}
-  to{opacity:1; transform:none}
+.overlay__glow{
+  position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(60% 46% at 50% 108%, rgba(255,190,110,.26), transparent 72%);
 }
-@media (max-width:760px){.overlay__teller{display:none}}
+/* הילד נמצא *בתוך* הציור. זה הרגע שבו הוא מספר, והוא מגיב אליו — קפיצה
+   קטנה ברגע שהתמונה מתחלפת, ואז הוא נשאר ומסתכל. */
+.overlay__kid{
+  position:absolute; bottom:0; inset-inline-start:calc(10px*var(--fit));
+  width:calc(62px*var(--fit)); height:calc(82px*var(--fit));
+  min-width:42px; min-height:56px; pointer-events:none; z-index:2;
+}
+.overlay__kid svg{width:100%; height:100%; display:block; overflow:visible}
+.overlay.go .overlay__kid{animation:kidReact 1.6s cubic-bezier(.2,.9,.3,1) .3s both}
+@keyframes kidReact{
+  0%{opacity:0; transform:translateY(24%)}
+  24%{opacity:1; transform:translateY(-11%)}
+  42%{transform:translateY(0)}
+  62%{transform:translateY(-6%)}
+  100%{opacity:1; transform:translateY(0)}
+}
+/* שורת הצוות שפתח את הסצנה — הסמל שלו, לא רק המספר */
+.overlay__who{
+  display:flex; align-items:center; gap:calc(9px*var(--fit));
+  font-size:max(16px,calc(20px*var(--fit))); font-weight:800; color:#7A5520;
+}
+.overlay__who .emblem{width:calc(34px*var(--fit)); height:calc(34px*var(--fit));
+  min-width:26px; min-height:26px}
 /* הרגע הגדול: המגילה עצמה נפרשת על המסך — קלף אמיתי בין שני גלילים */
 .overlay__panel{
   position:relative; z-index:2;
@@ -1106,14 +1221,16 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   font-size:max(16px,calc(19px*var(--fit))); font-weight:700; color:#8A6228;
   letter-spacing:.06em;
 }
+/* הכותרת ירדה בדרגה אחת, והטקסט בדרגה אחת: הציור הוא הכותרת עכשיו,
+   והמילים הן הכיתוב שמתחתיו. שתיהן עדיין מעל רצפת הקריאוּת. */
 .overlay__title{
   margin:0; font-family:"Frank Ruhl Libre","David",Georgia,serif;
-  font-size:max(26px,calc(42px*var(--fit))); font-weight:700; color:var(--ink); line-height:1.15;
+  font-size:max(22px,calc(31px*var(--fit))); font-weight:700; color:var(--ink); line-height:1.15;
 }
-.overlay__body{min-height:0; overflow:auto; display:flex; flex-direction:column; gap:calc(12px*var(--fit))}
+.overlay__body{min-height:0; overflow:auto; display:flex; flex-direction:column; gap:calc(10px*var(--fit))}
 .overlay__text{
   margin:0; font-family:"Frank Ruhl Libre","David",Georgia,serif;
-  font-size:max(19px,calc(26px*var(--fit))); line-height:1.6; color:var(--ink);
+  font-size:max(18px,calc(22px*var(--fit))); line-height:1.55; color:var(--ink);
 }
 .adults{
   padding:calc(12px*var(--fit)) calc(14px*var(--fit)); border-radius:calc(4px*var(--fit));
@@ -1282,8 +1399,119 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   100%{opacity:1; transform:translateY(-50%) scale(1)}
 }
 
+/* --- סמל הצוות --------------------------------------------------------
+   ילד בן שמונה אינו "צוות 3". שמונה סמלים חרוטים בזהב — מנורה, אריה,
+   פיל, מגילה, להבה, כד, שער, כוכב — אחד לכל צוות, נבחר אוטומטית כדי
+   שאיש לא ייתקע לפני הסבב, ונגיעה מחליפה אותו לפנוי הבא. הסמל נוסע עם
+   הצוות: על הלוחית, ברגע הגדול ובמסך הסיכום. --------------------------- */
+.emblem{
+  flex:0 0 auto; display:block; line-height:0;
+  width:calc(40px*var(--fit)); height:calc(40px*var(--fit));
+  min-width:28px; min-height:28px;
+}
+.emblem svg{width:100%; height:100%; display:block}
+/* על מסך הצוותים הסמל הוא כפתור אמיתי: מדליה שקועה שאפשר לנגוע בה */
+.emblem--pick{
+  cursor:pointer; font:inherit; padding:calc(8px*var(--fit));
+  width:calc(76px*var(--fit)); height:calc(76px*var(--fit));
+  min-width:58px; min-height:58px;
+  border-radius:50%; border:var(--edge) solid rgba(255,194,74,.5);
+  background:radial-gradient(70% 70% at 50% 22%, rgba(255,205,130,.3), transparent 72%),
+             linear-gradient(170deg,#2E3F6C,#141D33);
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.2),
+             inset 0 calc(-3px*var(--fit)) calc(8px*var(--fit)) rgba(0,0,0,.45),
+             0 calc(4px*var(--fit)) 0 #070C16,
+             0 calc(8px*var(--fit)) calc(14px*var(--fit)) rgba(1,4,10,.45);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.emblem--pick:active{
+  transform:translateY(calc(4px*var(--fit)));
+  box-shadow:inset 0 calc(3px*var(--fit)) calc(9px*var(--fit)) rgba(0,0,0,.55);
+}
+.emblem--pick:focus-visible{outline:4px solid var(--foil); outline-offset:3px}
+.team__head{display:flex; align-items:center; gap:calc(11px*var(--fit))}
+.team__head .team__no{min-width:0}
+.team__hint{font-size:max(16px,calc(17px*var(--fit))); color:var(--muted); font-weight:600}
+.chip .emblem{width:calc(32px*var(--fit)); height:calc(32px*var(--fit));
+  min-width:24px; min-height:24px}
+.trow .emblem{width:calc(30px*var(--fit)); height:calc(30px*var(--fit));
+  min-width:23px; min-height:23px}
+.winner__em{display:flex; justify-content:center; gap:calc(8px*var(--fit));
+  margin-bottom:calc(2px*var(--fit))}
+.winner__em .emblem{width:calc(42px*var(--fit)); height:calc(42px*var(--fit));
+  min-width:30px; min-height:30px}
+
+/* --- הסיבוב האחרון: כפול ----------------------------------------------
+   צוות שנפל מאחור בקלף החמישי ידע חמישה-עשר קלפים שהפסיד. הסיבוב
+   האחרון — קלף אחד לכל צוות בדיוק, לא יותר ולא פחות — שווה כפליים.
+   הקלף זוהר ונושא סרט, וההכרזה עולה פעם אחת ברגע שהסיבוב מתחיל. ----- */
+.card--double{
+  border-color:#FFD98A;
+  box-shadow:
+    inset 0 calc(3px*var(--fit)) 0 rgba(255,255,255,.14),
+    inset 0 calc(-7px*var(--fit)) calc(16px*var(--fit)) rgba(0,0,0,.42),
+    0 0 0 calc(7px*var(--fit)) rgba(255,194,74,.2),
+    0 calc(10px*var(--fit)) 0 rgba(6,10,20,.85),
+    0 calc(26px*var(--fit)) calc(54px*var(--fit)) rgba(1,4,10,.7),
+    0 0 calc(46px*var(--fit)) rgba(255,194,74,.42);
+}
+.card__double{
+  position:absolute; top:calc(-15px*var(--fit)); inset-inline-start:calc(24px*var(--fit));
+  z-index:3; padding:calc(5px*var(--fit)) calc(15px*var(--fit));
+  border-radius:calc(10px*var(--fit)); transform:rotate(-1.4deg);
+  background:linear-gradient(180deg,#FFF6DC,var(--foil) 26%,var(--gold) 66%,#B37516);
+  color:#1E1402; font-size:max(16px,calc(20px*var(--fit))); font-weight:800;
+  border:2px solid #FFF0CC; text-shadow:0 1px 0 rgba(255,255,255,.45); white-space:nowrap;
+  box-shadow:0 calc(4px*var(--fit)) calc(10px*var(--fit)) rgba(1,4,10,.6);
+  animation:dblTag .5s cubic-bezier(.16,.9,.25,1) both;
+}
+@keyframes dblTag{
+  from{opacity:0; transform:rotate(-1.4deg) scale(.66)}
+  to{opacity:1; transform:rotate(-1.4deg) scale(1)}
+}
+/* הלוחיות בלוח הניקוד מקבלות את אותה בשורה — הסיבוב האחרון נוגע בכולם */
+.board--double .chip{border-color:rgba(255,224,160,.6)}
+/* ההכרזה — פעם אחת בסבב, ואינה חוסמת אף לחיצה */
+.callout{
+  position:fixed; inset:0; z-index:45; display:flex; pointer-events:none;
+  align-items:center; justify-content:center; padding:calc(20px*var(--fit));
+}
+.callout__box{
+  text-align:center; padding:calc(20px*var(--fit)) calc(34px*var(--fit));
+  border-radius:calc(20px*var(--fit)); transform:rotate(-1deg);
+  background:radial-gradient(100% 120% at 50% -10%, rgba(255,214,140,.5), transparent 70%),
+             linear-gradient(176deg,rgba(62,39,8,.96),rgba(22,14,4,.96));
+  border:calc(4px*var(--fit)) solid var(--gold);
+  box-shadow:0 calc(14px*var(--fit)) calc(40px*var(--fit)) rgba(1,4,10,.75),
+             0 0 calc(70px*var(--fit)) rgba(255,194,74,.4);
+}
+.callout.go .callout__box{animation:calloutIn 2.6s cubic-bezier(.16,.9,.25,1) both}
+@keyframes calloutIn{
+  0%{opacity:0; transform:rotate(-1deg) scale(.6)}
+  13%{opacity:1; transform:rotate(-1deg) scale(1.07)}
+  21%{transform:rotate(-1deg) scale(1)}
+  84%{opacity:1}
+  100%{opacity:0}
+}
+.callout__n{
+  font-family:"Frank Ruhl Libre","David",Georgia,serif;
+  font-size:max(32px,calc(60px*var(--fit))); font-weight:700; line-height:1.06;
+  background:linear-gradient(176deg,#FFF7E2,var(--foil) 40%,var(--gold) 80%,#B98C33);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.callout__t{
+  margin-top:calc(6px*var(--fit)); font-size:max(18px,calc(24px*var(--fit)));
+  color:var(--foil); font-weight:700;
+}
+
 @media (prefers-reduced-motion:reduce){
   .world__bloom,.seg--next,.overlay__panel,.mline--new{animation:none}
+  /* הציור שברגע הגדול נשאר ציור — הוא פשוט מגיע ישר למצב הסופי */
+  .overlay.go .overlay__kid{animation:none; opacity:1; transform:none}
+  .card__double{animation:none}
+  /* ההכרזה היא מידע ולכן נשארת, בלי קפיצה ובלי דעיכה — ההסרה בטיימר */
+  .callout.go .callout__box{animation:none; opacity:1; transform:rotate(-1deg)}
+  .emblem--pick{transition:none}
   /* ה-"+N" עדיין מוצג — הוא מידע, לא קישוט — אבל בלי תנועה בכלל */
   .plus.go .plus__n,.plus.go .plus__t{animation:none; opacity:1; transform:none}
   /* הפתיחה מוצגת כפריים אחד נייח — שם המשחק בלבד, בלי שום תנועה */
@@ -1303,10 +1531,12 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   .plus.go .plus__rays,.plus.go.plus--big .plus__sparks i{animation:none; opacity:0}
   .chip--scored::after{display:none}
   .chip--scored .chip__score{animation:none}
+  /* תוצאת ההצבעה נשארת קריאה במלואה, פשוט בלי הנפילה שורה-שורה */
+  .prow{animation:none; opacity:1; transform:none}
+  .pname{transition:none}
   .mline--new{animation-delay:0s!important; opacity:1; transform:none}
   .parch--unroll{animation:none}
   .overlay__rays{animation:none; opacity:.28}
-  .overlay__teller{animation:none; opacity:1; transform:none}
   .overlay__panel{opacity:1; transform:none}
 }
 </style>
@@ -1563,7 +1793,7 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   <section class="screen" id="teams-screen">
     <h1 class="h1">הצוותים שלנו</h1>
     <p class="lead">בכל צוות הצעיר והבוגר ביותר שנותרו — הפער הוא הנכס של המשחק.
-      הצעיר תמיד ראשון.</p>
+      הצעיר תמיד ראשון. לכל צוות סמל משלו — נגיעה בסמל מחליפה אותו.</p>
     <div class="rule"></div>
     <div class="teams" id="teams-list"></div>
     <div class="row row--end">
@@ -1636,6 +1866,8 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
     <div class="board" id="scoreboard"></div>
     <div class="card" id="card">
       <span class="card__mark" id="card-mark" aria-hidden="true"></span>
+      <!-- סרט הסיבוב האחרון. מופיע רק על הקלפים הכפולים. -->
+      <span class="card__double" id="card-double" hidden>כפול · הסיבוב האחרון</span>
       <div class="card__top">
         <span class="stamp" id="card-stamp" aria-hidden="true"></span>
         <span class="card__deck" id="card-deck"></span>
@@ -1661,6 +1893,16 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
           <div class="shroud__s">הקלף הזה נראה רק לצוות שבתור. שאר השולחן לא אמור
             לראות אותו — הניחוש הוא כל העניין.</div>
           <button class="btn btn--gold btn--big" type="button" onclick="toggleSecret()">גלו לנו</button>
+        </div>
+        <!-- הצבעת הקהל: תופסת את מקום הטקסט בגוף הקלף, ולכן אינה
+             מוסיפה ולו פיקסל אחד לגובה המסך. השמות הם כפתורים גדולים
+             כי ילד בן שמונה נוגע בהם ממטר, והם זהים זה לזה בכל שלב —
+             מראה של כפתור לעולם אינו מסגיר מי כבר הצביע ולמי. -->
+        <div class="poll" id="card-poll" hidden>
+          <div class="poll__q" id="poll-q"></div>
+          <div class="poll__who" id="poll-who" aria-live="polite"></div>
+          <div class="poll__names" id="poll-names"></div>
+          <div class="poll__out" id="poll-out" hidden></div>
         </div>
       </div>
       <!-- מצב count: הצוות מבצע, אחד מהמשפחה סופר, והמספר נכנס לכאן -->
@@ -1865,6 +2107,15 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
     <div class="plus__t" id="plus-t"></div>
   </div>
 
+  <!-- הכרזת הסיבוב האחרון. עולה פעם אחת בסבב, ברגע שהקלף הכפול הראשון
+       מגיע למסך, ואינה חוסמת שום לחיצה. -->
+  <div class="callout" id="double-call" hidden aria-live="polite">
+    <div class="callout__box">
+      <div class="callout__n">הסיבוב האחרון</div>
+      <div class="callout__t" id="double-call-t"></div>
+    </div>
+  </div>
+
   <!-- השלמת סצנה — הרגע הגדול, בערך פעם בשבע נקודות.
        חשיפת שורה בודדת לא עוצרת את המשחק; היא נכנסת לגליל שבצד. -->
   <div class="overlay" id="scene-overlay" hidden>
@@ -1890,19 +2141,163 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
       </svg>
     </div>
     <div class="overlay__panel">
-      <!-- הילד שמספר נכנס לרגע הזה. הוא הקול של כל השורות שנפרשו. -->
-      <span class="overlay__teller" aria-hidden="true">
-        <svg viewBox="0 0 130 230">
-          <circle class="w-sil" cx="62" cy="34" r="25"/>
-          <path class="w-sil" d="M37 60 q25 -11 50 0 l9 76 l-3 94 l-62 0 l-3 -94 z"/>
-          <path class="w-sil" d="M34 66 l-14 62 l13 5 l15 -58 z"/>
-          <path class="w-sil" d="M90 66 l15 56 l-12 6 l-16 -52 z"/>
-          <circle cx="104" cy="140" r="21" fill="url(#wg-lamp)"/>
-          <path class="w-sil" d="M96 128 l16 0 l4 20 l-24 0 z"/>
-          <path class="w-rim" d="M79 56 q17 -5 14 15 l-6 84 l-8 0 z"/>
-        </svg>
-      </span>
       <div class="overlay__kicker" id="scene-kicker"></div>
+      <!-- ===== הציור הוא האירוע =======================================
+           אותה ירושלים של הרקע, בתוך המגילה ובמידה שנכנסת בה. הצומת
+           נושא את מחלקת .world ולכן כל כללי data-act הקיימים חלים עליו;
+           paintSceneWorld מציב קודם את המערכה הקודמת ואז את החדשה, וכך
+           הילד שמסתכל *רואה* את החלונות כבים, את הפילים עולים על האופק
+           ואת הנרות נדלקים אחד-אחד. מי שעוד לא קורא עוקב מכאן. ------ -->
+      <div class="overlay__scene world" id="scene-world" data-act="1" aria-hidden="true">
+        <svg class="world__svg" viewBox="0 0 480 220" preserveAspectRatio="xMidYMid slice">
+          <rect x="0" y="0" width="480" height="220" fill="url(#wg-sky)"/>
+          <g class="w-stars">
+            <g class="w-stars--a">
+              <circle cx="38" cy="26" r="2"/><circle cx="142" cy="44" r="1.6"/>
+              <circle cx="268" cy="20" r="2.1"/><circle cx="392" cy="40" r="1.7"/>
+            </g>
+            <g class="w-stars--b">
+              <circle cx="86" cy="58" r="1.6"/><circle cx="206" cy="26" r="2"/>
+              <circle cx="330" cy="56" r="1.6"/><circle cx="446" cy="20" r="1.8"/>
+            </g>
+          </g>
+          <g class="w-moon">
+            <circle cx="420" cy="34" r="15" fill="#F6E7C4" opacity=".82"/>
+            <circle cx="414" cy="29" r="13" fill="#060B1A" opacity=".92"/>
+          </g>
+          <rect x="0" y="78" width="480" height="142" fill="url(#wg-horizon)"/>
+          <!-- ההר והמקדש -->
+          <g class="w-far">
+            <path d="M0 130 L60 114 L118 124 L170 102 L214 112 L262 94 L318 92
+                     L372 108 L428 98 L480 110 L480 220 L0 220 Z"/>
+            <rect x="236" y="70" width="62" height="22" rx="2"/>
+            <path d="M232 72 L267 54 L302 72 Z"/>
+            <rect x="244" y="74" width="6" height="18"/><rect x="262" y="74" width="6" height="18"/>
+            <rect x="284" y="74" width="6" height="18"/>
+          </g>
+          <!-- המערה שמחוץ לעיר (מערכה 4) -->
+          <g class="w-cave" fill="#02050B">
+            <path d="M44 128 q18 -26 36 0 l0 8 l-36 0 z"/>
+          </g>
+          <!-- העשן מההר (מערכה 2) -->
+          <g class="w-smoke">
+            <path d="M252 72 q-12 -22 2 -38 q13 -14 4 -31 l10 0 q8 19 -4 33 q-12 16 0 36 z"/>
+            <path d="M272 72 q-9 -18 1 -32 q11 -12 4 -25 l8 0 q6 16 -4 27 q-9 13 0 30 z"/>
+            <path d="M236 72 q-8 -16 1 -28 q8 -11 2 -22 l7 0 q5 13 -3 24 q-8 11 0 26 z"/>
+          </g>
+          <!-- קו הגגות -->
+          <g class="w-mid">
+            <path d="M0 220 L0 166 L30 166 L30 148 L66 148 L66 160 L104 160 L104 140
+                     L140 140 L140 156 L176 156 L176 136 L214 136 L214 154 L250 154
+                     L250 142 L288 142 L288 158 L324 158 L324 138 L362 138 L362 156
+                     L400 156 L400 144 L438 144 L438 162 L480 162 L480 220 Z"/>
+            <ellipse cx="84" cy="160" rx="17" ry="12"/>
+            <ellipse cx="268" cy="142" rx="14" ry="10"/>
+          </g>
+          <!-- החלונות: הן שנדלקות אחת-אחת ברצף הפך -->
+          <g class="w-wins">
+            <rect class="w-win" style="--k:0"  x="12"  y="182" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:1"  x="44"  y="160" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:2"  x="80"  y="180" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:3"  x="116" y="152" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:4"  x="152" y="176" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:5"  x="188" y="150" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:6"  x="226" y="172" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:7"  x="262" y="158" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:8"  x="300" y="178" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:9"  x="336" y="152" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:10" x="374" y="174" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:11" x="412" y="158" width="9" height="13" rx="2"/>
+            <rect class="w-win" style="--k:12" x="450" y="180" width="9" height="13" rx="2"/>
+          </g>
+          <!-- חמשת האחים על הגג (מערכה 4) -->
+          <g class="w-brothers" fill="#05090F">
+            <circle cx="112" cy="130" r="4"/><path d="M107 136 l10 0 l2 18 l-14 0 z"/>
+            <circle cx="131" cy="128" r="4"/><path d="M126 134 l10 0 l2 20 l-14 0 z"/>
+            <circle cx="150" cy="126" r="4"/><path d="M145 132 l10 0 l2 22 l-14 0 z"/>
+            <circle cx="169" cy="128" r="4"/><path d="M164 134 l10 0 l2 20 l-14 0 z"/>
+            <circle cx="188" cy="130" r="4"/><path d="M183 136 l10 0 l2 18 l-14 0 z"/>
+          </g>
+          <!-- חניתות וקסדות (מערכות 3 ו-5) -->
+          <g class="w-spears" fill="#05090F" stroke="#05090F" stroke-width="3">
+            <path d="M282 196 L282 152"/><path d="M304 196 L304 144"/>
+            <path d="M326 196 L326 156"/><path d="M348 196 L348 146"/>
+            <path d="M370 196 L370 158"/>
+            <g stroke="none">
+              <path d="M279 152 l3 -11 l3 11 z"/><path d="M301 144 l3 -11 l3 11 z"/>
+              <path d="M323 156 l3 -11 l3 11 z"/><path d="M345 146 l3 -11 l3 11 z"/>
+              <path d="M367 158 l3 -11 l3 11 z"/>
+            </g>
+          </g>
+          <!-- הפילים על האופק (מערכה 5) -->
+          <g class="w-elephants" fill="#05090F">
+            <g transform="translate(352 170) scale(.42)">
+              <ellipse cx="0" cy="0" rx="62" ry="40"/>
+              <circle cx="58" cy="-12" r="27"/>
+              <path d="M48 -34 q30 -16 36 10 q4 20 -12 24 q-10 2 -10 -10 q0 -14 -14 -14 z"/>
+              <path d="M78 4 q16 10 12 32 q-2 16 -14 22 q-9 4 -11 -5 q-2 -8 6 -12 q8 -5 7 -18 z"/>
+              <rect x="-50" y="34" width="17" height="38" rx="7"/>
+              <rect x="-16" y="34" width="17" height="38" rx="7"/>
+              <rect x="18" y="34" width="17" height="38" rx="7"/>
+              <rect x="42" y="30" width="16" height="40" rx="7"/>
+              <path d="M-60 -16 q-18 10 -6 26 q8 10 14 2 z"/>
+            </g>
+            <g transform="translate(446 180) scale(.3)">
+              <ellipse cx="0" cy="0" rx="62" ry="40"/>
+              <circle cx="58" cy="-12" r="27"/>
+              <path d="M48 -34 q30 -16 36 10 q4 20 -12 24 q-10 2 -10 -10 q0 -14 -14 -14 z"/>
+              <path d="M78 4 q16 10 12 32 q-2 16 -14 22 q-9 4 -11 -5 q-2 -8 6 -12 q8 -5 7 -18 z"/>
+              <rect x="-50" y="34" width="17" height="38" rx="7"/>
+              <rect x="18" y="34" width="17" height="38" rx="7"/>
+              <rect x="42" y="30" width="16" height="40" rx="7"/>
+              <path d="M-60 -16 q-18 10 -6 26 q8 10 14 2 z"/>
+            </g>
+          </g>
+          <!-- החומה הקדמית -->
+          <g class="w-near">
+            <path d="M0 196 L480 196 L480 220 L0 220 Z"/>
+            <path d="M0 186 L16 186 L16 196 L0 196 Z M32 186 L48 186 L48 196 L32 196 Z
+                     M64 186 L80 186 L80 196 L64 196 Z M96 186 L112 186 L112 196 L96 196 Z
+                     M128 186 L144 186 L144 196 L128 196 Z M160 186 L176 186 L176 196 L160 196 Z
+                     M192 186 L208 186 L208 196 L192 196 Z M224 186 L240 186 L240 196 L224 196 Z
+                     M256 186 L272 186 L272 196 L256 196 Z M288 186 L304 186 L304 196 L288 196 Z
+                     M320 186 L336 186 L336 196 L320 196 Z M352 186 L368 186 L368 196 L352 196 Z
+                     M384 186 L400 186 L400 196 L384 196 Z M416 186 L432 186 L432 196 L416 196 Z
+                     M448 186 L464 186 L464 196 L448 196 Z"/>
+          </g>
+          <!-- המצבה ששמה מקבי (מערכה 3) -->
+          <g class="w-stone" fill="#0B1222">
+            <circle cx="412" cy="172" r="26" fill="url(#wg-lamp)" opacity=".35"/>
+            <rect x="398" y="178" width="29" height="12" rx="3"/>
+            <rect x="401" y="167" width="23" height="12" rx="3"/>
+            <rect x="404" y="156" width="17" height="12" rx="3"/>
+            <rect x="407" y="147" width="11" height="10" rx="3"/>
+          </g>
+          <!-- הפך — מערכה 6 -->
+          <g class="w-lampbig">
+            <circle cx="412" cy="166" r="48" fill="url(#wg-lamp)"/>
+            <path d="M394 190 q-5 -17 5 -23 q-5 -6 1 -9 l24 0 q6 3 1 9 q10 6 5 23 z"
+                  fill="#120A04"/>
+            <path d="M404 168 q-4 -5 -1 -10 q4 -5 1 -11 q9 5 9 13 q0 7 -9 8 z"
+                  class="w-flame"/>
+          </g>
+          <rect class="w-tint" x="0" y="0" width="480" height="220"/>
+        </svg>
+        <span class="overlay__glow"></span>
+        <!-- הילד שמספר — בתוך הציור, ומגיב לו -->
+        <span class="overlay__kid">
+          <svg viewBox="0 0 110 140">
+            <circle class="w-sil" cx="54" cy="24" r="20"/>
+            <path class="w-sil" d="M34 48 q20 -9 40 0 l7 58 l-2 34 l-50 0 l-2 -34 z"/>
+            <path class="w-sil" d="M31 53 l-11 44 l10 4 l12 -41 z"/>
+            <path class="w-sil" d="M77 53 l12 40 l-9 4 l-13 -37 z"/>
+            <circle cx="88" cy="106" r="17" fill="url(#wg-lamp)"/>
+            <path class="w-sil" d="M81 96 l14 0 l3 16 l-20 0 z"/>
+            <path class="w-rim" d="M68 44 q14 -4 12 12 l-5 60 l-7 0 z"/>
+          </svg>
+        </span>
+      </div>
+      <div class="overlay__who" id="scene-who" hidden></div>
       <h2 class="overlay__title" id="scene-title"></h2>
       <div class="overlay__body">
         <p class="overlay__text" id="scene-text"></p>
@@ -1999,6 +2394,52 @@ KESHER.formTeams = function(players, options){
   // ממיינים כל צוות מצעיר לבוגר
   teams.forEach(t => t.members.sort((a,b) => a.age - b.age));
   return teams;
+};
+
+/* --- חלק 1ב: סמל הצוות --------------------------------------------------
+   "צוות 3" הוא תווית, לא זהות. שמונה סמלים — כולם מהעולם של המגילה —
+   ולכל צוות אחד משלו. שלושה כללים, וזה כל המנגנון:
+     · ההקצאה אוטומטית, כדי ששום צוות לא ייתקע בלי סמל אם איש לא נגע;
+     · שני צוותים לעולם אינם מחזיקים באותו סמל (nextEmblem מדלג על
+       התפוסים), ולכן אין שני "אריות" על לוח הניקוד;
+     · סמל תקף שכבר נבחר נשמר — אחרת כל ערבוב או טעינה היו מאפסים
+       בחירה של ילד.
+   הפונקציות טהורות ואינן מכירות DOM, בדיוק כמו שאר המנוע. ------------- */
+KESHER.EMBLEMS = ['lamp','lion','elephant','scroll','flame','jug','gate','star'];
+
+KESHER.assignEmblems = function(teams){
+  const list = Array.isArray(teams) ? teams : [];
+  const used = [];
+  // מעבר ראשון: שומרים סמל קיים, תקף ועדיין פנוי
+  list.forEach(t => {
+    if (t && KESHER.EMBLEMS.indexOf(t.emblem) !== -1 && used.indexOf(t.emblem) === -1){
+      used.push(t.emblem);
+    } else if (t){
+      t.emblem = null;
+    }
+  });
+  // מעבר שני: ממלאים את החסרים מהפנויים, לפי הסדר הקבוע
+  list.forEach(t => {
+    if (!t || t.emblem) return;
+    const free = KESHER.EMBLEMS.find(e => used.indexOf(e) === -1);
+    // יותר צוותים מסמלים אינו מצב אפשרי (ארבעה צוותים לכל היותר), אבל
+    // נפילה לסמל הראשון עדיפה על צוות בלי סמל בכלל.
+    t.emblem = free || KESHER.EMBLEMS[0];
+    used.push(t.emblem);
+  });
+  return list;
+};
+
+// הסמל הפנוי הבא במחזור, בדילוג על כל מה שתפוס אצל צוות אחר.
+KESHER.nextEmblem = function(current, taken){
+  const all = KESHER.EMBLEMS;
+  const busy = (taken || []).filter(e => e !== current);
+  const start = Math.max(0, all.indexOf(current));
+  for (let i = 1; i <= all.length; i++){
+    const cand = all[(start + i) % all.length];
+    if (busy.indexOf(cand) === -1) return cand;
+  }
+  return current;
 };
 
 /* --- חלק 2: חפיסות ותוכן ----------------------------------------------- */
@@ -2144,10 +2585,16 @@ KESHER.CARDS = [
    וה"מי הכי סביר שיאחר" שווים אותו דבר. לכל קלף יש עכשיו points, ובו:
 
    difficulty 1-3 — הקושי האמיתי של המשימה, והוא זה שקובע את ערך הבסיס
-     (POINT_BASE). 1 = מהלך אחד קצר שאין בו באמת כישלון (זיכרונות,
-     הצבעות "מי הכי סביר"); 2 = הופעה או ניחוש מול שעון; 3 = משימה שקשה
-     גם לבוגרים (להסביר מילה בלי המילה, לצייר בעיניים עצומות, לקפל בלי
-     להסתכל).
+     (POINT_BASE). 1 = מהלך אחד קצר שאין בו באמת כישלון (קלפי זיכרונות);
+     2 = הופעה או ניחוש מול שעון, וגם קלפי "מי הכי סביר" — מאז שהקהל
+     באמת מצביע עליהם, הצוות צריך לנחש *את המשפחה* ולא רק לומר שם,
+     וזה כישלון אפשרי; 3 = משימה שקשה גם לבוגרים (להסביר מילה בלי
+     המילה, לצייר בעיניים עצומות, לקפל בלי להסתכל).
+
+   answer:'person' — התשובה לקלף הזה היא בן משפחה, ולכן הקהל יכול
+     להצביע עליה במגע בשם. זה מה שהופך קלף לקלף הצבעה אמיתי (ראו
+     KESHER.pollKind). קלף שתשובתו "כן/לא" או "איזה מכשיר" אינו מסומן
+     כך, ונשאר בזרימת הצליחו/לא הצליחו.
 
    mode — איך הערך מחושב בפועל:
      'fixed' — השלמה מזכה בבסיס. זה המצב של רוב הקלפים.
@@ -2175,27 +2622,27 @@ KESHER.CARD_META = {
   9: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   10:{roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
 
-  11:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  11:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
   12:{roles:'older-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
-  13:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
-  14:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  13:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
+  14:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
   15:{roles:'older-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
   16:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
   17:{roles:'older-acts',audience:'vote',  scoring:'vote',  secret:false, minYoungAge:10, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
   18:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:1, bonus:1}},
   19:{roles:'together',  audience:'judge', scoring:'vote',  secret:false, minYoungAge:8,  durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
-  20:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  20:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
 
-  21:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  22:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  23:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  24:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  25:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  26:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  27:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  28:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  29:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  30:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:0, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  21:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  22:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  23:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  24:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  25:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  26:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  27:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  28:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  29:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  30:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
 
   31:{roles:'young-acts',audience:'judge',scoring:'vote', secret:true,  minYoungAge:8, durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
   32:{roles:'older-acts',audience:'guess',scoring:'guess',secret:true,  minYoungAge:10,durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:3, bonus:1}},
@@ -2252,6 +2699,15 @@ KESHER.scoreCard = function(cardId, result){
   if (!p) return 0;
   const r = result || {};
   const base = KESHER.POINT_BASE[p.difficulty] || 0;
+  /* הצבעת קהל: נקודה לכל תואם, חסומה בתקרה *הקיימת* של הקלף. בכוונה
+     לא הומצאה כאן תקרה חדשה — maxCardPoints לא זז, ולכן חישוב פוטנציאל
+     הסבב ואיזון ההוגנות בין הצוותים נשארים בדיוק כפי שהיו. matches
+     מגיע רק מזרימת ההצבעה; מי שדילג עליה מנוקד כמקודם. */
+  if (r.matches !== undefined && KESHER.pollKind(cardId)){
+    const m = Math.floor(Number(r.matches));
+    if (!Number.isFinite(m) || m <= 0) return 0;
+    return Math.min(KESHER.maxCardPoints(cardId), m);
+  }
   if (p.mode === 'count'){
     const raw = Math.floor(Number(r.count));
     const n = Number.isFinite(raw) && raw > 0 ? raw : 0;
@@ -2260,6 +2716,103 @@ KESHER.scoreCard = function(cardId, result){
   }
   if (p.mode === 'time') return base + (r.inTime ? (p.bonus || 0) : 0);
   return base;
+};
+
+/* --- חלק 3ב: הקהל שמצביע -----------------------------------------------
+   על שולחן של שמונה, קלף אחד מעסיק שני אנשים ומשאיר שישה מתבוננים.
+   הקלפים תמיד הכריזו "כולם מצביעים", אבל לא היה על מה ללחוץ: מבוגר
+   אחד פסק הצליחו/לא הצליחו והמסך מעולם לא ידע ששאר המשפחה קיימת.
+   כאן נמצא מנגנון ההצבעה עצמו, והוא טהור בכוונה — אין בו DOM — כדי
+   שהבדיקות יריצו בדיוק את אותו מהלך שרץ על הטאבלט.
+
+   שני סוגים, לפי CARD_META:
+     'vote'  (audience:'vote'  + answer:'person') — "מי הכי סביר ש...".
+             הצוות שבתור מנחש בשקט את מי *המשפחה* תבחר, ואז כל השאר
+             מצביעים בתורם, ובסוף נחשפים יחד.
+     'guess' (audience:'guess' + answer:'person') — חיקוי של בן משפחה.
+             קודם כל הקהל מנחש אחד-אחד, ורק אז המבצע מגלה את התשובה.
+
+   הסדר אינו קוסמטי: בקלף הצבעה הניחוש של הצוות חייב להינעל לפני
+   שההצבעות מתחילות, ובקלף חיקוי התשובה חייבת להיגלות אחרי שכולם כבר
+   ניחשו. אחרת תמיד אפשר "להתאים".
+
+   phase: 'predict' → 'collect' → 'reveal'            (vote)
+          'collect' → 'answer'  → 'reveal'            (guess)
+
+   מה שלא נמצא כאן בכוונה: שום דבר שמסגיר הצבעה קודמת. votes נשמר
+   כרשימה, אבל אין פונקציה שמחזירה "מה הצביע מספר 3" לפני 'reveal',
+   ושכבת התצוגה נותנת רק מונה. ------------------------------------- */
+KESHER.pollKind = function(cardId){
+  const m = KESHER.CARD_META[cardId];
+  if (!m || m.answer !== 'person') return null;
+  if (m.audience === 'vote')  return 'vote';
+  if (m.audience === 'guess') return 'guess';
+  return null;
+};
+
+/* מי מצביע: כל מי שאינו בצוות שבתור. חברי הצוות מבצעים, ולכן אינם
+   מוצעים כמצביעים — גם כשהצוות הוא של שלושה (משפחה של שבעה). */
+KESHER.pollVoters = function(team, players){
+  const inTeam = {};
+  (((team && team.members) || [])).forEach(m => { if (m && m.name) inTeam[m.name] = true; });
+  return (players || []).filter(p => p && p.name && !inTeam[p.name]);
+};
+
+/* null = אין הצבעה לקלף הזה (או שאין קהל) — והקלף נשאר בזרימה הישנה.
+   זו גם רשת הביטחון למשפחה קטנה: אין מצב שמוצגת רשימת מצביעים ריקה. */
+KESHER.newPoll = function(cardId, team, players){
+  const kind = KESHER.pollKind(cardId);
+  if (!kind || !team) return null;
+  const voters = KESHER.pollVoters(team, players).map(p => p.name);
+  const names  = (players || []).filter(p => p && p.name).map(p => p.name);
+  if (!voters.length || names.length < 2) return null;
+  return { cardId: cardId, teamId: team.id, kind: kind,
+           names: names, voters: voters, idx: 0, votes: [], target: null,
+           phase: kind === 'vote' ? 'predict' : 'collect' };
+};
+
+// הניחוש הפרטי של הצוות (vote) או התשובה האמיתית של המבצע (guess)
+KESHER.pollSetTarget = function(poll, name){
+  if (!poll || (poll.phase !== 'predict' && poll.phase !== 'answer')) return false;
+  if (poll.names.indexOf(name) < 0) return false;
+  poll.target = name;
+  poll.phase = poll.phase === 'predict' ? 'collect' : 'reveal';
+  return true;
+};
+
+// הצבעה אחת של המצביע שתורו עכשיו. כשנגמרו המצביעים, השלב מתקדם.
+KESHER.pollVote = function(poll, name){
+  if (!poll || poll.phase !== 'collect') return false;
+  if (poll.names.indexOf(name) < 0) return false;
+  if (poll.idx >= poll.voters.length) return false;
+  poll.votes.push(name);
+  poll.idx += 1;
+  if (poll.idx >= poll.voters.length){
+    poll.phase = poll.kind === 'vote' ? 'reveal' : 'answer';
+  }
+  return true;
+};
+
+KESHER.pollMatches = function(poll){
+  if (!poll || !poll.target) return 0;
+  return poll.votes.filter(v => v === poll.target).length;
+};
+
+// הערך בפועל: נקודה לכל תואם, חסום בתקרת הקלף (ראו scoreCard)
+KESHER.pollScore = function(poll){
+  if (!poll) return 0;
+  return KESHER.scoreCard(poll.cardId, { matches: KESHER.pollMatches(poll) });
+};
+
+/* הספירה לפי שם, מהגבוה לנמוך. נקראת רק ב-'reveal' — לפני כן אין
+   בממשק דבר שאפשר להסיק ממנו מי הצביע למי. */
+KESHER.pollTally = function(poll){
+  if (!poll) return [];
+  const byName = {};
+  poll.votes.forEach(v => { byName[v] = (byName[v] || 0) + 1; });
+  return Object.keys(byName)
+    .map(n => ({ name:n, n:byName[n] }))
+    .sort((a,b) => b.n - a.n || poll.names.indexOf(a.name) - poll.names.indexOf(b.name));
 };
 
 /* --- חלק 4א: בניית סבב --------------------------------------------------
@@ -2417,7 +2970,83 @@ KESHER.buildRound = function(teams, size, cardStatus){
     potentialOf[lo.id] += d;
   }
 
-  return shuffle(turns).slice(0, size);
+  return KESHER.markFinalRotation(shuffle(turns).slice(0, size), teams);
+};
+
+/* --- הסיבוב האחרון: כפול ------------------------------------------------
+   צוות שנפל מאחור בקלף החמישי בילה חמישה-עשר קלפים בידיעה שהפסיד. לסבב
+   לא היה סיום — רק רשימה שנגמרה. הסיבוב האחרון — קלף אחד לכל צוות
+   בדיוק — שווה עכשיו כפליים.
+
+   "אחד לכל צוות" אינו קישוט אלא ההוכחה להוגנות: אם לכל צוות קלף כפול
+   אחד, אף צוות אינו מקבל יותר הזדמנויות מוכפלות מאחר. סבב קצר מכדי לתת
+   לכל צוות קלף כזה (או סבב שבו צוות כלשהו לא קיבל ולו קלף אחד) אינו
+   מקבל הכפלה בכלל — עדיף בלי מנגנון מאשר מנגנון שמוגש לחלק מהשולחן.
+
+   מה שנשאר לבחור הוא *איזה* מהקלפים של כל צוות ייסגר את הסבב, וזו
+   בחירה שמשנה את הפוטנציאל: הקלף הכפול נספר פעמיים. לכן יש כאן טיפוס
+   גבעה קצר שמצמצם את פער ה"פוטנציאל-עם-ההכפלה" בין הצוותים — אותה
+   מידה שבה buildRound כבר מאזן, רק אחרי שההכפלה נלקחה בחשבון. ------- */
+KESHER.DOUBLE_FACTOR = 2;
+
+// הפוטנציאל של תור בודד: תקרת הקלף, כפול שתיים אם הוא בסיבוב האחרון.
+KESHER.turnPotential = function(turn){
+  if (!turn) return 0;
+  return KESHER.maxCardPoints(turn.cardId) * (turn.double ? KESHER.DOUBLE_FACTOR : 1);
+};
+
+// הערך בפועל של תור: אותו scoreCard, כפול המכפיל של התור.
+KESHER.turnScore = function(turn, result){
+  if (!turn) return 0;
+  return KESHER.scoreCard(turn.cardId, result) * (turn.double ? KESHER.DOUBLE_FACTOR : 1);
+};
+
+KESHER.markFinalRotation = function(seq, teams){
+  seq.forEach(t => { delete t.double; });
+  const ids = (teams || []).map(t => t.id);
+  if (!ids.length || seq.length < ids.length) return seq;
+
+  const mine = {};
+  ids.forEach(id => { mine[id] = seq.filter(t => t.teamId === id); });
+  // צוות בלי ולו קלף אחד — אין ממה לבנות סיבוב מלא, ולכן אין הכפלה
+  if (ids.some(id => !mine[id].length)) return seq;
+
+  const val = t => KESHER.maxCardPoints(t.cardId);
+  const base = {};
+  ids.forEach(id => { base[id] = mine[id].reduce((s, t) => s + val(t), 0); });
+
+  const pick = {};
+  ids.forEach(id => { pick[id] = mine[id][0]; });
+  const eff = id => base[id] + val(pick[id]);   // הפוטנציאל אחרי ההכפלה
+  const spread = () => {
+    let hi = eff(ids[0]), lo = hi;
+    ids.forEach(id => { const v = eff(id); if (v > hi) hi = v; if (v < lo) lo = v; });
+    return hi - lo;
+  };
+  // חסום בכוונה ב-40 מעברים: הוא מתכנס תוך שניים-שלושה, והבדיקות
+  // מריצות אלפי סבבים — לולאה פתוחה כאן נמדדת בזמן ריצה.
+  for (let pass = 0; pass < 40; pass++){
+    const gap = spread();
+    if (gap <= 1) break;
+    let moved = false;
+    for (const id of ids){
+      const keep = pick[id];
+      let best = keep, bestGap = spread();
+      for (const cand of mine[id]){
+        pick[id] = cand;
+        const g = spread();
+        if (g < bestGap){ bestGap = g; best = cand; }
+      }
+      pick[id] = best;
+      if (best !== keep) moved = true;
+    }
+    if (!moved) break;
+  }
+
+  const chosen = ids.map(id => pick[id]);
+  const tail = shuffle(chosen);
+  tail.forEach(t => { t.double = true; });
+  return seq.filter(t => chosen.indexOf(t) === -1).concat(tail);
 };
 
 /* --- חלק 3: המגילה — נקודה אחת, שורה אחת ------------------------------
@@ -2791,9 +3420,15 @@ function storyTitle(){     return KESHER.pickText(KESHER.STORY, 'title', S.nikud
 // timerRan מסמן שהשעון באמת הופעל על הקלף הזה — בלעדיו אי אפשר להבדיל
 // בין "סיימו כשעוד נשאר זמן" ובין "לא נגעו בשעון בכלל", ובונוס הזמן היה
 // נופל לכל מי שלא לחץ.
+// poll הוא מצב ההצבעה של הקלף שעל המסך (ראו KESHER.newPoll), ו-pollDropped
+// מסמן שהמשפחה ויתרה עליה לקלף הזה וחזרה להצליחו/לא הצליחו. שניהם נמחקים
+// בכל מעבר קלף, ואינם נשמרים: רענון באמצע הצבעה מחזיר את הקלף להתחלה
+// במקום לשחזר חצי הצבעה שאיש כבר לא זוכר.
 const UI = { secretShown:false, sceneQueue:[], sceneOnScreen:null, painted:0, timer:null,
              timerLeft:0, timerTotal:0, timerEnd:0, timerRan:false,
-             audio:null, introTimer:null, plusTimer:null };
+             audio:null, introTimer:null, plusTimer:null, calloutTimer:null,
+             worldTimer:null, lastScorer:null,
+             poll:null, pollDropped:false };
 
 /* --- שמירה ושחזור ------------------------------------------------------
    מפתח אחד בלבד: STORAGE_KEY. כל כתיבה עוברת דרך save(). */
@@ -2823,7 +3458,13 @@ function load(){
   try { d = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch(e){ d = null; }
   if (!d || typeof d !== 'object') return;
   S.players      = Array.isArray(d.players) ? d.players.filter(validPlayer).slice(0, MAX_PLAYERS) : [];
-  S.teams        = validTeams(d.teams) ? d.teams.map(t => ({ id:t.id, members:t.members, score:Number(t.score)||0 })) : [];
+  // הסמל נוסע עם הצוות בשמירה. assignEmblems מחזיר שמירה ישנה (בלי
+  // סמלים) או שמירה פגומה (שני צוותים עם אותו סמל) למצב תקין, בלי
+  // לדרוס בחירה קיימת שהיא עדיין ייחודית.
+  S.teams        = validTeams(d.teams)
+    ? KESHER.assignEmblems(d.teams.map(t =>
+        ({ id:t.id, members:t.members, score:Number(t.score)||0, emblem:t.emblem || null })))
+    : [];
   S.cardStatus   = (d.cardStatus && typeof d.cardStatus === 'object') ? d.cardStatus : {};
   S.starred      = Array.isArray(d.starred) ? d.starred.filter(s => s && KESHER.CARD_META[s.cardId]) : [];
   S.familyScore  = (typeof d.familyScore === 'number' && d.familyScore >= 0) ? Math.floor(d.familyScore) : 0;
@@ -2996,13 +3637,61 @@ function teamsStale(){
   return a !== b;
 }
 
-// מספור רציף לפי סדר התצוגה + ניקוד נקי
+// מספור רציף לפי סדר התצוגה + ניקוד נקי + סמל לכל צוות.
+// הסמל מוקצה כאן ולא במסך: גם "ערבבו מחדש" וגם סבב שנפתח בלי שעברו
+// במסך הצוותים מגיעים דרך הפונקציה הזו, ואין נתיב שמשאיר צוות בלי סמל.
 function numberTeams(teams){
-  return teams.map((t, i) => ({ id: i + 1, members: t.members, score: 0 }));
+  return KESHER.assignEmblems(
+    teams.map((t, i) => ({ id: i + 1, members: t.members, score: 0, emblem: t.emblem || null }))
+  );
 }
 
 /* --- 2. מסך צוותים ----------------------------------------------------- */
 function teamTitle(team){ return 'צוות ' + team.id; }
+
+/* --- סמלי הצוותים: SVG בקו אחד, זהב, בלי אימוג'י ----------------------
+   אותה שפה גרפית בדיוק של חותמות החפיסות (stampSvg) — קו 1.6, פינות
+   עגולות, ללא מילוי — כדי שהסמל ייראה חרוט מאותו חומר. שמונה צורות
+   מהעולם של המגילה, וכולן קריאות בגודל 24px על לוחית הניקוד. */
+const EMBLEM_NAME = {
+  lamp:'מנורה', lion:'אריה', elephant:'פיל', scroll:'מגילה',
+  flame:'להבה', jug:'כד', gate:'שער', star:'כוכב'
+};
+
+function emblemSvg(kind){
+  const open = '<svg viewBox="0 0 24 24" fill="none" stroke="#FFC24A" ' +
+               'stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
+  const shapes = {
+    lamp:    '<path d="M4 10v3a8 8 0 0 0 16 0v-3"/><path d="M12 21v-3"/>' +
+             '<path d="M7 21h10"/><path d="M8 10V6M12 10V4M16 10V6"/>',
+    lion:    '<circle cx="12" cy="12" r="5"/>' +
+             '<path d="M12 3.2c4.9 0 8.8 3.9 8.8 8.8S16.9 20.8 12 20.8 3.2 16.9 3.2 12 7.1 3.2 12 3.2z"/>' +
+             '<path d="M10 11h.01M14 11h.01"/><path d="M10 14.6c1.2.9 2.8.9 4 0"/>',
+    elephant:'<path d="M3.6 16.5v-4a6 6 0 0 1 6-6h4a5 5 0 0 1 5 5v5"/>' +
+             '<path d="M18.6 16.5v3M14.6 16.5v3M7.6 16.5v3"/>' +
+             '<path d="M7.6 16.5c-2.6 0-4-1.6-4-3.6"/>' +
+             '<path d="M3.6 12.9V18a2 2 0 0 0 4 0"/><path d="M15.2 10.4h.01"/>',
+    scroll:  '<path d="M7 4h11v16H7"/><path d="M7 4a2.4 2.4 0 0 0 0 4.8h2V4"/>' +
+             '<path d="M18 20a2.4 2.4 0 0 0 0-4.8h-2V20"/><path d="M11 9h4M11 13h4"/>',
+    flame:   '<path d="M12 2.5c3 3.8 6 6.2 6 10.1A6 6 0 0 1 6 12.6c0-2 .9-3.6 2-5.1.4 2 1.4 3 2.9 3.1' +
+             '-1-3 .1-6.1 1.1-8.1z"/>',
+    jug:     '<path d="M9 3h6l-1 3.2a6.5 6.5 0 0 1 4 6V17a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4v-4.8' +
+             'a6.5 6.5 0 0 1 4-6z"/><path d="M18 9.2c2 .6 2.4 3.6.4 4.6"/>',
+    gate:    '<path d="M4 21V9.5L12 3l8 6.5V21"/><path d="M9 21v-6a3 3 0 0 1 6 0v6"/>' +
+             '<path d="M2.6 21h18.8"/>',
+    star:    '<path d="M12 2.8l2.7 5.9 6.4.8-4.7 4.4 1.2 6.3L12 17l-5.6 3.2 1.2-6.3L2.9 9.5l6.4-.8z"/>'
+  };
+  return open + (shapes[kind] || shapes.star) + '</svg>';
+}
+
+// צומת סמל להצגה בלבד (לוחית, סיכום, רגע הסצנה)
+function emblemNode(team){
+  const span = document.createElement('span');
+  span.className = 'emblem';
+  span.setAttribute('aria-hidden', 'true');
+  span.innerHTML = emblemSvg(team && team.emblem);
+  return span;
+}
 
 // עברית סופרת אחרת ביחיד. "1 רגעים" נראה כמו תקלה על מסך של ערב משפחתי.
 function plural(n, one, many){ return n === 1 ? one : n + ' ' + many; }
@@ -3013,11 +3702,27 @@ function renderTeams(){
   S.teams.forEach(t => {
     const card = document.createElement('div');
     card.className = 'team';
+    const head = document.createElement('div');
+    head.className = 'team__head';
+    // הסמל — כפתור אמיתי, לא קישוט. נגיעה מחליפה לפנוי הבא.
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'emblem emblem--pick';
+    pick.setAttribute('data-emblem', String(t.id));
+    pick.setAttribute('aria-label',
+      teamTitle(t) + ' · הסמל ' + (EMBLEM_NAME[t.emblem] || '') + ' — לנגיעה להחלפה');
+    pick.innerHTML = emblemSvg(t.emblem);
     const no = document.createElement('div');
     no.className = 'team__no';
     const dot = document.createElement('i');
     no.append(dot, document.createTextNode(teamTitle(t)));
-    card.append(no);
+    const hint = document.createElement('div');
+    hint.className = 'team__hint';
+    hint.textContent = EMBLEM_NAME[t.emblem] || '';
+    const txt = document.createElement('div');
+    txt.append(no, hint);
+    head.append(pick, txt);
+    card.append(head);
     t.members.forEach((m, i) => {
       const row = document.createElement('div');
       row.className = 'team__member';
@@ -3038,6 +3743,18 @@ function renderTeams(){
     box.append(card);
   });
   fitAll();
+}
+
+/* החלפת סמל. עשר שניות לפני הסבב, לא יוצר דמויות: נגיעה מקדמת לסמל
+   הפנוי הבא במחזור, והתפוסים מדולגים — ולכן אי אפשר להגיע למצב שבו שני
+   צוותים מחזיקים באותו סמל, בלי הודעת שגיאה ובלי חסימה. */
+function cycleEmblem(teamId){
+  const team = S.teams.find(t => t.id === teamId);
+  if (!team) return;
+  const taken = S.teams.map(t => t.emblem);
+  team.emblem = KESHER.nextEmblem(team.emblem, taken);
+  save();
+  renderTeams();
 }
 
 /* ערבוב מחדש.
@@ -3165,8 +3882,9 @@ function repaintVocalText(){
     const meta = KESHER.CARD_META[turn.cardId];
     if (card && meta && el('card-text')){
       applyCardText(card, meta);
+      paintPoll();   // הצבעה פעילה חוזרת ומכסה את הטקסט, בשתי הגרסאות
       const worth = el('card-worth');
-      if (worth) worth.textContent = worthLine(turn.cardId);
+      if (worth) worth.textContent = worthLine(turn.cardId, !!turn.double);
       const label = el('tally-label'), spec = KESHER.cardPointsSpec(turn.cardId);
       if (label && spec && spec.mode === 'count'){
         label.textContent = KESHER.pickText(spec, 'ask', S.nikud);
@@ -3396,19 +4114,71 @@ function renderGame(){
   }
 
   el('card-audience').textContent = AUDIENCE_LABEL[meta.audience] || '';
+  // הסיבוב האחרון: הקלף נושא את זה על עצמו, לפני שמישהו קם מהכיסא
+  const dbl = !!turn.double;
+  const cardEl = el('card');
+  if (cardEl) cardEl.classList.toggle('card--double', dbl);
+  const tag = el('card-double');
+  if (tag) tag.hidden = !dbl;
+  const board = el('scoreboard');
+  if (board) board.classList.toggle('board--double', dbl);
   // "כמה זה שווה" נקרא לפני הביצוע, ולכן הוא על הקלף ולא בכפתורים
-  el('card-worth').textContent = worthLine(turn.cardId);
+  el('card-worth').textContent = worthLine(turn.cardId, dbl);
   setupTally(turn.cardId);
 
   UI.secretShown = false;          // מעבר קלף מסתיר תמיד
+  UI.poll = null; UI.pollDropped = false;   // וגם מאפס הצבעה
   applyCardText(card, meta);
+  paintPoll();
   renderActions(meta);
   setupTimer(meta);
   renderStar(card.id);
 
   el('game-progress').textContent = 'קלף ' + (r.idx + 1) + ' מתוך ' + r.turns.length +
-    ' · ' + teamTitle(team) + ' בתור';
+    ' · ' + teamTitle(team) + ' בתור' + (dbl ? ' · כפול' : '');
   fitAll();
+  // ההכרזה אחרי הציור, כדי שמי שמסתכל יראה את הקלף הכפול שמאחוריה
+  if (dbl && r.idx === firstDoubleIdx()) announceDouble();
+}
+
+/* --- הסיבוב האחרון: ההכרזה --------------------------------------------
+   הכרזה אחת בסבב, ברגע שהקלף הכפול הראשון עולה. אסור לה לחסום לחיצה
+   (pointer-events:none ב-CSS) ואסור לה לדרוש אישור — היא חולפת לבדה.
+   firstDoubleIdx נקרא מהסבב השמור ולכן גם רענון באמצע לא מכריז פעמיים
+   על אותו קלף: ההכרזה קשורה לאינדקס ולא למונה בזיכרון. */
+const CALLOUT_MS = 2700;
+
+function firstDoubleIdx(){
+  const r = S.round;
+  if (!r) return -1;
+  return r.turns.findIndex(t => t && t.double);
+}
+
+function doubledCount(){
+  const r = S.round;
+  return r ? r.turns.filter(t => t && t.double).length : 0;
+}
+
+function announceDouble(){
+  const box = el('double-call');
+  if (!box) return;
+  const n = doubledCount();
+  const line = el('double-call-t');
+  if (line){
+    line.textContent = 'כל נקודה שווה כפליים · ' +
+      (n === 1 ? 'קלף אחד לכל צוות' : n + ' קלפים — אחד לכל צוות');
+  }
+  if (UI.calloutTimer){ clearTimeout(UI.calloutTimer); UI.calloutTimer = null; }
+  box.hidden = false;
+  box.classList.remove('go');
+  void box.offsetWidth;
+  box.classList.add('go');
+  playFanfare();
+  UI.calloutTimer = setTimeout(() => {
+    const b = el('double-call');
+    if (b){ b.hidden = true; b.classList.remove('go'); }
+    UI.calloutTimer = null;
+  }, CALLOUT_MS);
 }
 
 function rolesInfo(roles, team){
@@ -3433,6 +4203,8 @@ function renderBoard(turnTeamId){
     const chip = document.createElement('div');
     chip.className = 'chip' + (t.id === turnTeamId ? ' chip--turn' : '');
     chip.setAttribute('data-team', String(t.id));
+    // הסמל ראשון בלוחית: מי שעוד לא קורא מזהה את הצוות שלו לפי הצורה
+    chip.append(emblemNode(t));
     const txt = document.createElement('div');
     txt.className = 'chip__txt';
     const name = document.createElement('div');
@@ -3505,7 +4277,38 @@ function renderActions(meta){
   box.textContent = '';
   const main = document.createElement('div');
   main.className = 'actions__main';
+  /* הצבעה פעילה: שורת הפעולות שייכת לה. השורה הראשית מופיעה רק
+     בחשיפה (ואז היא נוקבת במספר הנקודות שנצבר), ומתחתיה תמיד שתי
+     דרכי מילוט — "בלי הצבעה" חוזר לזרימה הישנה, "דלגו" עוזב את הקלף.
+     מספר השורות זהה לזה שהיה, ולכן גובה המסך אינו משתנה. */
+  if (UI.poll){
+    if (UI.poll.phase === 'reveal'){
+      // הכפתור נוקב במספר *אחרי* המכפיל של הסיבוב האחרון: המספר שכתוב
+      // עליו חייב להיות המספר שייכנס ללוח, אחרת הוא שקר קטן.
+      const turnNow = currentTurn();
+      const mult = (turnNow && turnNow.double) ? KESHER.DOUBLE_FACTOR : 1;
+      main.append(actionBtn('poll-take',
+                            'קחו ' + ptsWord(KESHER.pollScore(UI.poll) * mult),
+                            'btn btn--gold btn--big'));
+      box.append(main);
+    }
+    const row = document.createElement('div');
+    row.className = 'actions__main';
+    row.append(actionBtn('poll-off', 'בלי הצבעה', 'btn btn--ghost btn--wide'));
+    row.append(actionBtn('skip', 'דלגו', 'btn btn--ghost btn--wide'));
+    box.append(row);
+    return;
+  }
   const mode = (meta.points && meta.points.mode) || 'fixed';
+  /* קלף שיש לו הצבעה ועוד לא ויתרו עליה: ההצבעה היא הכפתור הגדול,
+     ולצידו המילוט. אי אפשר ללכוד משפחה שמעדיפה לצעוק זו על זו. */
+  if (pollAvailable() && !UI.pollDropped){
+    main.append(actionBtn('poll-on', pollCta(), 'btn btn--gold btn--big'));
+    main.append(actionBtn('poll-off', 'בלי הצבעה', 'btn'));
+    box.append(main);
+    box.append(actionBtn('skip', 'דלגו', 'btn btn--ghost btn--wide'));
+    return;
+  }
   if (meta.scoring === 'story' || mode === 'count'){
     // קלפי זיכרון: הנקודה היא על השתתפות, אין שיפוט הצלחה/כישלון.
     // קלפי count: ה"הצלחה" היא המספר עצמו — אפס פריטים זה אפס נקודות,
@@ -3519,13 +4322,198 @@ function renderActions(meta){
   box.append(actionBtn('skip', 'דלגו', 'btn btn--ghost btn--wide'));
 }
 
+/* --- הצבעת הקהל: שכבת התצוגה ------------------------------------------
+   כל ההיגיון יושב ב-KESHER (pollKind / newPoll / pollVote / pollScore),
+   וכאן רק מצייר. שתי התחייבויות שמרכזות את כל ההסתרה במקום אחד:
+
+   1. השם שהצוות ניחש אינו נכתב ל-DOM כל עוד הוא סוד. הוא יושב רק
+      ב-UI.poll.target שבזיכרון, בדיוק כמו טקסט הקלף הסודי שיושב רק
+      ב-KESHER.CARDS. paintPoll הוא המקום היחיד בקובץ שכותב אותו,
+      והכתיבה היחידה נמצאת בענף 'reveal'.
+   2. אין בשום שלב סימן על כפתור שמסגיר הצבעה קודמת: הרשת נבנית מחדש
+      בכל נגיעה, מאותה פונקציה, בלי מצב — ולכן כל הכפתורים זהים תמיד.
+      מה שכן מוצג זה מונה, "3 מתוך 6 הצביעו". */
+function pollTeam(){
+  const turn = currentTurn();
+  if (!turn) return null;
+  return S.teams.find(t => t.id === turn.teamId) || null;
+}
+
+// האם לקלף הזה יש בכלל הצבעה *ויש לו קהל*. משפחה של ארבעה מגיעה לכאן
+// עם שני מצביעים, וזה מספיק; צוות שבלע את כל השולחן יחזיר null.
+function pollAvailable(){
+  const turn = currentTurn();
+  if (!turn) return false;
+  return !!KESHER.newPoll(turn.cardId, pollTeam(), S.players);
+}
+
+function pollCta(){
+  const turn = currentTurn();
+  return (turn && KESHER.pollKind(turn.cardId) === 'guess')
+    ? 'הקהל מנחש' : 'מתחילים להצביע';
+}
+
+function startPoll(){
+  const turn = currentTurn();
+  if (!turn) return;
+  const poll = KESHER.newPoll(turn.cardId, pollTeam(), S.players);
+  if (!poll){ UI.pollDropped = true; repaintPoll(); return; }
+  stopTimer();           // ההופעה נגמרה; מכאן זה תורו של הקהל
+  UI.poll = poll;
+  repaintPoll();
+}
+
+// המילוט: חזרה מלאה לזרימת הצליחו/לא הצליחו, בלי לאבד את הקלף
+function dropPoll(){
+  UI.poll = null;
+  UI.pollDropped = true;
+  repaintPoll();
+}
+
+function takePoll(){
+  const poll = UI.poll;
+  if (!poll || poll.phase !== 'reveal') return;
+  finishCard(true, KESHER.pollScore(poll));
+}
+
+function pollTap(name){
+  const poll = UI.poll;
+  if (!poll) return;
+  if (poll.phase === 'predict' || poll.phase === 'answer'){
+    if (!KESHER.pollSetTarget(poll, name)) return;
+  } else if (poll.phase === 'collect'){
+    if (!KESHER.pollVote(poll, name)) return;
+    playTap(poll.idx);
+  } else return;
+  repaintPoll();
+}
+
+// ציור מחדש של הקלף כולו אחרי נגיעה. לא renderGame — התור לא התקדם.
+function repaintPoll(){
+  const turn = currentTurn();
+  if (!turn) return;
+  const card = KESHER.CARDS.find(c => c.id === turn.cardId);
+  const meta = KESHER.CARD_META[turn.cardId];
+  if (!card || !meta) return;
+  applyCardText(card, meta);
+  paintPoll();
+  renderActions(meta);
+  fitAll();
+}
+
+function paintPoll(){
+  const box = el('card-poll');
+  if (!box) return;
+  const cardEl = el('card'), poll = UI.poll;
+  const q = el('poll-q'), who = el('poll-who'),
+        names = el('poll-names'), out = el('poll-out');
+  if (cardEl) cardEl.classList.toggle('card--poll', !!poll);
+  names.textContent = ''; out.textContent = '';
+  if (!poll){ box.hidden = true; return; }
+
+  // בזמן ההצבעה גוף הקלף שייך לרשת השמות, וטקסט הקלף נמחק מה-DOM
+  // (ולא רק מוסתר) — אותה התחייבות שיש לקלף הסודי.
+  const txt = el('card-text'), shroud = el('card-shroud'), sbtn = el('secret-btn');
+  txt.textContent = ''; txt.hidden = true;
+  shroud.hidden = true;
+  if (sbtn) sbtn.hidden = true;
+  box.hidden = false;
+
+  const card = KESHER.CARDS.find(c => c.id === poll.cardId);
+  const team = S.teams.find(t => t.id === poll.teamId);
+  const crew = team ? teamTitle(team) : 'הצוות שבתור';
+  const total = poll.voters.length;
+
+  if (poll.phase === 'predict'){
+    q.textContent = card ? cardText(card) : '';
+    who.textContent = crew + ' — קחו את הטאבלט הצידה ובחרו בשקט את מי המשפחה תבחר';
+    names.hidden = false; out.hidden = true;
+    paintPollNames(names, poll);
+  } else if (poll.phase === 'collect'){
+    q.textContent = poll.kind === 'vote'
+      ? (card ? cardText(card) : '')
+      : 'את מי ' + crew + ' חיקו?';
+    who.textContent = poll.voters[poll.idx] + ' — תורך לגעת · ' +
+                      poll.idx + ' מתוך ' + total + ' הצביעו';
+    names.hidden = false; out.hidden = true;
+    paintPollNames(names, poll);
+  } else if (poll.phase === 'answer'){
+    q.textContent = 'את מי חיקיתם באמת?';
+    who.textContent = crew + ' — כולם כבר ניחשו, גלו לנו';
+    names.hidden = false; out.hidden = true;
+    paintPollNames(names, poll);
+  } else {
+    // 'reveal' — ורק כאן target נכתב לעמוד
+    const hits = KESHER.pollMatches(poll);
+    q.textContent = (poll.kind === 'vote' ? 'ניחשתם: ' : 'התשובה: ') + poll.target;
+    who.textContent = hits + ' מתוך ' + total +
+                      (poll.kind === 'vote' ? ' הצביעו בדיוק כך' : ' ניחשו נכון');
+    names.hidden = true; out.hidden = false;
+    paintPollOut(out, poll);
+  }
+}
+
+// רשת השמות. כל הכפתורים נבנים מאותה שורה בדיוק — אין כאן ענף שמשנה
+// מראה לפי מה שכבר נלחץ, וזה מה שמונע הסגרה.
+function paintPollNames(box, poll){
+  poll.names.forEach(name => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pname';
+    b.textContent = name;
+    b.setAttribute('data-name', name);
+    box.append(b);
+  });
+}
+
+function paintPollOut(box, poll){
+  if (poll.kind === 'vote'){
+    // כמה קולות קיבל כל שם, מהגבוה לנמוך; הניחוש של הצוות בזהב
+    KESHER.pollTally(poll).forEach(row => {
+      const d = document.createElement('div');
+      d.className = 'prow' + (row.name === poll.target ? ' prow--hit' : '');
+      const n = document.createElement('span');
+      n.className = 'prow__n';
+      n.textContent = row.n === 1 ? 'קול אחד' : row.n + ' קולות';
+      const s = document.createElement('span');
+      s.textContent = row.name;
+      d.append(s, n);
+      box.append(d);
+    });
+  } else {
+    // מי ניחש נכון, שורה לכל מנחש לפי סדר ההצבעה
+    poll.voters.forEach((voter, i) => {
+      const guess = poll.votes[i];
+      const hit = guess === poll.target;
+      const d = document.createElement('div');
+      d.className = 'prow' + (hit ? ' prow--hit' : '');
+      const s = document.createElement('span');
+      s.textContent = voter;
+      const g = document.createElement('span');
+      g.className = 'prow__n';
+      g.textContent = (hit ? 'ניחש נכון · ' : 'אמר ') + (guess || '—');
+      d.append(s, g);
+      box.append(d);
+    });
+  }
+}
+
 /* --- "כמה זה שווה": הצהרה מראש ----------------------------------------
    אסור שהתקרה או הבונוס יתגלו אחרי הביצוע. כל שלושת המצבים מקבלים כאן
    ניסוח קצר שנקרא על הקלף עצמו, לפני שמישהו קם מהכיסא. */
-function worthLine(cardId){
+function worthLine(cardId, isDouble){
   const p = KESHER.cardPointsSpec(cardId);
   if (!p) return '';
+  // הסיבוב האחרון מוצהר לפני ההצהרה עצמה, ולא אחריה: מה שנקרא ראשון
+  // הוא שהערך הזה מוכפל, והשורה הרגילה נשארת כמו שהיא.
+  if (isDouble) return 'הסיבוב האחרון · הכול כפול · ' + worthLine(cardId);
   const base = KESHER.POINT_BASE[p.difficulty] || 0;
+  // קלף הצבעה: מה שנקרא מראש הוא האינדקס של הקהל — נקודה לכל תואם,
+  // עד תקרת הקלף. מי שידלג על ההצבעה מקבל את הבסיס, שאינו עובר אותה.
+  const kind = KESHER.pollKind(cardId);
+  if (kind) return (kind === 'vote' ? 'נקודה לכל הצבעה שתואמת לניחוש שלכם, עד '
+                                    : 'נקודה לכל ניחוש נכון של הקהל, עד ') +
+                   KESHER.maxCardPoints(cardId);
   // האינדקס הוא ההצהרה עצמה — והוא נקרא בקול, ולכן גם הוא מתנקד
   if (p.mode === 'count') return KESHER.pickText(p, 'index', S.nikud);
   if (p.mode === 'time'){
@@ -3605,7 +4593,12 @@ function finishCard(markDone, scored){
   if (!turn) return;
   stopTimer();
   UI.secretShown = false;
-  const earned = awardPoints(turn.teamId, scored);
+  UI.poll = null; UI.pollDropped = false;
+  // הסיבוב האחרון: המכפיל חל כאן, במקום אחד, ולכן הוא תופס את כל
+  // דרכי הניקוד (fixed/count/time/הצבעה) בלי שאף אחת מהן תדע עליו.
+  const earned = awardPoints(turn.teamId,
+    Math.max(0, Math.floor(Number(scored) || 0)) * (turn.double ? KESHER.DOUBLE_FACTOR : 1));
+  UI.lastScorer = earned ? turn.teamId : null;   // מי פתח את הסצנה, אם נפתחה
   if (markDone) S.cardStatus[turn.cardId] = 'done';
   S.round.idx += 1;
   save();
@@ -3855,6 +4848,22 @@ function playScore(n){
   } catch(e){ /* אין אודיו — המשחק ממשיך בשקט */ }
 }
 
+/* נקישת הצבעה: קליק אחד קצר, עולה מעט עם כל מצביע. שישה אנשים נוגעים
+   ברצף, והצליל הוא מה שאומר לשולחן שהתור התקדם בלי שאיש יכריז. קצר
+   בכוונה — ציפצוף ארוך שש פעמים ברצף הוא עונש ולא משוב. */
+function playTap(step){
+  const ctx = audioCtx();
+  if (!ctx) return;
+  try{
+    const bus = ctx.createGain();
+    bus.connect(ctx.destination);
+    const t0 = ctx.currentTime + 0.01;
+    bus.gain.setValueAtTime(0.32, t0);
+    const k = Math.max(0, Math.min(9, Math.floor(step) || 0));
+    tone(ctx, bus, 'triangle', 523.25 * Math.pow(1.055, k), t0, 0.14, 0.26);
+  } catch(e){ /* אין אודיו — ההצבעה ממשיכה בשקט */ }
+}
+
 /* סצנה הושלמה: חמש נימות עולות באקורד פתוח, עם שכבת ברק גבוהה מעליהן.
    זה הצליל שנשמע בערך פעם בשבע נקודות, ואסור שיישמע כמו ניקוד רגיל. */
 function playFanfare(){
@@ -3947,16 +4956,67 @@ function paintScene(scene){
 
 function repaintScene(){ paintScene(UI.sceneOnScreen); }
 
+/* --- הציור שבתוך הרגע הגדול -------------------------------------------
+   לא תמונה אחרת — *שינוי*. הצומת מקבל קודם את המערכה שלפני הסצנה
+   שהושלמה, ורק אחרי שהמסך הספיק לצייר אותה הוא עובר למערכה החדשה; כל
+   מעברי האטימות שכבר מוגדרים על אביזרי העולם (חלונות, עשן, חניתות,
+   פילים, הפך) רצים אז מול העיניים. זה מה שמאפשר לבן שש לעקוב אחרי
+   העלילה בלי לקרוא מילה: החלונות כבים בגזרות, הפילים עולים על האופק,
+   הנרות נדלקים אחד-אחד.
+   מערכה 0 אינה קיימת ב-CSS בכוונה — היא "לפני הכול", כלומר כל האביזרים
+   כבויים וכל החלונות חשוכים, ולכן גם המערכה הראשונה מקבלת כניסה.
+   עם prefers-reduced-motion אין שני שלבים: המצב הסופי מיד. */
+const SCENE_WORLD_MS = 640;
+
+function paintSceneWorld(scene){
+  const node = el('scene-world');
+  if (!node || !scene) return;
+  const act = sceneAct(scene.n);
+  if (UI.worldTimer){ clearTimeout(UI.worldTimer); UI.worldTimer = null; }
+  if (prefersReducedMotion()){
+    node.setAttribute('data-act', String(act));
+    return;
+  }
+  node.setAttribute('data-act', String(Math.max(0, act - 1)));
+  UI.worldTimer = setTimeout(() => {
+    const n = el('scene-world');
+    if (n) n.setAttribute('data-act', String(act));
+    UI.worldTimer = null;
+  }, SCENE_WORLD_MS);
+}
+
+/* שורת "מי פתח את זה": הסמל של הצוות שהנקודות שלו השלימו את הסצנה.
+   אחרי רענון או כשהסצנה נפתחה בלי ניקוד (אין כזה מצב בפועל) השורה
+   פשוט אינה מוצגת, ולא נכתב שם שגוי. */
+function paintSceneWho(){
+  const box = el('scene-who');
+  if (!box) return;
+  const team = S.teams.find(t => t.id === UI.lastScorer);
+  box.textContent = '';
+  if (!team){ box.hidden = true; return; }
+  box.append(emblemNode(team));
+  const span = document.createElement('span');
+  span.textContent = teamTitle(team) + ' פתח את הסצנה הזאת';
+  box.append(span);
+  box.hidden = false;
+}
+
 function showNextScene(){
   const scene = UI.sceneQueue.shift();
-  if (!scene){ el('scene-overlay').hidden = true; return; }
+  if (!scene){ closeScene(); return; }
   if (S.shownScenes.indexOf(scene.n) === -1) S.shownScenes.push(scene.n);
   save();
   UI.sceneOnScreen = scene;      // מי מוצגת כרגע — כדי לצבוע אותה מחדש
   paintScene(scene);
+  paintSceneWho();
 
   const ov = el('scene-overlay');
   ov.hidden = false;
+  // .go מניע את תגובת הילד שבתוך הציור; הסרה והחזרה מריצות אותה מחדש
+  ov.classList.remove('go');
+  void ov.offsetWidth;
+  ov.classList.add('go');
+  paintSceneWorld(scene);
   // מאלצים הרצה מחדש של אנימציית הכניסה גם בסצנה שנייה ברצף
   const panel = ov.querySelector('.overlay__panel');
   if (panel){ panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = ''; }
@@ -3973,7 +5033,10 @@ function showNextScene(){
 function closeScene(){
   if (UI.sceneQueue.length){ showNextScene(); return; }
   UI.sceneOnScreen = null;
-  el('scene-overlay').hidden = true;
+  if (UI.worldTimer){ clearTimeout(UI.worldTimer); UI.worldTimer = null; }
+  const ov = el('scene-overlay');
+  ov.hidden = true;
+  ov.classList.remove('go');
   fitAll();
 }
 
@@ -4015,7 +5078,11 @@ function renderSummary(){
     name.textContent = teamTitle(winners[0]) + ' · ' +
       winners[0].members.map(m => m.name).join(' · ') + ' — ' + top + ' נקודות';
   }
-  win.append(kicker, name);
+  // סמלי המנצחים מעל השם — מי שלא קורא רואה מי ניצח
+  const ems = document.createElement('div');
+  ems.className = 'winner__em';
+  if (ranked.length && top > 0) winners.forEach(t => ems.append(emblemNode(t)));
+  win.append(kicker, ems, name);
 
   const table = el('summary-table');
   table.textContent = '';
@@ -4026,7 +5093,7 @@ function renderSummary(){
     label.textContent = teamTitle(t) + ' · ' + t.members.map(m => m.name).join(' · ');
     const score = document.createElement('b');
     score.textContent = String(t.score || 0);
-    row.append(label, score);
+    row.append(emblemNode(t), label, score);
     table.append(row);
   });
 
@@ -4166,6 +5233,23 @@ function bindEvents(){
     else if (act === 'no') cardNo();
     else if (act === 'done') cardDone();
     else if (act === 'skip') cardSkip();
+    else if (act === 'poll-on') startPoll();
+    else if (act === 'poll-off') dropPoll();
+    else if (act === 'poll-take') takePoll();
+  });
+
+  // סמלי הצוותים: האזנה אחת על המכולה, כמו שאר הרשתות בקובץ
+  el('teams-list').addEventListener('click', ev => {
+    const btn = ev.target.closest('button[data-emblem]');
+    if (!btn) return;
+    cycleEmblem(Number(btn.getAttribute('data-emblem')));
+  });
+
+  // רשת השמות: האזנה אחת על המכולה, בדיוק כמו card-actions
+  el('poll-names').addEventListener('click', ev => {
+    const btn = ev.target.closest('button[data-name]');
+    if (!btn) return;
+    pollTap(btn.getAttribute('data-name'));
   });
 
   const onEnter = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); addPlayer(); } };
