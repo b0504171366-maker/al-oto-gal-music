@@ -556,6 +556,28 @@ body{
              0 calc(7px*var(--fit)) 0 #4A2F07,
              0 calc(13px*var(--fit)) calc(22px*var(--fit)) rgba(1,4,10,.6);
 }
+/* הגונב: אותה בליטה כמו הצוות שבתור, אבל בגחלת ולא בזהב — כך ברור
+   במבט אחד שמי שפועל עכשיו אינו הצוות שהקלף שייך לו. */
+.chip--steal{
+  border-color:var(--ember);
+  flex-grow:1.3;
+  transform:translateY(calc(-6px*var(--fit))) rotate(.5deg);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255,160,90,.3), transparent 70%),
+    linear-gradient(170deg,#7A3F18,#54270E 50%,#331708);
+  box-shadow:inset 0 calc(3px*var(--fit)) 0 rgba(255,198,150,.5),
+             inset 0 calc(-3px*var(--fit)) calc(9px*var(--fit)) rgba(0,0,0,.35),
+             0 0 calc(30px*var(--fit)) rgba(255,138,43,.45),
+             0 calc(7px*var(--fit)) 0 #3A1A05,
+             0 calc(13px*var(--fit)) calc(22px*var(--fit)) rgba(1,4,10,.6);
+}
+.chip--steal::before{
+  content:''; position:absolute; inset-inline:calc(6px*var(--fit)); top:calc(-3px*var(--fit));
+  height:calc(4px*var(--fit)); border-radius:99px;
+  background:linear-gradient(90deg,transparent,var(--ember) 22%,#FFD2A8 50%,var(--ember) 78%,transparent);
+}
+.chip--steal .chip__score{color:#FFC89A; text-shadow:0 0 calc(16px*var(--fit)) rgba(255,138,43,.6)}
+
 /* פתיל זהב לאורך הקצה העליון של הצוות שבתור */
 .chip--turn::before{
   content:''; position:absolute; inset-inline:calc(6px*var(--fit)); top:calc(-3px*var(--fit));
@@ -1504,8 +1526,125 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   color:var(--foil); font-weight:700;
 }
 
+/* --- סיכון: הימור, גנֵבה ורצף ------------------------------------------
+   שלושת הפאנלים החדשים יושבים *בתוך גוף הקלף*, במקום הטקסט, בדיוק כמו
+   פאנל ההצבעה — וזו הסיבה שאף אחד מהם אינו יכול להאריך את העמוד. אין
+   כאן מידה מתחת ל-16px, והכפתורים נשארים בשורת הפעולות הקיימת. ------- */
+.card--bet .roles,.card--bet .card__foot,.card--bet .tally{display:none}
+.card--steal .roles,.card--steal .card__foot,.card--steal .tally{display:none}
+.card--bet .card__body,.card--steal .card__body{align-items:stretch; justify-content:stretch}
+.gamble{
+  flex:1 1 auto; min-width:0; min-height:0; overflow:hidden;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  text-align:center; gap:calc(10px*var(--fit));
+}
+.gamble__q{
+  font-family:"Frank Ruhl Libre","David",Georgia,serif;
+  font-size:max(24px,calc(40px*var(--fit))); font-weight:700; line-height:1.12;
+  background:linear-gradient(176deg,#FFF7E2,var(--foil) 40%,var(--gold) 82%,#B98C33);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+/* התנאי הקשה הוא העיקר במסך הזה, ולכן הוא הגדול והמסוגר — ילד צריך
+   לקרוא *מה* הוא לוקח על עצמו, לא רק כמה זה משלם. */
+.gamble__cond{
+  max-width:34ch; padding:calc(9px*var(--fit)) calc(18px*var(--fit));
+  border-radius:calc(16px*var(--fit));
+  font-size:max(20px,calc(31px*var(--fit))); font-weight:800; line-height:1.22;
+  color:#1E1402;
+  background:linear-gradient(180deg,var(--foil),var(--gold) 70%,var(--gold-deep));
+  border:calc(3px*var(--fit)) solid #FFF0CC;
+  box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.6),
+             0 calc(5px*var(--fit)) 0 #6E4409;
+}
+.gamble__pay{
+  font-size:max(18px,calc(24px*var(--fit))); font-weight:800; color:var(--ember);
+  line-height:1.25; max-width:40ch;
+}
+.gamble--steal .gamble__cond{
+  background:linear-gradient(180deg,#9FD2FF,#4E93D8 70%,#2C6AA8);
+  border-color:#D8EBFF; box-shadow:inset 0 calc(2px*var(--fit)) 0 rgba(255,255,255,.55),
+             0 calc(5px*var(--fit)) 0 #15385C;
+}
+.gamble--steal .gamble__q{
+  background:linear-gradient(176deg,#EAF5FF,#B7DAFF 42%,#5C9BDC 84%,#2F6DAA);
+  -webkit-background-clip:text; background-clip:text;
+}
+/* סרט ההימור — אותו מקום של סרט הכפול, בקצה הנגדי, כדי ששניהם יכולים
+   להופיע יחד (קלף כפול שהוימר עליו הוא הרגע הגדול של הסבב). */
+.card__bet{
+  position:absolute; top:calc(-15px*var(--fit)); inset-inline-end:calc(24px*var(--fit));
+  z-index:3; padding:calc(5px*var(--fit)) calc(15px*var(--fit));
+  border-radius:calc(10px*var(--fit)); transform:rotate(1.4deg);
+  background:linear-gradient(180deg,#FFD0A8,#FF8A2B 46%,#C44A08);
+  color:#2A1200; font-size:max(16px,calc(20px*var(--fit))); font-weight:800;
+  border:2px solid #FFD9B8; white-space:nowrap;
+  box-shadow:0 calc(4px*var(--fit)) calc(10px*var(--fit)) rgba(1,4,10,.6);
+  animation:dblTag .5s cubic-bezier(.16,.9,.25,1) both;
+}
+.card--betgo{border-color:#FFB375}
+/* --- הרצף על לוחית הניקוד ---------------------------------------------
+   תג ממוקם אבסולוטית, ולכן אינו גוזל ולו פיקסל מרוחב הלוחית — זה בדיוק
+   מה שנשבר כאן פעם, כששמות הצוות נחתכו. */
+.chip__streak{
+  position:absolute; top:calc(-11px*var(--fit)); inset-inline-end:calc(8px*var(--fit));
+  z-index:2; display:flex; align-items:center; gap:calc(4px*var(--fit));
+  padding:calc(2px*var(--fit)) calc(9px*var(--fit));
+  border-radius:calc(99px*var(--fit)); white-space:nowrap;
+  font-size:16px; font-weight:800; color:#2A1200;
+  background:linear-gradient(180deg,#FFD7A2,#FF8A2B 60%,#D4560B);
+  border:2px solid #FFE3C4;
+  box-shadow:0 calc(3px*var(--fit)) calc(8px*var(--fit)) rgba(1,4,10,.55);
+}
+.chip__streak svg{width:14px; height:14px; display:block; fill:#5C2000}
+.chip--streak{border-color:rgba(255,138,43,.75)}
+.chip--streak .chip__streak{animation:streakBeat 1.5s ease-in-out infinite}
+@keyframes streakBeat{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.09)}
+}
+.callout--streak .callout__box{
+  border-color:#FF8A2B;
+  background:radial-gradient(100% 120% at 50% -10%, rgba(255,160,80,.5), transparent 70%),
+             linear-gradient(176deg,rgba(66,26,4,.96),rgba(24,10,2,.96));
+  box-shadow:0 calc(14px*var(--fit)) calc(40px*var(--fit)) rgba(1,4,10,.75),
+             0 0 calc(70px*var(--fit)) rgba(255,138,43,.45);
+}
+.callout--streak .callout__n{
+  background:linear-gradient(176deg,#FFE9D2,#FFB375 40%,#FF8A2B 80%,#C2520A);
+  -webkit-background-clip:text; background-clip:text;
+}
+.callout--streak .callout__t{color:#FFD2A8}
+
+/* --- עשר השניות האחרונות ----------------------------------------------
+   השעון היה טבעת שמתרוקנת בשקט, וזה לא בונה שום מתח. מכאן: המסך עצמו
+   נדלק ונושם, והספרות עוברות לצבע הלהבה. השכבה קבועה (position:fixed)
+   ואינה חוסמת לחיצות, ולכן אינה משנה את הפריסה באף מסך. ------------- */
+.rush{
+  position:fixed; inset:0; z-index:40; pointer-events:none;
+  box-shadow:inset 0 0 calc(90px*var(--fit)) rgba(255,86,86,.42),
+             inset 0 0 0 calc(5px*var(--fit)) rgba(255,86,86,.5);
+  animation:rushBeat .62s ease-in-out infinite;
+}
+@keyframes rushBeat{
+  0%,100%{opacity:.35}
+  50%{opacity:1}
+}
+.timer--rush .timer__arc{stroke:#FF6B6B}
+.timer--rush .timer__digits{color:#FF8A8A}
+.timer--rush{animation:rushTick .62s ease-in-out infinite}
+@keyframes rushTick{
+  0%,100%{transform:scale(1)}
+  50%{transform:scale(1.11)}
+}
+
 @media (prefers-reduced-motion:reduce){
   .world__bloom,.seg--next,.overlay__panel,.mline--new{animation:none}
+  /* הסיכון: כל המידע נשאר על המסך, התנועה כולה יורדת */
+  .card__bet{animation:none}
+  .chip--streak .chip__streak{animation:none}
+  .callout--streak .callout__box{animation:none; opacity:1; transform:rotate(-1deg)}
+  .rush{animation:none; opacity:1}
+  .timer--rush{animation:none; transform:none}
   /* הציור שברגע הגדול נשאר ציור — הוא פשוט מגיע ישר למצב הסופי */
   .overlay.go .overlay__kid{animation:none; opacity:1; transform:none}
   .card__double{animation:none}
@@ -1868,6 +2007,8 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
       <span class="card__mark" id="card-mark" aria-hidden="true"></span>
       <!-- סרט הסיבוב האחרון. מופיע רק על הקלפים הכפולים. -->
       <span class="card__double" id="card-double" hidden>כפול · הסיבוב האחרון</span>
+      <!-- סרט ההימור. מופיע רק אחרי שהצוות בחר ללכת על זה. -->
+      <span class="card__bet" id="card-bet-tag" hidden>הולכים על זה · כפול או כלום</span>
       <div class="card__top">
         <span class="stamp" id="card-stamp" aria-hidden="true"></span>
         <span class="card__deck" id="card-deck"></span>
@@ -1903,6 +2044,19 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
           <div class="poll__who" id="poll-who" aria-live="polite"></div>
           <div class="poll__names" id="poll-names"></div>
           <div class="poll__out" id="poll-out" hidden></div>
+        </div>
+        <!-- ההימור וההגנבה יושבים באותו מקום בדיוק שבו יושבת ההצבעה —
+             בתוך גוף הקלף, במקום הטקסט. לכן אף אחד מהם אינו יכול
+             להאריך את העמוד ולו בפיקסל אחד, בשום מסך ובשני מצבי הניקוד. -->
+        <div class="gamble" id="card-bet" hidden>
+          <div class="gamble__q" id="bet-q">הולכים על זה?</div>
+          <div class="gamble__cond" id="bet-cond"></div>
+          <div class="gamble__pay" id="bet-pay"></div>
+        </div>
+        <div class="gamble gamble--steal" id="card-steal" hidden>
+          <div class="gamble__q" id="steal-q"></div>
+          <div class="gamble__cond" id="steal-cond"></div>
+          <div class="gamble__pay" id="steal-pay"></div>
         </div>
       </div>
       <!-- מצב count: הצוות מבצע, אחד מהמשפחה סופר, והמספר נכנס לכאן -->
@@ -2115,6 +2269,20 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
       <div class="callout__t" id="double-call-t"></div>
     </div>
   </div>
+
+  <!-- הכרזת הרצף. שלושה קלפים ברצף של אותו צוות — וזה צריך להישמע
+       בחדר. גם היא אינה חוסמת לחיצה וחולפת מעצמה. -->
+  <div class="callout callout--streak" id="streak-call" hidden aria-live="polite">
+    <div class="callout__box">
+      <div class="callout__n" id="streak-call-n">רצף!</div>
+      <div class="callout__t" id="streak-call-t"></div>
+    </div>
+  </div>
+
+  <!-- עשר השניות האחרונות. שכבה קבועה שאינה תופסת מקום בזרימה ואינה
+       חוסמת לחיצות — רק המסך עצמו מגיב. עם prefers-reduced-motion היא
+       נשארת כמסגרת נייחת: המידע נשמר, התנועה לא. -->
+  <div class="rush" id="rush" hidden aria-hidden="true"></div>
 
   <!-- השלמת סצנה — הרגע הגדול, בערך פעם בשבע נקודות.
        חשיפת שורה בודדת לא עוצרת את המשחק; היא נכנסת לגליל שבצד. -->
@@ -2451,19 +2619,25 @@ KESHER.DECKS = {
 };
 
 KESHER.CARDS = [
-  // --- זיכרונות משפחתיים (1-10) — הרגש מגיע דרך סיפור, לא דרך הצהרה
+  /* --- זיכרונות משפחתיים (1-10) ----------------------------------------
+     חצי מהחפיסה הזאת הוא סיפור חם, וזו הסיבה שמבוגר מסכים לשבת: 2, 5, 6,
+     8 ו-10 נשארו בדיוק כפי שהיו. החצי השני (1, 3, 4, 7, 9) נכתב מחדש
+     כמשחקי זיכרון עם מבנה תורות וסוף: לילד בן עשר "ספרו על..." הוא
+     הזמנה להקשיב לאחרים, ו"לסירוגין עד שמישהו נתקע" הוא תור שלו.
+     הניקוד לא זז — כל עשרת הקלפים עדיין scoring:'story' בדרגה 1, כלומר
+     נקודה על ההשתתפות. אף זיכרון של אף אחד אינו נבדק, נמדד או מדורג. */
   { id:1,  deck:'memories',
-    text:'ספרו על פעם שנתקעתם יחד במקום שלא תכננתם.',
-    textNikud:'סַפְּרוּ עַל פַּעַם שֶׁנִּתְקַעְתֶּם יַחַד בְּמָקוֹם שֶׁלֹּא תִּכְנַנְתֶּם.' },
+    text:'לסירוגין — מקום אחד שהמשפחה הייתה בו, בכל תור. מי שנתקע מסיים.',
+    textNikud:'לְסֵירוּגִין — מָקוֹם אֶחָד שֶׁהַמִּשְׁפָּחָה הָיְיתָה בּוֹ, בְּכָל תּוֹר. מִי שֶׁנִּתְקַע מְסַיֵּים.' },
   { id:2,  deck:'memories',
     text:'ספרו על הפעם שהכי צחקתם בטיול משפחתי.',
     textNikud:'סַפְּרוּ עַל הַפַּעַם שֶׁהֲכִי צְחַקְתֶּם בְּטִיּוּל מִשְׁפַּחְתִּי.' },
   { id:3,  deck:'memories',
-    text:'ספרו על פעם שאחד מכם הציל את השני ממצב מביך.',
-    textNikud:'סַפְּרוּ עַל פַּעַם שֶׁאֶחָד מִכֶּם הִצִּיל אֶת הַשֵּׁנִי מִמַּצָּב מֵבִיךְ.' },
+    text:'בחרו טיול אחד. בתורות, פרט אחד כל פעם — עד שהשעון נגמר.',
+    textNikud:'בַּחֲרוּ טִיּוּל אֶחָד. בְּתוֹרוֹת, פְּרָט אֶחָד כָּל פַּעַם — עַד שֶׁהַשָּׁעוֹן נִגְמָר.' },
   { id:4,  deck:'memories',
-    text:'מה הדבר הראשון שאתם זוכרים מהבית הקודם?',
-    textNikud:'מַה הַדָּבָר הָרִאשׁוֹן שֶׁאַתֶּם זוֹכְרִים מֵהַבַּיִת הַקּוֹדֵם?' },
+    text:'לסירוגין — חדר או חפץ מהבית הקודם. מי שאין לו עוד מסיים.',
+    textNikud:'לְסֵירוּגִין — חֶדֶר אוֹ חֵפֶץ מֵהַבַּיִת הַקּוֹדֵם. מִי שֶׁאֵין לוֹ עוֹד מְסַיֵּים.' },
   { id:5,  deck:'memories',
     text:'ספרו על ארוחה אחת שהמשפחה לא מפסיקה להזכיר.',
     textNikud:'סַפְּרוּ עַל אֲרוּחָה אַחַת שֶׁהַמִּשְׁפָּחָה לֹא מַפְסִיקָה לְהַזְכִּיר.' },
@@ -2471,14 +2645,14 @@ KESHER.CARDS = [
     text:'ספרו על יום שבו משהו השתבש — והיום זה מצחיק.',
     textNikud:'סַפְּרוּ עַל יוֹם שֶׁבּוֹ מַשֶּׁהוּ הִשְׁתַּבֵּשׁ — וְהַיּוֹם זֶה מַצְחִיק.' },
   { id:7,  deck:'memories',
-    text:'הצעיר שואל: איך נראה היה ערב רגיל אצלנו לפני עשר שנים? הבוגר עונה.',
-    textNikud:'הַצָּעִיר שׁוֹאֵל: אֵיךְ נִרְאֶה הָיָה עֶרֶב רָגִיל אֶצְלֵנוּ לִפְנֵי עֶשֶׂר שָׁנִים? הַבּוֹגֵר עוֹנֶה.' },
+    text:'הצעיר שואל חמש שאלות על הבית לפני עשר שנים, הבוגר עונה.',
+    textNikud:'הַצָּעִיר שׁוֹאֵל חָמֵשׁ שְׁאֵלוֹת עַל הַבַּיִת לִפְנֵי עֶשֶׂר שָׁנִים, הַבּוֹגֵר עוֹנֶה.' },
   { id:8,  deck:'memories',
     text:'ספרו על מתנה שקיבלתם וזוכרים עד היום.',
     textNikud:'סַפְּרוּ עַל מַתָּנָה שֶׁקִּיבַּלְתֶּם וְזוֹכְרִים עַד הַיּוֹם.' },
   { id:9,  deck:'memories',
-    text:'ספרו על פעם שפחדתם — וגיליתם שלא היה ממה.',
-    textNikud:'סַפְּרוּ עַל פַּעַם שֶׁפְּחַדְתֶּם — וְגִילִּיתֶם שֶׁלֹּא הָיָה מִמָּה.' },
+    text:'שרשרת: כל אחד חוזר על מה שנאמר ומוסיף זיכרון אחד. מי ששובר מסיים.',
+    textNikud:'שַׁרְשֶׁרֶת: כָּל אֶחָד חוֹזֵר עַל מַה שֶׁנֶּאֱמַר וּמוֹסִיף זִיכָּרוֹן אֶחָד. מִי שֶׁשּׁוֹבֵר מְסַיֵּים.' },
   { id:10, deck:'memories',
     text:'מה המסורת הקטנה והמוזרה ביותר של המשפחה שלנו?',
     textNikud:'מַה הַמָּסוֹרֶת הַקְּטַנָּה וְהַמּוּזָרָה בְּיוֹתֵר שֶׁל הַמִּשְׁפָּחָה שֶׁלָּנוּ?' },
@@ -2613,7 +2787,10 @@ KESHER.POINT_BASE = { 1:1, 2:2, 3:3 };
 KESHER.CARD_META = {
   1: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   2: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
-  3: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  // קלף 3 הוא משחק מול שעון, ולכן יש לו durationSec — אבל הוא נשאר
+  // mode:'fixed' בדרגה 1: השעון הוא תנאי הסיום של המשחק ולא מכשיר ניקוד,
+  // והתקרה (1) לא זזה. ראו 'קלף בלי שעון אינו במצב time' בבדיקות.
+  3: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:60, replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   4: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   5: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
   6: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
@@ -2882,8 +3059,10 @@ KESHER.buildRound = function(teams, size, cardStatus){
   // מאז שלקלף יש ערך משתנה, 'מספר קלפים שווה' כבר אינו הוגנות: שלושה
   // קלפי "מי הכי סביר" (נקודה כל אחד) מול שלושה אתגרים (עד שש) הם אותו
   // מספר תורות ופי שש פוטנציאל. לכן המונה שמכריע הוא הפוטנציאל.
-  const turnsOf = {}, potentialOf = {};
-  teams.forEach(t => { turnsOf[t.id] = 0; potentialOf[t.id] = 0; });
+  // ומונה שלישי, מאז שיש הימור: תקרת ההימור שהוקצתה (ראו cardCeiling).
+  // הוא שובר שוויון בלבד — הפוטנציאל הגולמי נשאר המידה הראשית.
+  const turnsOf = {}, potentialOf = {}, ceilSoFar = {};
+  teams.forEach(t => { turnsOf[t.id] = 0; potentialOf[t.id] = 0; ceilSoFar[t.id] = 0; });
 
   // תמיד יש לפחות צוות כשיר אחד — קלף שאין לו נפל מהמאגר למעלה.
   const eligibleFor = c =>
@@ -2901,7 +3080,11 @@ KESHER.buildRound = function(teams, size, cardStatus){
   const order = picked.slice().sort((a, b) => {
     const ea = eligibleFor(a).length, eb = eligibleFor(b).length;
     if (ea !== eb) return ea - eb;
-    return KESHER.maxCardPoints(b.id) - KESHER.maxCardPoints(a.id);
+    const ma = KESHER.maxCardPoints(a.id), mb = KESHER.maxCardPoints(b.id);
+    if (ma !== mb) return mb - ma;
+    // שווי-תקרה גולמית: הקלף שמציע הימור (ולכן "האבן הגדולה" בתקרת
+    // ההימור) נכנס ראשון. אותו LPT, רק על המידה השנייה.
+    return KESHER.cardCeiling(b.id) - KESHER.cardCeiling(a.id);
   });
 
   // מכסות התורות: כולם עד quotaLow, ורק אחר כך השאריות עד quotaHigh.
@@ -2918,15 +3101,21 @@ KESHER.buildRound = function(teams, size, cardStatus){
     if (!pool.length) pool = eligible;
     pool = shuffle(pool);
     let best = pool[0];
+    const key = t => [potentialOf[t.id], ceilSoFar[t.id], turnsOf[t.id]];
     for (const t of pool){
-      if (potentialOf[t.id] < potentialOf[best.id] ||
-         (potentialOf[t.id] === potentialOf[best.id] && turnsOf[t.id] < turnsOf[best.id])){
+      const kt = key(t), kb = key(best);
+      // לקסיקוגרפי: הפוטנציאל הגולמי קודם (המידה שהחסמים הקיימים מודדים),
+      // ורק בשוויון בו — תקרת ההימור, ובשוויון בשתיהן — מספר התורות.
+      if (kt[0] < kb[0] ||
+         (kt[0] === kb[0] && (kt[1] < kb[1] ||
+         (kt[1] === kb[1] && kt[2] < kb[2])))){
         best = t;
       }
     }
     turns.push({ cardId:c.id, teamId:best.id });
     turnsOf[best.id]++;
     potentialOf[best.id] += KESHER.maxCardPoints(c.id);
+    ceilSoFar[best.id] += KESHER.cardCeiling(c.id);
   }
 
   /* --- יישור: החלפות זוגיות ------------------------------------------
@@ -2968,6 +3157,82 @@ KESHER.buildRound = function(teams, size, cardStatus){
     bestPair[1].teamId = hi.id;
     potentialOf[hi.id] -= d;
     potentialOf[lo.id] += d;
+  }
+
+  /* --- יישור שני: תקרת ההימור, בהחלפות ששומרות על הגולמי --------------
+     מאז שיש "הולכים על זה", שני צוותים עם אותו פוטנציאל גולמי אינם בהכרח
+     שווים: עשר נקודות שמורכבות מקלפים שמציעים הימור שוות עד עשרים, ועשר
+     נקודות מקלפי "מי הכי סביר" (שאין להם גרסה קשה) נשארות עשר. ההרכב
+     קובע, לא רק הסכום.
+
+     המעבר הזה מיישר את *תקרת ההימור* (cardCeiling), ועושה זאת בהחלפות
+     שהן אסורות להרע את הפוטנציאל הגולמי: החלפה נבחנת רק אם פער הגולמי
+     *אחרי* ההחלפה אינו גדול מהפער שלפניה (ולא יותר מ-1). לכן החסמים
+     הקיימים — ≤5 בסבב קצר ו-≤3 בסבב מלא — נשארים בתוקף כלשונם, ואין
+     כאן ולו נקודה אחת של הקלה עליהם. מה שכן נעשה: קלף-של-3-שמציע-הימור
+     מוחלף בקלף-של-3-שאינו מציע, וגם קלף 3 מול קלף 2 כשזה לא מרע כלום. */
+  const ceilOf = {};
+  teams.forEach(t => { ceilOf[t.id] = 0; });
+  turns.forEach(t => { ceilOf[t.teamId] += KESHER.cardCeiling(t.cardId); });
+
+  const rawGapNow = () => {
+    let hi = -Infinity, lo = Infinity;
+    teams.forEach(t => {
+      if (potentialOf[t.id] > hi) hi = potentialOf[t.id];
+      if (potentialOf[t.id] < lo) lo = potentialOf[t.id];
+    });
+    return hi - lo;
+  };
+  // פער הגולמי אחרי החלפה היפותטית של d נקודות בין hi ל-lo
+  const rawGapIf = (hiId, loId, d) => {
+    let hi = -Infinity, lo = Infinity;
+    teams.forEach(t => {
+      let v = potentialOf[t.id];
+      if (t.id === hiId) v -= d;
+      if (t.id === loId) v += d;
+      if (v > hi) hi = v;
+      if (v < lo) lo = v;
+    });
+    return hi - lo;
+  };
+
+  for (let pass = 0; pass < 200; pass++){
+    let hi = teams[0], lo = teams[0];
+    for (const t of teams){
+      if (ceilOf[t.id] > ceilOf[hi.id]) hi = t;
+      if (ceilOf[t.id] < ceilOf[lo.id]) lo = t;
+    }
+    const gap = ceilOf[hi.id] - ceilOf[lo.id];
+    if (gap <= 1) break;
+    const rawCap = Math.max(1, rawGapNow());
+
+    const hiTurns = turns.filter(t => t.teamId === hi.id);
+    const loTurns = turns.filter(t => t.teamId === lo.id);
+    let bestPair = null, bestLeft = gap;
+    for (const a of hiTurns){
+      if (!canTake(lo.id, a.cardId)) continue;
+      for (const b of loTurns){
+        if (!canTake(hi.id, b.cardId)) continue;
+        // השומר על הגולמי: ההחלפה אסורה להרע את הפער הגולמי
+        const dRaw = KESHER.maxCardPoints(a.cardId) - KESHER.maxCardPoints(b.cardId);
+        if (rawGapIf(hi.id, lo.id, dRaw) > rawCap) continue;
+        const d = KESHER.cardCeiling(a.cardId) - KESHER.cardCeiling(b.cardId);
+        if (d <= 0) continue;
+        const left = Math.abs(gap - 2 * d);
+        if (left < bestLeft){ bestLeft = left; bestPair = [a, b]; }
+      }
+    }
+    if (!bestPair) break;
+    const d = KESHER.cardCeiling(bestPair[0].cardId) -
+              KESHER.cardCeiling(bestPair[1].cardId);
+    const dRaw = KESHER.maxCardPoints(bestPair[0].cardId) -
+                 KESHER.maxCardPoints(bestPair[1].cardId);
+    bestPair[0].teamId = lo.id;
+    bestPair[1].teamId = hi.id;
+    ceilOf[hi.id] -= d;
+    ceilOf[lo.id] += d;
+    potentialOf[hi.id] -= dRaw;
+    potentialOf[lo.id] += dRaw;
   }
 
   return KESHER.markFinalRotation(shuffle(turns).slice(0, size), teams);
@@ -3015,6 +3280,19 @@ KESHER.markFinalRotation = function(seq, teams){
   const base = {};
   ids.forEach(id => { base[id] = mine[id].reduce((s, t) => s + val(t), 0); });
 
+  /* --- שובר שוויון: תקרת ההימור ---------------------------------------
+     הכפלת קלף שמציע הימור מכפילה גם את מה שההימור משלם, ולכן בחירת הקלף
+     הכפול היא גם בחירה בתקרת ההימור: קלף 35 (שש נקודות, מציע הימור)
+     בסיבוב האחרון שווה עד 24, וקלף זיכרונות שווה עד 2.
+
+     המטרה הראשית לא זזה — ה-spread הגולמי הוא עדיין מה שמוקטן, והחסם
+     ≤6 נשאר בתוקף. מה שנוסף הוא שובר שוויון: בין בחירות שנותנות *אותו*
+     spread גולמי בדיוק (ויש כאלה הרבה) נבחרת זו שמצמצמת גם את פער
+     תקרת ההימור. שיפור חינם, בלי לגעת במידה הקיימת. */
+  const ceilVal = t => KESHER.cardCeiling(t.cardId);
+  const ceilBase = {};
+  ids.forEach(id => { ceilBase[id] = mine[id].reduce((s, t) => s + ceilVal(t), 0); });
+
   const pick = {};
   ids.forEach(id => { pick[id] = mine[id][0]; });
   const eff = id => base[id] + val(pick[id]);   // הפוטנציאל אחרי ההכפלה
@@ -3023,19 +3301,26 @@ KESHER.markFinalRotation = function(seq, teams){
     ids.forEach(id => { const v = eff(id); if (v > hi) hi = v; if (v < lo) lo = v; });
     return hi - lo;
   };
+  const ceilEff = id => ceilBase[id] + ceilVal(pick[id]);
+  const ceilSpread = () => {
+    let hi = ceilEff(ids[0]), lo = hi;
+    ids.forEach(id => { const v = ceilEff(id); if (v > hi) hi = v; if (v < lo) lo = v; });
+    return hi - lo;
+  };
   // חסום בכוונה ב-40 מעברים: הוא מתכנס תוך שניים-שלושה, והבדיקות
   // מריצות אלפי סבבים — לולאה פתוחה כאן נמדדת בזמן ריצה.
   for (let pass = 0; pass < 40; pass++){
-    const gap = spread();
-    if (gap <= 1) break;
     let moved = false;
     for (const id of ids){
       const keep = pick[id];
-      let best = keep, bestGap = spread();
+      let best = keep, bestGap = spread(), bestCeil = ceilSpread();
       for (const cand of mine[id]){
         pick[id] = cand;
-        const g = spread();
-        if (g < bestGap){ bestGap = g; best = cand; }
+        const g = spread(), cg = ceilSpread();
+        // לקסיקוגרפי: קודם הגולמי, ורק בשוויון מלא — תקרת ההימור
+        if (g < bestGap || (g === bestGap && cg < bestCeil)){
+          bestGap = g; bestCeil = cg; best = cand;
+        }
       }
       pick[id] = best;
       if (best !== keep) moved = true;
@@ -3047,6 +3332,222 @@ KESHER.markFinalRotation = function(seq, teams){
   const tail = shuffle(chosen);
   tail.forEach(t => { t.double = true; });
   return seq.filter(t => chosen.indexOf(t) === -1).concat(tail);
+};
+
+/* =======================================================================
+   חלק 4ג: סיכון — הימור, גנֵבה ורצף
+   עד כה לא היה בקלף שום דבר להחליט, ולא היה מה להפסיד: הצוות ביצע ואסף.
+   שלושה מנגנונים משנים את זה, וכולם טהורים (אין בהם DOM) כדי שהבדיקות
+   יריצו בדיוק את מה שרץ על הטאבלט.
+   ======================================================================= */
+
+/* --- 1. "הולכים על זה" — ההימור --------------------------------------
+   לפני הביצוע הצוות בוחר: רגיל, או תנאי קשה יותר בכפל נקודות — ואם לא
+   עמדו בו, אפס. ההכרעה נדרשת *לפני* הקלף, והתנאי כתוב על המסך במלואו
+   יחד עם מה שהוא משלם; הימור שתנאיו נחשפים אחרי הביצוע הוא רמאות.
+
+   שלושה סוגי תנאים, והם הסוגים שהחפיסה באמת יודעת לאכוף:
+     'time'  — שעון הדוק יותר (sec). השעון באמת מתקצר על המסך.
+     'count' — יעד מספרי (need) על קלף count. מתחת ליעד — אפס.
+     'rule'  — הגבלה נוספת שהשולחן רואה ושופט (בלי קול, בלי ידיים,
+               משפט אחד). אין כאן מה למדוד במכונה, ולכן זה כפתור.
+
+   מה שאין לו הימור, ובכוונה:
+     · עשרת קלפי הזיכרונות — הם מנקדים על השתתפות, והימור היה הופך
+       השתתפות להתערבות;
+     · כל קלף שיש לו answer:'person' (11, 13, 14, 20 וקלפי "מי הכי סביר")
+       — שם הניקוד נקבע בהצבעת הקהל, ושיפוט כפול (גם עמדו בתנאי וגם
+       כמה הצביעו) היה הופך את הרגע הכי פשוט במשחק לחשבון;
+     · וקלפים שגרסתם הקשה מאולצת (17, 19, 36, 39, 40 — ל-19 ממילא כבר
+       כתוב "בלי מילים"). ----------------------------------------------- */
+KESHER.BET_FACTOR = 2;
+
+KESHER.CARD_BETS = {
+  12:{kind:'time', sec:20, text:'עשרים שניות בלבד',
+                   textNikud:'עֶשְׂרִים שְׁנִיּוֹת בִּלְבַד'},
+  15:{kind:'rule', text:'בלי מילים בכלל',
+                   textNikud:'בְּלִי מִילִּים בִּכְלָל'},
+  16:{kind:'rule', text:'בלי להשתמש בידיים',
+                   textNikud:'בְּלִי לְהִשְׁתַּמֵּשׁ בַּיָּדַיִים'},
+  18:{kind:'time', sec:20, text:'עשרים שניות בלבד',
+                   textNikud:'עֶשְׂרִים שְׁנִיּוֹת בִּלְבַד'},
+  31:{kind:'time', sec:30, text:'שלושים שניות בלבד',
+                   textNikud:'שְׁלוֹשִׁים שְׁנִיּוֹת בִּלְבַד'},
+  32:{kind:'time', sec:30, text:'שלושים שניות בלבד',
+                   textNikud:'שְׁלוֹשִׁים שְׁנִיּוֹת בִּלְבַד'},
+  33:{kind:'count', need:5, text:'חמש קומות או כלום',
+                   textNikud:'חָמֵשׁ קוֹמוֹת אוֹ כְּלוּם'},
+  34:{kind:'count', need:40, text:'ארבעים מילים או כלום',
+                   textNikud:'אַרְבָּעִים מִילִּים אוֹ כְּלוּם'},
+  35:{kind:'count', need:6, text:'שישה דברים משותפים או כלום',
+                   textNikud:'שִׁישָּׁה דְּבָרִים מְשׁוּתָּפִים אוֹ כְּלוּם'},
+  37:{kind:'time', sec:30, text:'שלושים שניות בלבד',
+                   textNikud:'שְׁלוֹשִׁים שְׁנִיּוֹת בִּלְבַד'},
+  38:{kind:'count', need:6, text:'שש מילים או כלום',
+                   textNikud:'שֵׁשׁ מִילִּים אוֹ כְּלוּם'}
+};
+
+// null = לקלף הזה אין גרסה קשה, ואז פשוט לא מוצעת בחירה
+KESHER.cardBet = function(cardId){
+  const b = KESHER.CARD_BETS[cardId];
+  return b || null;
+};
+
+// מה שהימור משלם: תקרת הקלף כפול שתיים. לא המצאנו תקרה חדשה לקלף —
+// maxCardPoints לא זז, ולכן נ8 וט4 נשארים בדיוק כפי שהיו.
+KESHER.betPay = function(cardId){
+  if (!KESHER.cardBet(cardId)) return 0;
+  return KESHER.maxCardPoints(cardId) * KESHER.BET_FACTOR;
+};
+
+// התקרה שצוות באמת יכול להגיע אליה בקלף, אם ייקח את ההימור
+KESHER.cardCeiling = function(cardId){
+  return KESHER.maxCardPoints(cardId) *
+         (KESHER.cardBet(cardId) ? KESHER.BET_FACTOR : 1);
+};
+
+// השעון בפועל: ההימור מקצר אותו, וזה מה שהקלף יראה
+KESHER.betDuration = function(cardId, betTaken){
+  const m = KESHER.CARD_META[cardId];
+  const base = (m && m.durationSec) || 0;
+  if (!betTaken) return base;
+  const b = KESHER.cardBet(cardId);
+  if (!b || b.kind !== 'time') return base;
+  return Math.min(base || b.sec, b.sec);
+};
+
+/* האם עמדו בתנאי. 'count' נמדד (היעד מול המספר), 'time' נמדד (סיימו
+   והשעון ההדוק עוד רץ), ו-'rule' נפסק בשולחן ומגיע לכאן כ-ok. */
+KESHER.betMet = function(cardId, result){
+  const b = KESHER.cardBet(cardId);
+  if (!b) return false;
+  const r = result || {};
+  if (r.ok === false) return false;
+  if (b.kind === 'count'){
+    const n = Math.floor(Number(r.count));
+    return Number.isFinite(n) && n >= b.need;
+  }
+  /* 'time': התנאי הוא השעון ההדוק, והוא באמת מתקצר על המסך (betDuration).
+     הפסיקה עצמה היא של השולחן, כמו בכל קלף במשחק הזה — חוץ ממצב אחד
+     שאינו שאלה של דעה: אם השעון הופעל ונגמר, התנאי נפל, גם אם מישהו
+     לחץ "עמדנו". זה מה ש-expired מביא לכאן. */
+  if (b.kind === 'time') return r.ok === true && r.expired !== true;
+  return r.ok === true;
+};
+
+/* --- 2. הגנֵבה -------------------------------------------------------
+   צוות נכשל, וארבעה אנשים אחרים בשולחן לא קיבלו מזה כלום — זה היה חור
+   שקט בקצב. מעכשיו הצוות הבא בתור (לפי סדר המספרים, במחזור) יכול לנסות
+   את אותו הקלף על *חצי* הערך, מעוגל למטה, לא פחות מנקודה אחת.
+
+   שלוש גדרות, וכולן כאן ולא בממשק:
+     · קלף שנגנב אינו נגנב שוב (turn.stolen);
+     · גנֵבה שנכשלה אינה עולה כלום — אין ניקוד שלילי במשחק הזה;
+     · התור של הגנב עצמו אינו נוגע — buildRound לא יודע על גנֵבות.
+
+   ההוגנות של הזכות עצמה אינה מדידה אלא זהות: הצוות שזכאי לגנוב מתור
+   של צוות X הוא תמיד next(X), ולכן מספר הזדמנויות הגנֵבה של צוות t שווה
+   *בדיוק* למספר התורות של prev(t) — ומספר התורות מאוזן ±1 מלכתחילה. */
+KESHER.STEAL_MIN = 1;
+
+KESHER.nextTeamId = function(teamId, teams){
+  const ids = (teams || []).map(t => t && t.id);
+  if (ids.length < 2) return null;
+  const i = ids.indexOf(teamId);
+  if (i < 0) return null;
+  return ids[(i + 1) % ids.length];
+};
+
+// חצי מערך הקלף (כולל מכפיל הסיבוב האחרון), מעוגל למטה, רצפה 1.
+// ההימור אינו נגנב: מי שלא הימר לא זכה בתנאי הקשה, ולא במה שהוא משלם.
+KESHER.stealValue = function(turn){
+  if (!turn) return 0;
+  const v = KESHER.maxCardPoints(turn.cardId) *
+            (turn.double ? KESHER.DOUBLE_FACTOR : 1);
+  if (v <= 0) return 0;
+  return Math.max(KESHER.STEAL_MIN, Math.floor(v / 2));
+};
+
+// null = אין למי להציע (צוות אחד בלבד), או שהקלף הזה כבר נגנב
+KESHER.stealOffer = function(turn, teams){
+  if (!turn || turn.stolen) return null;
+  const thief = KESHER.nextTeamId(turn.teamId, teams);
+  if (thief === null || thief === undefined) return null;
+  const worth = KESHER.stealValue(turn);
+  if (!worth) return null;
+  return { cardId: turn.cardId, teamId: thief, worth: worth };
+};
+
+/* --- 3. הרצף ---------------------------------------------------------
+   שלושה קלפים מוצלחים ברצף של אותו צוות דולקים רצף ומשלמים בונוס. כישלון
+   מכבה את המונה לאפס — זה מה שהופך את הקלף השלישי למשהו שאסור להפיל.
+   הבונוס חוזר בכל כפולה של שלוש (3, 6, 9), ולכן רצף ארוך משתלם ברצף
+   ולא בהצטברות שקטה. */
+KESHER.STREAK_LEN = 3;
+KESHER.STREAK_BONUS = 3;
+
+KESHER.streakAfter = function(prev, ok){
+  const n = Math.max(0, Math.floor(Number(prev) || 0));
+  return ok ? n + 1 : 0;
+};
+
+KESHER.streakFires = function(n){
+  const k = Math.floor(Number(n) || 0);
+  return k > 0 && k % KESHER.STREAK_LEN === 0;
+};
+
+KESHER.streakBonus = function(n){
+  return KESHER.streakFires(n) ? KESHER.STREAK_BONUS : 0;
+};
+
+/* --- הערך בפועל של תור, אחרי שההימור נלקח בחשבון --------------------
+   turnScore נשאר החתימה שהייתה (ובלי bet הוא זהה לחלוטין), ומוסיף שני
+   כללים: הימור שעמדו בו משלם כפול, והימור שנפל משלם אפס — גם אם
+   scoreCard היה מחזיר משהו. */
+KESHER.turnBetScore = function(turn, result){
+  if (!turn) return 0;
+  const mult = turn.double ? KESHER.DOUBLE_FACTOR : 1;
+  if (!turn.bet) return KESHER.scoreCard(turn.cardId, result) * mult;
+  if (!KESHER.betMet(turn.cardId, result)) return 0;
+  return KESHER.scoreCard(turn.cardId, result) * mult * KESHER.BET_FACTOR;
+};
+
+// התקרה האמיתית של תור: תקרת הקלף, כפול הסיבוב האחרון, כפול ההימור
+KESHER.turnCeiling = function(turn){
+  if (!turn) return 0;
+  return KESHER.turnPotential(turn) *
+         (KESHER.cardBet(turn.cardId) ? KESHER.BET_FACTOR : 1);
+};
+
+/* הפוטנציאל המלא של סבב, לכל צוות: סכום תקרות התורות שחולקו לו ועוד
+   בונוסי הרצף שהוא יכול להדליק (קלף אחד מכל שלושה). הגנֵבה אינה כאן
+   בכוונה — היא אינה חלק ממה שחולק לצוות אלא תלויה בכישלון של אחר,
+   וזכותה מחולקת לפי זהות (ראו הערת הגנֵבה). */
+KESHER.roundCeiling = function(turns, teams){
+  const by = {}, cnt = {};
+  (teams || []).forEach(t => { if (t){ by[t.id] = 0; cnt[t.id] = 0; } });
+  (turns || []).forEach(t => {
+    if (!t) return;
+    if (by[t.teamId] === undefined){ by[t.teamId] = 0; cnt[t.teamId] = 0; }
+    by[t.teamId] += KESHER.turnCeiling(t);
+    cnt[t.teamId] += 1;
+  });
+  Object.keys(by).forEach(id => {
+    by[id] += Math.floor(cnt[id] / KESHER.STREAK_LEN) * KESHER.STREAK_BONUS;
+  });
+  return by;
+};
+
+// כמה פעמים כל צוות יהיה "הצוות הבא" בסבב הזה — מדד ההוגנות של הגנֵבה
+KESHER.stealChances = function(turns, teams){
+  const by = {};
+  (teams || []).forEach(t => { if (t) by[t.id] = 0; });
+  (turns || []).forEach(t => {
+    if (!t) return;
+    const thief = KESHER.nextTeamId(t.teamId, teams);
+    if (thief !== null && by[thief] !== undefined) by[thief] += 1;
+  });
+  return by;
 };
 
 /* --- חלק 3: המגילה — נקודה אחת, שורה אחת ------------------------------
@@ -3424,11 +3925,17 @@ function storyTitle(){     return KESHER.pickText(KESHER.STORY, 'title', S.nikud
 // מסמן שהמשפחה ויתרה עליה לקלף הזה וחזרה להצליחו/לא הצליחו. שניהם נמחקים
 // בכל מעבר קלף, ואינם נשמרים: רענון באמצע הצבעה מחזיר את הקלף להתחלה
 // במקום לשחזר חצי הצבעה שאיש כבר לא זוכר.
+// betAsk — שאלת ההימור פתוחה על המסך (היא נשאלת לפני הקלף, פעם אחת
+// לכל תור, והתשובה נשמרת על התור עצמו ולכן שורדת רענון).
+// steal — ההגנבה שעל המסך: {phase:'offer'|'try', teamId, worth} ו-
+// stealPending הוא מה שיקרה לתור המקורי ברגע שההגנבה תיסגר, לכל כיוון.
+// timerSec — השנייה השלמה האחרונה שהושמעה, כדי שהנקישה תישמע פעם אחת.
 const UI = { secretShown:false, sceneQueue:[], sceneOnScreen:null, painted:0, timer:null,
-             timerLeft:0, timerTotal:0, timerEnd:0, timerRan:false,
+             timerLeft:0, timerTotal:0, timerEnd:0, timerRan:false, timerSec:-1,
              audio:null, introTimer:null, plusTimer:null, calloutTimer:null,
-             worldTimer:null, lastScorer:null,
-             poll:null, pollDropped:false };
+             streakTimer:null, worldTimer:null, lastScorer:null,
+             poll:null, pollDropped:false,
+             betAsk:false, steal:null, stealPending:null };
 
 /* --- שמירה ושחזור ------------------------------------------------------
    מפתח אחד בלבד: STORAGE_KEY. כל כתיבה עוברת דרך save(). */
@@ -3482,6 +3989,19 @@ function load(){
   S.sound        = d.sound !== false;
   S.round        = validRound(d.round) ? d.round : null;
   if (S.round && !S.teams.length) S.round = null;
+  // מונה הרצף משמירה פגומה או ישנה — לאובייקט נקי. רצף הוא מצב של
+  // הסבב, ושמירה בלי המונה פשוט פותחת אותו באפס.
+  if (S.round){
+    const st = S.round.streak;
+    const clean = {};
+    if (st && typeof st === 'object' && !Array.isArray(st)){
+      Object.keys(st).forEach(k => {
+        const n = Math.floor(Number(st[k]));
+        if (Number.isFinite(n) && n > 0) clean[k] = n;
+      });
+    }
+    S.round.streak = clean;
+  }
 }
 
 /* --- רצף הפתיחה -------------------------------------------------------
@@ -4065,7 +4585,8 @@ function startRound(size){
     return;
   }
   S.teams.forEach(t => { t.score = 0; });
-  S.round = { turns: turns, idx: 0, size: size };
+  // streak — מונה הרצף לכל צוות, נשמר עם הסבב כדי שרענון לא יאפס רצף חי
+  S.round = { turns: turns, idx: 0, size: size, streak: {} };
   save();
   showScreen('game-screen');
   renderGame();
@@ -4123,19 +4644,28 @@ function renderGame(){
   const board = el('scoreboard');
   if (board) board.classList.toggle('board--double', dbl);
   // "כמה זה שווה" נקרא לפני הביצוע, ולכן הוא על הקלף ולא בכפתורים
-  el('card-worth').textContent = worthLine(turn.cardId, dbl);
+  // ההימור: הסרט על הקלף, ושורת "כמה זה שווה" שנוקבת בתנאי ובמה שהוא משלם
+  const betTag = el('card-bet-tag');
+  if (betTag) betTag.hidden = !turn.bet;
+  if (cardEl) cardEl.classList.toggle('card--betgo', !!turn.bet);
+  el('card-worth').textContent = turn.bet ? betWorthLine(turn) : worthLine(turn.cardId, dbl);
   setupTally(turn.cardId);
 
   UI.secretShown = false;          // מעבר קלף מסתיר תמיד
   UI.poll = null; UI.pollDropped = false;   // וגם מאפס הצבעה
+  UI.steal = null; UI.stealPending = null;
+  // שאלת ההימור נשאלת *לפני* הקלף, ורק אם הקלף מציע גרסה קשה ועוד לא נענה
+  UI.betAsk = betPending(turn);
   applyCardText(card, meta);
   paintPoll();
+  paintGamble();
   renderActions(meta);
   setupTimer(meta);
   renderStar(card.id);
 
   el('game-progress').textContent = 'קלף ' + (r.idx + 1) + ' מתוך ' + r.turns.length +
-    ' · ' + teamTitle(team) + ' בתור' + (dbl ? ' · כפול' : '');
+    ' · ' + teamTitle(team) + ' בתור' + (dbl ? ' · כפול' : '') +
+    (turn.bet ? ' · הולכים על זה' : '');
   fitAll();
   // ההכרזה אחרי הציור, כדי שמי שמסתכל יראה את הקלף הכפול שמאחוריה
   if (dbl && r.idx === firstDoubleIdx()) announceDouble();
@@ -4181,6 +4711,202 @@ function announceDouble(){
   }, CALLOUT_MS);
 }
 
+/* --- הסיכון: שכבת התצוגה ----------------------------------------------
+   כל ההיגיון יושב ב-KESHER (cardBet / betMet / stealOffer / streakAfter),
+   וכאן רק מצייר ומחווט. שתי התחייבויות:
+
+   1. ההחלטה קודמת לקלף. betPending נכון רק כל עוד turn.betAsked אינו
+      מסומן, ו-renderActions אינו מציע שום כפתור ביצוע כל עוד השאלה
+      פתוחה — אי אפשר "להציץ ואז להמר". התשובה נשמרת על התור עצמו
+      (turn.bet/turn.betAsked) ולכן רענון באמצע אינו פותח את השאלה שוב
+      ואינו מאפשר לשנות אותה.
+   2. ההגנבה אינה נוגעת בתור של הגנב. היא מוסיפה נקודות לצוות אחר ומסמנת
+      את הקלף (turn.stolen), והסבב ממשיך לקלף הבא של מי שהיה אמור להיות
+      הבא — buildRound אינו יודע עליה בכלל. ------------------------- */
+function betPending(turn){
+  return !!turn && !!KESHER.cardBet(turn.cardId) && turn.betAsked !== true;
+}
+
+// מה שההימור משלם בפועל, כולל מכפיל הסיבוב האחרון
+function betPayNow(turn){
+  if (!turn) return 0;
+  return KESHER.betPay(turn.cardId) * (turn.double ? KESHER.DOUBLE_FACTOR : 1);
+}
+
+function betCondText(cardId){
+  const b = KESHER.cardBet(cardId);
+  return b ? KESHER.pickText(b, 'text', S.nikud) : '';
+}
+
+function betWorthLine(turn){
+  return 'הולכים על זה · ' + betCondText(turn.cardId) + ' · ' +
+         ptsWord(betPayNow(turn)) + ' או כלום';
+}
+
+function takeBet(){
+  const turn = currentTurn();
+  if (!turn || !betPending(turn)) return;
+  turn.bet = true; turn.betAsked = true;
+  UI.betAsk = false;
+  save();
+  playDare();             // זה הרגע שבו הצוות לקח על עצמו סיכון
+  renderGame();
+}
+
+function declineBet(){
+  const turn = currentTurn();
+  if (!turn || !betPending(turn)) return;
+  turn.bet = false; turn.betAsked = true;
+  UI.betAsk = false;
+  save();
+  renderGame();
+}
+
+/* הצעת ההגנבה. נפתחת רק אחרי כישלון אמיתי (לא אחרי "דלגו"), ורק אם יש
+   צוות אחר לקבל אותה ולקלף הזה עוד לא נגנב. pending שומר את מה שיקרה
+   לתור המקורי בכל מקרה — אפס נקודות — כדי שכל ארבעת המשך-המסלולים
+   (ויתרו / גנבו והצליחו / גנבו ונכשלו) ייגמרו באותה נקודה אחת בקוד. */
+function offerSteal(scored, betMet){
+  const turn = currentTurn();
+  if (!turn) return false;
+  const offer = KESHER.stealOffer(turn, S.teams);
+  if (!offer) return false;
+  stopTimer();
+  UI.stealPending = { scored: scored, betMet: betMet };
+  UI.steal = { phase:'offer', teamId: offer.teamId, worth: offer.worth };
+  UI.secretShown = false;      // קלף סודי נחתם מחדש לפני הצוות החדש
+  repaintCard();
+  return true;
+}
+
+function stealTeam(){
+  if (!UI.steal) return null;
+  return S.teams.find(t => t.id === UI.steal.teamId) || null;
+}
+
+function stealGo(){
+  if (!UI.steal || UI.steal.phase !== 'offer') return;
+  UI.steal.phase = 'try';
+  repaintCard();
+}
+
+// ויתרו: הקלף נסגר בדיוק כפי שהיה נסגר בלי מנגנון ההגנבה
+function stealPass(){
+  const p = UI.stealPending || { scored:0, betMet:false };
+  UI.steal = null; UI.stealPending = null;
+  finishCard(true, p.scored, { betMet: p.betMet });
+}
+
+function stealOk(){
+  if (!UI.steal || UI.steal.phase !== 'try') return;
+  const p = UI.stealPending || { scored:0, betMet:false };
+  const steal = { teamId: UI.steal.teamId, worth: UI.steal.worth };
+  UI.steal = null; UI.stealPending = null;
+  finishCard(true, p.scored, { betMet: p.betMet, steal: steal });
+}
+
+// הגנבה שנכשלה אינה עולה כלום — אין ניקוד שלילי במשחק הזה
+function stealNo(){
+  if (!UI.steal || UI.steal.phase !== 'try') return;
+  stealPass();
+}
+
+/* ציור מחדש של הקלף בלי להתקדם בתור — אותו תפקיד של repaintPoll,
+   ובמקום אחד, כדי שההימור וההגנבה לא יצטרכו כל אחד עותק משלו. */
+function repaintCard(){
+  const turn = currentTurn();
+  if (!turn) return;
+  const card = KESHER.CARDS.find(c => c.id === turn.cardId);
+  const meta = KESHER.CARD_META[turn.cardId];
+  if (!card || !meta) return;
+  const cardEl = el('card');
+  if (cardEl) cardEl.classList.toggle('card--betgo', !!turn.bet);
+  applyCardText(card, meta);
+  paintPoll();
+  paintGamble();
+  // גם הלוח: בזמן גנֵבה הצוות הפועל משתנה, והשבב המודגש חייב לעקוב
+  renderBoard(turn.teamId);
+  renderActions(meta);
+  fitAll();
+}
+
+/* הפאנל עצמו. יושב בגוף הקלף, במקום הטקסט — ולכן גם כאן הטקסט נמחק
+   מה-DOM ולא רק מוסתר, בדיוק כמו בקלף הסודי ובהצבעה. */
+function paintGamble(){
+  const turn = currentTurn();
+  const betBox = el('card-bet'), stealBox = el('card-steal'), cardEl = el('card');
+  if (!betBox || !stealBox) return;
+  const showBet   = !!turn && UI.betAsk && !UI.steal;
+  const showSteal = !!UI.steal;
+  if (cardEl){
+    cardEl.classList.toggle('card--bet', showBet);
+    cardEl.classList.toggle('card--steal', showSteal);
+  }
+  betBox.hidden = !showBet;
+  // בשלב 'try' הקלף חוזר להיות קלף: הצוות הגונב צריך לקרוא אותו
+  stealBox.hidden = !(showSteal && UI.steal.phase === 'offer');
+
+  if (showBet || (showSteal && UI.steal.phase === 'offer')){
+    const txt = el('card-text'), shroud = el('card-shroud'), sbtn = el('secret-btn');
+    txt.textContent = ''; txt.hidden = true;
+    shroud.hidden = true;
+    if (sbtn) sbtn.hidden = true;
+  }
+
+  if (showBet){
+    const pay = betPayNow(turn);
+    el('bet-q').textContent = 'הולכים על זה?';
+    el('bet-cond').textContent = betCondText(turn.cardId);
+    el('bet-pay').textContent = 'אם תעמדו בתנאי — ' + ptsWord(pay) +
+      '. אם לא — כלום. משחק רגיל שווה ' +
+      ptsWord(KESHER.maxCardPoints(turn.cardId) *
+              (turn.double ? KESHER.DOUBLE_FACTOR : 1)) + '.';
+  }
+  if (showSteal && UI.steal.phase === 'offer'){
+    const team = stealTeam();
+    el('steal-q').textContent = 'הקלף פנוי!';
+    el('steal-cond').textContent = (team ? teamTitle(team) : 'הצוות הבא') + ' — לגנוב?';
+    el('steal-pay').textContent = 'אותו קלף בדיוק, ' + ptsWord(UI.steal.worth) +
+      '. אם לא תצליחו — לא קורה כלום.';
+  }
+}
+
+/* --- הכרזת הרצף -------------------------------------------------------
+   שלושה ברצף זה הדבר היחיד במשחק שאפשר לאבד בלי שאיש ייקח אותו ממך,
+   ולכן הוא מוכרז בקול ולא נרשם בשקט. חולף מעצמו, אינו חוסם לחיצה. */
+function announceStreak(team, n, bonus){
+  const box = el('streak-call');
+  if (!box) return;
+  const title = el('streak-call-n'), line = el('streak-call-t');
+  if (title) title.textContent = n > KESHER.STREAK_LEN ? n + ' ברצף!' : 'רצף!';
+  if (line){
+    line.textContent = (team ? teamTitle(team) : 'הצוות') + ' · ' +
+      n + ' קלפים ברצף · ' + ptsWord(bonus) + ' בונוס';
+  }
+  if (UI.streakTimer){ clearTimeout(UI.streakTimer); UI.streakTimer = null; }
+  box.hidden = false;
+  box.classList.remove('go');
+  void box.offsetWidth;
+  box.classList.add('go');
+  playFanfare();
+  UI.streakTimer = setTimeout(() => {
+    const b = el('streak-call');
+    if (b){ b.hidden = true; b.classList.remove('go'); }
+    UI.streakTimer = null;
+  }, CALLOUT_MS);
+}
+
+function streakOf(teamId){
+  const st = S.round && S.round.streak;
+  return (st && st[teamId]) || 0;
+}
+
+// הלהבה שעל הלוחית — אותו סמל בכל מקום שבו רצף מוזכר
+function streakFlameSvg(){
+  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 4 5 6 5 9a5 5 0 0 1-10 0' +
+         'c0-2 1-3 2-4 0 2 1 3 2 3 1 0 1-4-1-8z"/></svg>';
+}
+
 function rolesInfo(roles, team){
   if (!ROLE_CANON[roles]) return null;   // together — אין שורת תפקידים
   const members = (team && team.members) || [];
@@ -4199,9 +4925,15 @@ function rolesInfo(roles, team){
 function renderBoard(turnTeamId){
   const box = el('scoreboard');
   box.textContent = '';
+  // בזמן גנֵבה הצוות שפועל אינו הצוות שבתור. השבב המודגש הוא איך שילד
+  // סביב השולחן יודע מי קם עכשיו — ולכן הגונב מקבל סימון משלו, ולא
+  // מספיק להשאיר את ההדגשה אצל הצוות שהקלף שייך לו.
+  const thiefId = (UI.steal && UI.steal.teamId != null) ? UI.steal.teamId : null;
   S.teams.forEach(t => {
+    const isTurn  = t.id === turnTeamId;
+    const isThief = thiefId !== null && t.id === thiefId;
     const chip = document.createElement('div');
-    chip.className = 'chip' + (t.id === turnTeamId ? ' chip--turn' : '');
+    chip.className = 'chip' + (isThief ? ' chip--steal' : (isTurn ? ' chip--turn' : ''));
     chip.setAttribute('data-team', String(t.id));
     // הסמל ראשון בלוחית: מי שעוד לא קורא מזהה את הצוות שלו לפי הצורה
     chip.append(emblemNode(t));
@@ -4209,7 +4941,7 @@ function renderBoard(turnTeamId){
     txt.className = 'chip__txt';
     const name = document.createElement('div');
     name.className = 'chip__name';
-    name.textContent = teamTitle(t) + (t.id === turnTeamId ? ' · בתור' : '');
+    name.textContent = teamTitle(t) + (isThief ? ' · גונב' : (isTurn ? ' · בתור' : ''));
     const who = document.createElement('div');
     who.className = 'chip__who';
     who.textContent = t.members.map(m => m.name).join(' · ');
@@ -4226,6 +4958,22 @@ function renderBoard(turnTeamId){
     unit.textContent = (t.score || 0) === 1 ? 'נקודה' : 'נקודות';
     tot.append(score, unit);
     chip.append(txt, tot);
+    /* הרצף על הלוחית. מופיע משני ברצף ומעלה — הקלף הראשון אינו רצף,
+       ושני כן: שם מתחיל המתח של "עוד אחד". התג ממוקם אבסולוטית ולכן
+       אינו גוזל רוחב משמות הצוות. */
+    const sN = streakOf(t.id);
+    if (sN >= 2){
+      chip.classList.add('chip--streak');
+      const flame = document.createElement('span');
+      flame.className = 'chip__streak';
+      flame.innerHTML = streakFlameSvg();
+      const lab = document.createElement('span');
+      lab.textContent = sN >= KESHER.STREAK_LEN
+        ? 'רצף ' + sN
+        : 'עוד אחד לרצף';
+      flame.append(lab);
+      chip.append(flame);
+    }
     box.append(chip);
   });
 }
@@ -4277,6 +5025,32 @@ function renderActions(meta){
   box.textContent = '';
   const main = document.createElement('div');
   main.className = 'actions__main';
+  const turn = currentTurn();
+  /* שאלת ההימור: היא הדבר היחיד שאפשר ללחוץ. אין כאן "דלגו" ואין
+     "הצליחו" — כל עוד לא החליטו, הקלף לא התחיל. שתי אפשרויות בשורה
+     אחת, בדיוק כמו מצב ההצבעה, ולכן גובה המסך אינו משתנה. */
+  if (UI.betAsk && turn && !UI.steal){
+    main.append(actionBtn('bet-yes', 'הולכים על זה · כפול', 'btn btn--gold btn--big'));
+    main.append(actionBtn('bet-no', 'משחקים רגיל', 'btn btn--big'));
+    box.append(main);
+    box.append(actionBtn('skip', 'דלגו', 'btn btn--ghost btn--wide'));
+    return;
+  }
+  /* הגנבה: שתי שורות באותו מבנה. בשלב ההצעה — לגנוב או לוותר; בשלב
+     הניסיון — הצליחו / לא הצליחו, בלי "דלגו" (הקלף כבר נגמר לבעליו). */
+  if (UI.steal){
+    if (UI.steal.phase === 'offer'){
+      main.append(actionBtn('steal-go', 'גונבים · ' + ptsWord(UI.steal.worth),
+                            'btn btn--gold btn--big'));
+      main.append(actionBtn('steal-pass', 'מוותרים', 'btn btn--big'));
+    } else {
+      main.append(actionBtn('steal-ok', 'הצליחו · ' + ptsWord(UI.steal.worth),
+                            'btn btn--ok btn--big'));
+      main.append(actionBtn('steal-no', 'לא הצליחו', 'btn btn--no btn--big'));
+    }
+    box.append(main);
+    return;
+  }
   /* הצבעה פעילה: שורת הפעולות שייכת לה. השורה הראשית מופיעה רק
      בחשיפה (ואז היא נוקבת במספר הנקודות שנצבר), ומתחתיה תמיד שתי
      דרכי מילוט — "בלי הצבעה" חוזר לזרימה הישנה, "דלגו" עוזב את הקלף.
@@ -4314,6 +5088,10 @@ function renderActions(meta){
     // קלפי count: ה"הצלחה" היא המספר עצמו — אפס פריטים זה אפס נקודות,
     // ולכן גם כאן אין שאלת הצליחו/לא הצליחו, רק כפתור אחד.
     main.append(actionBtn('done', 'סיימנו', 'btn btn--gold btn--big'));
+  } else if (turn && turn.bet){
+    // הימור: הכפתורים נוקבים בתנאי עצמו, לא ב"הצלחה" המעורפלת
+    main.append(actionBtn('ok', 'עמדנו בתנאי', 'btn btn--ok btn--big'));
+    main.append(actionBtn('no', 'לא עמדנו', 'btn btn--no btn--big'));
   } else {
     main.append(actionBtn('ok', 'הצליחו', 'btn btn--ok btn--big'));
     main.append(actionBtn('no', 'לא הצליחו', 'btn btn--no btn--big'));
@@ -4588,17 +5366,47 @@ function awardPoints(teamId, n){
   return pts;
 }
 
-function finishCard(markDone, scored){
+function finishCard(markDone, scored, opts){
   const turn = currentTurn();
   if (!turn) return;
+  const o = opts || {};
   stopTimer();
+  setRush(false);
   UI.secretShown = false;
   UI.poll = null; UI.pollDropped = false;
+  UI.steal = null; UI.stealPending = null; UI.betAsk = false;
   // הסיבוב האחרון: המכפיל חל כאן, במקום אחד, ולכן הוא תופס את כל
   // דרכי הניקוד (fixed/count/time/הצבעה) בלי שאף אחת מהן תדע עליו.
-  const earned = awardPoints(turn.teamId,
-    Math.max(0, Math.floor(Number(scored) || 0)) * (turn.double ? KESHER.DOUBLE_FACTOR : 1));
-  UI.lastScorer = earned ? turn.teamId : null;   // מי פתח את הסצנה, אם נפתחה
+  let pts = Math.max(0, Math.floor(Number(scored) || 0)) *
+            (turn.double ? KESHER.DOUBLE_FACTOR : 1);
+  /* ההימור מוכרע כאן, אחרי המכפיל ולפני הרצף: עמדו בתנאי — כפול;
+     לא עמדו — אפס, ולא "מה שהיה מגיע להם בלי ההימור". זה כל העניין
+     בהימור, וזה מה שהצהרנו על הקלף לפני הביצוע. */
+  if (turn.bet) pts = o.betMet ? pts * KESHER.BET_FACTOR : 0;
+
+  let earned = awardPoints(turn.teamId, pts);
+
+  /* הרצף. הצלחה = הקלף הניב נקודות לצוות שבתור; כישלון מכבה את המונה
+     לאפס. "דלגו" (skip) אינו ניסיון ולכן אינו שובר רצף — ראו cardSkip. */
+  let streakN = 0, streakPts = 0;
+  if (o.streak !== false){
+    const st = S.round.streak || (S.round.streak = {});
+    streakN = KESHER.streakAfter(st[turn.teamId], pts > 0);
+    st[turn.teamId] = streakN;
+    if (KESHER.streakFires(streakN)){
+      streakPts = awardPoints(turn.teamId, KESHER.streakBonus(streakN));
+      earned += streakPts;
+    }
+  }
+
+  // ההגנבה: הנקודות הולכות לצוות שאינו בתור, והקלף מסומן כנגנב ולא ייגנב שוב
+  let stolenPts = 0, thiefId = null;
+  if (o.steal && o.steal.teamId !== undefined && o.steal.teamId !== null){
+    stolenPts = awardPoints(o.steal.teamId, o.steal.worth);
+    if (stolenPts){ turn.stolen = true; thiefId = o.steal.teamId; }
+  }
+
+  UI.lastScorer = earned ? turn.teamId : (stolenPts ? thiefId : null);
   if (markDone) S.cardStatus[turn.cardId] = 'done';
   S.round.idx += 1;
   save();
@@ -4606,9 +5414,13 @@ function finishCard(markDone, scored){
   else renderGame();
   // N נקודות → N שורות. ה-"+N", פעימת הלוחית וההתגלגלות קורים באותו רגע
   // בכוונה, כדי שהקשר בין השלושה ייראה ולא יצטרך הסבר.
-  showPlus(earned);
+  showPlus(earned + stolenPts);
   pulseChip(turn.teamId, earned);
+  if (thiefId !== null) pulseChip(thiefId, stolenPts);
   flushMegilla();    // השורות נכנסות לגליל; סצנה שהושלמה עולה על המסך
+  if (streakPts){
+    announceStreak(S.teams.find(t => t.id === turn.teamId), streakN, streakPts);
+  }
 }
 
 /* --- פעימת לוחית הניקוד -----------------------------------------------
@@ -4654,6 +5466,7 @@ function pulseChip(teamId, earned){
 function cardSucceed(){
   const turn = currentTurn();
   if (!turn) return;
+  if (UI.betAsk) return;            // עוד לא החליטו — הקלף לא התחיל
   const meta = KESHER.CARD_META[turn.cardId];
   const p = meta.points || {};
   let count = 0;
@@ -4662,17 +5475,34 @@ function cardSucceed(){
     if (n === null) return;         // קלט פסול — הקלף נשאר על המסך
     count = n;
   }
-  finishCard(true, KESHER.scoreCard(turn.cardId, {
-    count: count, inTime: finishedInTime(meta)
-  }));
+  const result = { count: count, inTime: finishedInTime(meta), ok: true,
+                   expired: UI.timerRan && UI.timerLeft <= 0 };
+  const scored = KESHER.scoreCard(turn.cardId, result);
+  const met = turn.bet ? KESHER.betMet(turn.cardId, result) : true;
+  // הימור שנפל, או קלף שלא הניב כלום — הקלף פנוי לגנֵבה לפני שהוא נסגר
+  if ((turn.bet && !met) || scored <= 0){
+    if (offerSteal(scored, met)) return;
+  }
+  finishCard(true, scored, { betMet: met });
 }
 
 function cardOk(){   cardSucceed(); }
-function cardNo(){   finishCard(true, 0); }
+
+function cardNo(){
+  const turn = currentTurn();
+  if (!turn || UI.betAsk) return;
+  // כישלון הוא הרגע של הצוות הבא. ההצעה עולה לפני שהקלף נסגר.
+  if (offerSteal(0, false)) return;
+  finishCard(true, 0, { betMet:false });
+}
+
 // "סיימנו" מופיע על קלפי scoring:'story' ועל קלפי count (ראו renderActions)
 function cardDone(){ cardSucceed(); }
-// "דלגו" אינו מסמן את הקלף כמשוחק — הוא יוכל לחזור בסבב אחר
-function cardSkip(){ finishCard(false, 0); }
+
+/* "דלגו" אינו מסמן את הקלף כמשוחק — הוא יוכל לחזור בסבב אחר. הוא גם
+   אינו ניסיון, ולכן אינו שובר רצף ואינו מזכה אף אחד בגנֵבה: דילוג הוא
+   "לא שיחקנו את זה", ולא "לא הצלחנו". */
+function cardSkip(){ finishCard(false, 0, { streak:false }); }
 
 /* --- "+N נקודות · N שורות נחשפו" --------------------------------------
    הדרישה היא שכל השולחן יקרא את זה ממטר, ושהקשר למגילה יהיה מפורש.
@@ -4742,14 +5572,39 @@ const TIMER_C = 2 * Math.PI * TIMER_R;
 function setupTimer(meta){
   stopTimer();
   UI.timerRan = false;
+  UI.timerSec = -1;
+  setRush(false);
   const box = el('card-timer');
-  if (!meta.durationSec){ box.hidden = true; return; }
+  const turn = currentTurn();
+  // ההימור מקצר את השעון באמת, ולא רק בכתוב: הטבעת שעל המסך היא
+  // השעון ההדוק עצמו, אחרת התנאי היה הצהרה בלי שיניים.
+  const secs = turn ? KESHER.betDuration(turn.cardId, !!turn.bet)
+                    : (meta.durationSec || 0);
+  if (!secs){ box.hidden = true; return; }
   box.hidden = false;
-  UI.timerTotal = meta.durationSec;
-  UI.timerLeft = meta.durationSec;
+  UI.timerTotal = secs;
+  UI.timerLeft = secs;
   el('timer-ring').classList.remove('timer--out');
   el('timer-btn').textContent = 'מתחילים לספור';
   paintTimer();
+}
+
+/* --- עשר השניות האחרונות ----------------------------------------------
+   טבעת שמתרוקנת בשקט אינה בונה מתח. מכאן יש שני דברים, ושניהם כבויים
+   כשהמתג כבוי או כשהמשתמש ביקש פחות תנועה:
+     · נקישה מסונתזת שמואצת — אחת לשנייה מתחת לעשר, ושתיים לשנייה
+       מתחת לחמש, והגובה עולה עם כל נקישה;
+     · המסך עצמו — מסגרת ונשימה אדומה, והספרות עוברות לצבע הלהבה.
+   השכבה position:fixed ו-pointer-events:none, ולכן אינה משנה פריסה
+   ואינה חוסמת לחיצה — גם לא את "הצליחו" בשנייה האחרונה. */
+const TIMER_RUSH = 10;
+
+function setRush(on){
+  // המסגרת נשארת גם ב-prefers-reduced-motion — היא מידע ("נגמר הזמן"),
+  // והוויתור שם הוא על הנשימה בלבד (ראו ה-@media ב-CSS).
+  const box = el('rush'), ring = el('timer-ring');
+  if (box) box.hidden = !on;
+  if (ring) ring.classList.toggle('timer--rush', !!on);
 }
 
 function paintTimer(){
@@ -4782,15 +5637,25 @@ function tickTimer(){
   if (UI.timerLeft <= 0){
     UI.timerLeft = 0;
     stopTimer();
+    setRush(false);
     el('timer-ring').classList.add('timer--out');
     el('timer-btn').textContent = 'שוב';
     playChime();
+  } else {
+    // הנקישה נשמעת פעם אחת לכל שנייה שלמה שחלפה, ולא בכל טיק של 200ms
+    const left = Math.ceil(UI.timerLeft);
+    if (left !== UI.timerSec){
+      UI.timerSec = left;
+      if (left <= TIMER_RUSH) playTick(left);
+    }
+    setRush(UI.timerLeft <= TIMER_RUSH);
   }
   paintTimer();
 }
 
 function stopTimer(){
   if (UI.timer){ clearInterval(UI.timer); UI.timer = null; }
+  setRush(false);
 }
 
 /* --- אודיו -------------------------------------------------------------
@@ -4862,6 +5727,42 @@ function playTap(step){
     const k = Math.max(0, Math.min(9, Math.floor(step) || 0));
     tone(ctx, bus, 'triangle', 523.25 * Math.pow(1.055, k), t0, 0.14, 0.26);
   } catch(e){ /* אין אודיו — ההצבעה ממשיכה בשקט */ }
+}
+
+/* "הולכים על זה": שתי נימות שעולות בקפיצה גדולה, על מכה נמוכה. זה לא
+   צליל של ניקוד — עוד לא קרה כלום — אלא צליל של דלת שנסגרת מאחורי
+   ההחלטה, ולכן הוא קצר, נחרץ ובלי זנב חוגג. */
+function playDare(){
+  const ctx = audioCtx();
+  if (!ctx) return;
+  try{
+    const t0 = ctx.currentTime + 0.02;
+    const bus = ctx.createGain();
+    bus.connect(ctx.destination);
+    bus.gain.setValueAtTime(0.4, t0);
+    tone(ctx, bus, 'triangle', 329.63, t0, 0.3, 0.28);
+    tone(ctx, bus, 'triangle', 659.25, t0 + 0.12, 0.42, 0.3);
+    tone(ctx, bus, 'sine', 98.00, t0, 0.5, 0.3);
+  } catch(e){ /* אין אודיו — ההחלטה נלקחת בשקט */ }
+}
+
+/* נקישת השעון בעשר השניות האחרונות. הגובה עולה עם כל שנייה, ומתחת
+   לחמש נוספת נקישה באמצע השנייה — כלומר הקצב עצמו מואץ, ולא רק הטון.
+   קצרה בכוונה (70ms): עשר נקישות ברצף צריכות לדחוף, לא לצרוח. */
+function playTick(left){
+  const ctx = audioCtx();
+  if (!ctx) return;
+  try{
+    const bus = ctx.createGain();
+    bus.connect(ctx.destination);
+    const t0 = ctx.currentTime + 0.01;
+    bus.gain.setValueAtTime(0.3, t0);
+    const sec = Math.max(1, Math.min(TIMER_RUSH, Math.floor(left) || 1));
+    const k = TIMER_RUSH - sec;                 // 0 בעשר, 9 באחת
+    const hz = 440 * Math.pow(1.055, k);
+    tone(ctx, bus, 'square', hz, t0, 0.07, 0.1 + k * 0.014);
+    if (sec <= 5) tone(ctx, bus, 'square', hz * 1.06, t0 + 0.5, 0.06, 0.09 + k * 0.012);
+  } catch(e){ /* אין אודיו — השעון ממשיך בשקט */ }
 }
 
 /* סצנה הושלמה: חמש נימות עולות באקורד פתוח, עם שכבת ברק גבוהה מעליהן.
@@ -5236,6 +6137,12 @@ function bindEvents(){
     else if (act === 'poll-on') startPoll();
     else if (act === 'poll-off') dropPoll();
     else if (act === 'poll-take') takePoll();
+    else if (act === 'bet-yes') takeBet();
+    else if (act === 'bet-no') declineBet();
+    else if (act === 'steal-go') stealGo();
+    else if (act === 'steal-pass') stealPass();
+    else if (act === 'steal-ok') stealOk();
+    else if (act === 'steal-no') stealNo();
   });
 
   // סמלי הצוותים: האזנה אחת על המכולה, כמו שאר הרשתות בקובץ
