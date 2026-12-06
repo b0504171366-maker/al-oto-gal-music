@@ -1988,6 +1988,13 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
           <button class="btn btn--ghost" type="button" onclick="goRoster()">עריכת ההרכב</button>
           <button class="btn btn--danger" type="button" onclick="askWipe()">משפחה חדשה · מחיקה</button>
         </div>
+        <!-- הדף שמסביר את המשחק. נפתח בלשונית נפרדת כדי שסבב באמצע לא
+             ילך לאיבוד, ו-rel="noopener" כי target="_blank" בלעדיו נותן
+             לדף הנפתח גישה ל-window שלנו. -->
+        <div class="row">
+          <a class="btn btn--ghost" href="https://b0504171366-maker.github.io/al-oto-gal-music/kesher/about/"
+             target="_blank" rel="noopener">על המשחק · דף ההסבר</a>
+        </div>
       </div>
       <div class="panel panel--warn" id="menu-wipe" hidden>
         <h2 class="h2">למחוק את הכל?</h2>
@@ -3239,8 +3246,82 @@ KESHER.buildRound = function(teams, size, cardStatus){
     potentialOf[lo.id] += dRaw;
   }
 
-  return KESHER.markFinalRotation(shuffle(turns).slice(0, size), teams);
-};
+  return KESHER.markFinalRotation(
+    KESHER.rotateTurns(turns, teams).slice(0, size), teams);
+}
+
+/* --- סדר התורות: סבב, לא ערבוב ------------------------------------------
+   כאן היה shuffle על כל הרצף. מספר התורות לכל צוות יצא מאוזן, אבל הסדר
+   היה אקראי — ובשני צוותים זה נראה כך: 1 1 2 1 2 2 2 1 1 2.
+   כלומר זוג אחד יושב שלושה קלפים ברצף בלי לעשות כלום, וזה בדיוק מה
+   שדווח מהשולחן. זה גם מה שאיפשר "רצף" של שלוש הצלחות רצופות — בסבב
+   אמיתי של שני צוותים אין דבר כזה.
+
+   השיוך של קלף לצוות נקבע למעלה, ושם יושבת כל עבודת ההוגנות; כאן רק
+   משכתבים את הסדר. כל צוות שומר בדיוק על הקלפים שקיבל. */
+KESHER.rotateTurns = function(turns, teams){
+  const ids = (teams || []).map(t => t.id);
+  if (ids.length < 2) return turns;
+
+  const byTeam = {};
+  ids.forEach(id => { byTeam[id] = []; });
+  // קלף שאינו שייך לאף צוות מוכר לא נאבד — הוא נשאר בסוף
+  const orphans = [];
+  turns.forEach(t => (byTeam[t.teamId] ? byTeam[t.teamId] : orphans).push(t));
+  // בתוך כל צוות הסדר עדיין אקראי, כדי שאותו צוות לא יקבל כל ערב
+  // את אותם קלפים באותו סדר
+  ids.forEach(id => { byTeam[id] = shuffle(byTeam[id]); });
+
+  /* מי מוכפל: הקלף האחרון של כל צוות.
+     הסבב כופה שהקלף הכפול יהיה האחרון, אבל *איזה* קלף יהיה אחרון הוא
+     עדיין בידינו — וזו בדיוק הבחירה שמאזנת את הפוטנציאל. בלי הפסקה הזו
+     הפער בסבב קצר הגיע ל-8. הצוות החלש מכפיל את הקלף היקר שלו, והחזק
+     את הזול. גרידי, שני מעברים, מתכנס מיד. */
+  const base = {}, lastPick = {};
+  ids.forEach(id => {
+    base[id] = byTeam[id].reduce((a, t) => a + KESHER.maxCardPoints(t.cardId), 0);
+    lastPick[id] = byTeam[id].length ? byTeam[id].length - 1 : -1;
+  });
+  const effOf = id => (lastPick[id] < 0 ? base[id]
+    : base[id] + KESHER.maxCardPoints(byTeam[id][lastPick[id]].cardId));
+  const spreadNow = () => {
+    const v = ids.map(effOf);
+    return Math.max.apply(null, v) - Math.min.apply(null, v);
+  };
+  for (let pass = 0; pass < 2; pass++){
+    let moved = false;
+    for (const id of ids){
+      if (byTeam[id].length < 2) continue;
+      const keep = lastPick[id];
+      let best = keep, bestGap = spreadNow();
+      for (let k = 0; k < byTeam[id].length; k++){
+        lastPick[id] = k;
+        const g = spreadNow();
+        if (g < bestGap){ bestGap = g; best = k; }
+      }
+      lastPick[id] = best;
+      if (best !== keep) moved = true;
+    }
+    if (!moved) break;
+  }
+  // מעבירים את הנבחר לסוף הרשימה של הצוות — שם הוא ייפול בסבב
+  ids.forEach(id => {
+    const k = lastPick[id];
+    if (k >= 0 && k < byTeam[id].length - 1){
+      byTeam[id].push(byTeam[id].splice(k, 1)[0]);
+    }
+  });
+
+  // נקודת ההתחלה מתחלפת, אחרת צוות 1 פותח תמיד
+  const start = Math.floor(Math.random() * ids.length);
+  const out = [];
+  let guard = turns.length + ids.length + 1;
+  for (let k = 0; out.length < turns.length - orphans.length && guard-- > 0; k++){
+    const id = ids[(start + k) % ids.length];
+    if (byTeam[id].length) out.push(byTeam[id].shift());
+  }
+  return out.concat(orphans);
+};;
 
 /* --- הסיבוב האחרון: כפול ------------------------------------------------
    צוות שנפל מאחור בקלף החמישי בילה חמישה-עשר קלפים בידיעה שהפסיד. לסבב
@@ -3275,67 +3356,28 @@ KESHER.markFinalRotation = function(seq, teams){
   const ids = (teams || []).map(t => t.id);
   if (!ids.length || seq.length < ids.length) return seq;
 
-  const mine = {};
-  ids.forEach(id => { mine[id] = seq.filter(t => t.teamId === id); });
-  // צוות בלי ולו קלף אחד — אין ממה לבנות סיבוב מלא, ולכן אין הכפלה
-  if (ids.some(id => !mine[id].length)) return seq;
+  /* הסיבוב האחרון מסומן במקום, בלי להזיז אף קלף.
+     קודם כאן נבחר לכל צוות הקלף ה"משתלם" ביותר להכפלה, והנבחרים נשלפו
+     מהרצף והודבקו בסופו. זה אופטימיזציה של פער התקרה — ובמחיר שבירת
+     הסבב: הקלפים ששולפו הותירו שני תורות של אותו צוות זה לצד זה, והזנב
+     המעורבב עשה את אותו דבר. התוצאה בשני צוותים הייתה ...2 2 2, כלומר
+     זוג שיושב שלושה קלפים ברצף.
 
-  const val = t => KESHER.maxCardPoints(t.cardId);
-  const base = {};
-  ids.forEach(id => { base[id] = mine[id].reduce((s, t) => s + val(t), 0); });
+     ברצף מסובב, הקלפים האחרונים הם ממילא אחד לכל צוות, ולכן די לסמן
+     אותם. הוויתור: הקלף הכפול הוא האחרון של כל צוות ולא הנוח ביותר,
+     ופער התקרה גדל. סבב שבו כל זוג משחק בתורו שווה יותר ממדד שונות. */
+  /* הקלף הכפול הוא התור האחרון של כל צוות.
+     "שלושת האחרונים" לא עובד כשהחלוקה אינה מתחלקת: ב-20 קלפים ושלושה
+     צוותים היא 7/7/6, צוות אחד נגמר מוקדם, ושלושת האחרונים אינם אחד
+     לכל צוות — נמדד ב-525 מתוך 800 סבבים. התור האחרון של כל צוות הוא
+     תמיד בדיוק אחד לכל צוות, בלי קשר לחלוקה. */
+  const last = {};
+  seq.forEach((t, i) => { if (ids.indexOf(t.teamId) !== -1) last[t.teamId] = i; });
+  // צוות בלי ולו תור אחד — אין סיבוב אחרון מלא, ולכן אין הכפלה בכלל
+  if (ids.some(id => last[id] === undefined)) return seq;
 
-  /* --- שובר שוויון: תקרת ההימור ---------------------------------------
-     הכפלת קלף שמציע הימור מכפילה גם את מה שההימור משלם, ולכן בחירת הקלף
-     הכפול היא גם בחירה בתקרת ההימור: קלף 35 (שש נקודות, מציע הימור)
-     בסיבוב האחרון שווה עד 24, וקלף זיכרונות שווה עד 2.
-
-     המטרה הראשית לא זזה — ה-spread הגולמי הוא עדיין מה שמוקטן, והחסם
-     ≤6 נשאר בתוקף. מה שנוסף הוא שובר שוויון: בין בחירות שנותנות *אותו*
-     spread גולמי בדיוק (ויש כאלה הרבה) נבחרת זו שמצמצמת גם את פער
-     תקרת ההימור. שיפור חינם, בלי לגעת במידה הקיימת. */
-  const ceilVal = t => KESHER.cardCeiling(t.cardId);
-  const ceilBase = {};
-  ids.forEach(id => { ceilBase[id] = mine[id].reduce((s, t) => s + ceilVal(t), 0); });
-
-  const pick = {};
-  ids.forEach(id => { pick[id] = mine[id][0]; });
-  const eff = id => base[id] + val(pick[id]);   // הפוטנציאל אחרי ההכפלה
-  const spread = () => {
-    let hi = eff(ids[0]), lo = hi;
-    ids.forEach(id => { const v = eff(id); if (v > hi) hi = v; if (v < lo) lo = v; });
-    return hi - lo;
-  };
-  const ceilEff = id => ceilBase[id] + ceilVal(pick[id]);
-  const ceilSpread = () => {
-    let hi = ceilEff(ids[0]), lo = hi;
-    ids.forEach(id => { const v = ceilEff(id); if (v > hi) hi = v; if (v < lo) lo = v; });
-    return hi - lo;
-  };
-  // חסום בכוונה ב-40 מעברים: הוא מתכנס תוך שניים-שלושה, והבדיקות
-  // מריצות אלפי סבבים — לולאה פתוחה כאן נמדדת בזמן ריצה.
-  for (let pass = 0; pass < 40; pass++){
-    let moved = false;
-    for (const id of ids){
-      const keep = pick[id];
-      let best = keep, bestGap = spread(), bestCeil = ceilSpread();
-      for (const cand of mine[id]){
-        pick[id] = cand;
-        const g = spread(), cg = ceilSpread();
-        // לקסיקוגרפי: קודם הגולמי, ורק בשוויון מלא — תקרת ההימור
-        if (g < bestGap || (g === bestGap && cg < bestCeil)){
-          bestGap = g; bestCeil = cg; best = cand;
-        }
-      }
-      pick[id] = best;
-      if (best !== keep) moved = true;
-    }
-    if (!moved) break;
-  }
-
-  const chosen = ids.map(id => pick[id]);
-  const tail = shuffle(chosen);
-  tail.forEach(t => { t.double = true; });
-  return seq.filter(t => chosen.indexOf(t) === -1).concat(tail);
+  ids.forEach(id => { seq[last[id]].double = true; });
+  return seq;
 };
 
 /* =======================================================================
