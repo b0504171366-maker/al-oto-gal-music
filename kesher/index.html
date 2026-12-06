@@ -1942,7 +1942,7 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
     <div class="row row--end">
       <button class="btn btn--ghost" type="button" onclick="goRoster()">חזרה להרכב</button>
       <button class="btn" type="button" onclick="reshuffleTeams()">ערבבו מחדש</button>
-      <button class="btn btn--gold btn--big" type="button" onclick="goMenu()">מתחילים</button>
+      <button class="btn btn--gold btn--big" type="button" id="teams-go" onclick="teamsPrimary()">מתחילים</button>
     </div>
   </section>
 
@@ -3934,12 +3934,15 @@ function storyTitle(){     return KESHER.pickText(KESHER.STORY, 'title', S.nikud
 // steal — ההגנבה שעל המסך: {phase:'offer'|'try', teamId, worth} ו-
 // stealPending הוא מה שיקרה לתור המקורי ברגע שההגנבה תיסגר, לכל כיוון.
 // timerSec — השנייה השלמה האחרונה שהושמעה, כדי שהנקישה תישמע פעם אחת.
-const UI = { secretShown:false, sceneQueue:[], sceneOnScreen:null, painted:0, timer:null,
+const UI = {
+  secretShown:false, sceneQueue:[], sceneOnScreen:null, painted:0, timer:null,
              timerLeft:0, timerTotal:0, timerEnd:0, timerRan:false, timerSec:-1,
              audio:null, introTimer:null, plusTimer:null, calloutTimer:null,
              streakTimer:null, worldTimer:null, lastScorer:null,
              poll:null, pollDropped:false,
-             betAsk:false, steal:null, stealPending:null };
+             betAsk:false, steal:null, stealPending:null,
+             /* גודל הסבב שהוזמן מהתפריט וממתין לאישור במסך הצוותים */
+             pendingRound:null };
 
 /* --- שמירה ושחזור ------------------------------------------------------
    מפתח אחד בלבד: STORAGE_KEY. כל כתיבה עוברת דרך save(). */
@@ -4577,8 +4580,27 @@ function renderMegilla(opts){
 }
 
 /* --- 4. מסך משחק ------------------------------------------------------- */
-function startFullRound(){ startRound(20); }
-function startShortRound(){ startRound(10); }
+/* כל סבב עובר דרך מסך הצוותים.
+   קודם הוא הופיע פעם אחת בלבד — בין ההרכב לתפריט בפתיחה הראשונה — ומאז
+   אף פעם. משפחה שפתחה את המשחק בפעם השנייה נחתה ישר בתפריט ולא ראתה מי
+   עם מי, ובאמצע סבב אין לזה גישה בכלל. הרגע שלפני הסבב הוא בדיוק הרגע
+   שבו רוצים לדעת. */
+function startFullRound(){ goTeamsThenPlay(20); }
+function startShortRound(){ goTeamsThenPlay(10); }
+
+function goTeamsThenPlay(size){
+  UI.pendingRound = size;
+  goTeams();
+}
+
+// הכפתור הראשי במסך הצוותים: מתחיל את הסבב שהוזמן, או חוזר לתפריט
+// כשהגענו למסך מתוך סקרנות ולא מתוך בחירת סבב.
+function teamsPrimary(){
+  const size = UI.pendingRound;
+  UI.pendingRound = null;
+  if (size) startRound(size);
+  else goMenu();
+}
 
 function startRound(size){
   if (S.players.length < KESHER.MIN_PLAYERS){ goRoster(); return; }
