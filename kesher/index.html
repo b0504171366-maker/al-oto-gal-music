@@ -1487,9 +1487,11 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   box-shadow:0 calc(4px*var(--fit)) calc(10px*var(--fit)) rgba(1,4,10,.6);
   animation:dblTag .5s cubic-bezier(.16,.9,.25,1) both;
 }
+/* חובה שה-translateX(-50%) יופיע גם כאן: אנימציה עם fill:both מחליפה את
+   ה-transform של הכלל, וכל מרכוז שנעשה מחוצה לה פשוט נמחק. */
 @keyframes dblTag{
-  from{opacity:0; transform:rotate(-1.4deg) scale(.66)}
-  to{opacity:1; transform:rotate(-1.4deg) scale(1)}
+  from{opacity:0; transform:translateX(-50%) rotate(-1.4deg) scale(.66)}
+  to{opacity:1; transform:translateX(-50%) rotate(-1.4deg) scale(1)}
 }
 /* הלוחיות בלוח הניקוד מקבלות את אותה בשורה — הסיבוב האחרון נוגע בכולם */
 .board--double .chip{border-color:rgba(255,224,160,.6)}
@@ -1571,10 +1573,12 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
 }
 /* סרט ההימור — אותו מקום של סרט הכפול, בקצה הנגדי, כדי ששניהם יכולים
    להופיע יחד (קלף כפול שהוימר עליו הוא הרגע הגדול של הסבב). */
+/* הסרט ממורכז על שפת הקלף ולא נצמד לקצה: שני הקצוות תפוסים — שם החפיסה
+   בצד ההתחלה וכפתור הכוכב בצד הסיום — והתג התנגש בכוכב. */
 .card__bet{
-  position:absolute; top:calc(-15px*var(--fit)); inset-inline-end:calc(24px*var(--fit));
+  position:absolute; top:calc(-15px*var(--fit)); left:50%;
   z-index:3; padding:calc(5px*var(--fit)) calc(15px*var(--fit));
-  border-radius:calc(10px*var(--fit)); transform:rotate(1.4deg);
+  border-radius:calc(10px*var(--fit)); transform:translateX(-50%) rotate(1.4deg);
   background:linear-gradient(180deg,#FFD0A8,#FF8A2B 46%,#C44A08);
   color:#2A1200; font-size:max(16px,calc(20px*var(--fit))); font-weight:800;
   border:2px solid #FFD9B8; white-space:nowrap;
