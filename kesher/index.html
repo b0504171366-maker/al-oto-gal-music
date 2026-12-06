@@ -667,6 +667,12 @@ body{
    גוף הקלף כדי שהכפתורים יישארו גדולים, והתווית "כולם מצביעים"
    מיותרת ברגע שבאמת מצביעים. */
 .card--poll .roles,.card--poll .card__foot,.card--poll .tally{display:none}
+/* פסק המשפחה: אותו פינוי כרום — אלא ששדה הספירה נשאר. על קלף count
+   המשפחה פוסקת על המספר שכבר מופיע, ואסור שהוא ייעלם דווקא אז. גם כך
+   הכרום שנפנה (שורת התפקידים + שורת הקהל/השעון) גדול מהשדה שנשאר,
+   ולכן הפאנל אינו יכול להאריך את העמוד. */
+.card--judge .roles,.card--judge .card__foot{display:none}
+.card--judge .card__body{align-items:stretch; justify-content:stretch}
 /* פינות זהב — מוסיפות תחושת קלף מודפס ולא תיבה */
 .card::before,.card::after{
   content:''; position:absolute; width:calc(26px*var(--fit)); height:calc(26px*var(--fit));
@@ -2056,6 +2062,16 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
           <div class="poll__names" id="poll-names"></div>
           <div class="poll__out" id="poll-out" hidden></div>
         </div>
+        <!-- פסק המשפחה (קלפי judge). אותו פאנל בדיוק של ההצבעה, אותן
+             מחלקות ואותן מידות — ולכן גם הוא יושב במקום הטקסט ואינו
+             מוסיף ולו פיקסל אחד לגובה העמוד. שני הכפתורים זהים זה לזה
+             בכל שלב ואינם מסגירים מה פסק מי שנגע לפניך. -->
+        <div class="poll" id="card-judge" hidden>
+          <div class="poll__q" id="judge-q"></div>
+          <div class="poll__who" id="judge-who" aria-live="polite"></div>
+          <div class="poll__names" id="judge-btns"></div>
+          <div class="poll__out" id="judge-out" hidden></div>
+        </div>
         <!-- ההימור וההגנבה יושבים באותו מקום בדיוק שבו יושבת ההצבעה —
              בתוך גוף הקלף, במקום הטקסט. לכן אף אחד מהם אינו יכול
              להאריך את העמוד ולו בפיקסל אחד, בשום מסך ובשני מצבי הניקוד. -->
@@ -2636,19 +2652,24 @@ KESHER.CARDS = [
      כמשחקי זיכרון עם מבנה תורות וסוף: לילד בן עשר "ספרו על..." הוא
      הזמנה להקשיב לאחרים, ו"לסירוגין עד שמישהו נתקע" הוא תור שלו.
      הניקוד לא זז — כל עשרת הקלפים עדיין scoring:'story' בדרגה 1, כלומר
-     נקודה על ההשתתפות. אף זיכרון של אף אחד אינו נבדק, נמדד או מדורג. */
+     נקודה על ההשתתפות. אף זיכרון של אף אחד אינו נבדק, נמדד או מדורג.
+
+     ומהשולחן חזר הדיווח הבא: משחק התורות הסתובב בין שני אנשים ושישה
+     צפו. ארבעה מהם (1, 3, 4, 9) מסתובבים עכשיו סביב כל השולחן, וכך
+     גם כתוב עליהם; ראו tableTurns ב-CARD_META ואת חלק 3ד. קלף 7 הוא
+     ראיון בין צעיר לבוגר ונשאר של הזוג. */
   { id:1,  deck:'memories',
-    text:'לסירוגין — מקום אחד שהמשפחה הייתה בו, בכל תור. מי שנתקע מסיים.',
-    textNikud:'לְסֵירוּגִין — מָקוֹם אֶחָד שֶׁהַמִּשְׁפָּחָה הָיְיתָה בּוֹ, בְּכָל תּוֹר. מִי שֶׁנִּתְקַע מְסַיֵּים.' },
+    text:'לסירוגין סביב כל השולחן — מקום אחד שהמשפחה הייתה בו. מי שנתקע מסיים.',
+    textNikud:'לְסֵירוּגִין סָבִיב כָּל הַשּׁוּלְחָן — מָקוֹם אֶחָד שֶׁהַמִּשְׁפָּחָה הָיְיתָה בּוֹ. מִי שֶׁנִּתְקַע מְסַיֵּים.' },
   { id:2,  deck:'memories',
     text:'ספרו על הפעם שהכי צחקתם בטיול משפחתי.',
     textNikud:'סַפְּרוּ עַל הַפַּעַם שֶׁהֲכִי צְחַקְתֶּם בְּטִיּוּל מִשְׁפַּחְתִּי.' },
   { id:3,  deck:'memories',
-    text:'בחרו טיול אחד. בתורות, פרט אחד כל פעם — עד שהשעון נגמר.',
-    textNikud:'בַּחֲרוּ טִיּוּל אֶחָד. בְּתוֹרוֹת, פְּרָט אֶחָד כָּל פַּעַם — עַד שֶׁהַשָּׁעוֹן נִגְמָר.' },
+    text:'בחרו טיול אחד. כל השולחן בתורות, פרט אחד כל פעם — עד שהשעון נגמר.',
+    textNikud:'בַּחֲרוּ טִיּוּל אֶחָד. כָּל הַשּׁוּלְחָן בְּתוֹרוֹת, פְּרָט אֶחָד כָּל פַּעַם — עַד שֶׁהַשָּׁעוֹן נִגְמָר.' },
   { id:4,  deck:'memories',
-    text:'לסירוגין — חדר או חפץ מהבית הקודם. מי שאין לו עוד מסיים.',
-    textNikud:'לְסֵירוּגִין — חֶדֶר אוֹ חֵפֶץ מֵהַבַּיִת הַקּוֹדֵם. מִי שֶׁאֵין לוֹ עוֹד מְסַיֵּים.' },
+    text:'לסירוגין סביב השולחן — חדר או חפץ מהבית הקודם. מי שאין לו עוד מסיים.',
+    textNikud:'לְסֵירוּגִין סָבִיב הַשּׁוּלְחָן — חֶדֶר אוֹ חֵפֶץ מֵהַבַּיִת הַקּוֹדֵם. מִי שֶׁאֵין לוֹ עוֹד מְסַיֵּים.' },
   { id:5,  deck:'memories',
     text:'ספרו על ארוחה אחת שהמשפחה לא מפסיקה להזכיר.',
     textNikud:'סַפְּרוּ עַל אֲרוּחָה אַחַת שֶׁהַמִּשְׁפָּחָה לֹא מַפְסִיקָה לְהַזְכִּיר.' },
@@ -2662,8 +2683,8 @@ KESHER.CARDS = [
     text:'ספרו על מתנה שקיבלתם וזוכרים עד היום.',
     textNikud:'סַפְּרוּ עַל מַתָּנָה שֶׁקִּיבַּלְתֶּם וְזוֹכְרִים עַד הַיּוֹם.' },
   { id:9,  deck:'memories',
-    text:'שרשרת: כל אחד חוזר על מה שנאמר ומוסיף זיכרון אחד. מי ששובר מסיים.',
-    textNikud:'שַׁרְשֶׁרֶת: כָּל אֶחָד חוֹזֵר עַל מַה שֶׁנֶּאֱמַר וּמוֹסִיף זִיכָּרוֹן אֶחָד. מִי שֶׁשּׁוֹבֵר מְסַיֵּים.' },
+    text:'שרשרת סביב השולחן: כל אחד חוזר על מה שנאמר ומוסיף זיכרון. מי ששובר מסיים.',
+    textNikud:'שַׁרְשֶׁרֶת סָבִיב הַשּׁוּלְחָן: כָּל אֶחָד חוֹזֵר עַל מַה שֶׁנֶּאֱמַר וּמוֹסִיף זִיכָּרוֹן. מִי שֶׁשּׁוֹבֵר מְסַיֵּים.' },
   { id:10, deck:'memories',
     text:'מה המסורת הקטנה והמוזרה ביותר של המשפחה שלנו?',
     textNikud:'מַה הַמָּסוֹרֶת הַקְּטַנָּה וְהַמּוּזָרָה בְּיוֹתֵר שֶׁל הַמִּשְׁפָּחָה שֶׁלָּנוּ?' },
@@ -2796,18 +2817,18 @@ KESHER.CARDS = [
 KESHER.POINT_BASE = { 1:1, 2:2, 3:3 };
 
 KESHER.CARD_META = {
-  1: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  1: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0, tableTurns:true,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   2: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   // קלף 3 הוא משחק מול שעון, ולכן יש לו durationSec — אבל הוא נשאר
   // mode:'fixed' בדרגה 1: השעון הוא תנאי הסיום של המשחק ולא מכשיר ניקוד,
   // והתקרה (1) לא זזה. ראו 'קלף בלי שעון אינו במצב time' בבדיקות.
-  3: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:60, replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
-  4: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  3: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:60, tableTurns:true, replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  4: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0, tableTurns:true,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   5: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
   6: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   7: {roles:'young-asks',audience:'watch', scoring:'story',  secret:false, minYoungAge:10, durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   8: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
-  9: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  9: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0, tableTurns:true,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   10:{roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
 
   11:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
@@ -3001,6 +3022,127 @@ KESHER.pollTally = function(poll){
   return Object.keys(byName)
     .map(n => ({ name:n, n:byName[n] }))
     .sort((a,b) => b.n - a.n || poll.names.indexOf(a.name) - poll.names.indexOf(b.name));
+};
+
+/* --- חלק 3ג: פסק המשפחה ------------------------------------------------
+   ארבעה-עשר קלפים נותנים לקהל שם לגעת בו (ראו pollKind). על שישה-עשר
+   קלפים אחרים הקלף הכריז "הקהל שופט", ובפועל מבוגר אחד לחץ "הצליחו"
+   בשם כולם: שישה אנשים ראו הופעה ולא היה להם איך לומר עליה דבר.
+
+   מכאן זה פסק משפחתי: כל מי שאינו בצוות המבצע נוגע בתורו בהצליחו או
+   בלא הצליחו, אחד-אחד על אותו טאבלט, והרוב מכריע. אותו מבנה בדיוק של
+   ההצבעה (phase: 'collect' → 'reveal'), ומאותה סיבה: בזמן האיסוף
+   המסך נוקב בשם של מי שתורו ובמונה בלבד, והספירה נחשפת רק בסוף.
+
+   מי מקבל פסק: כל קלף שההכרעה שלו הייתה לחיצה אחת — לא רק קלפי
+   audience:'judge' (19, 31, 33-36, 38, 39) אלא גם שני קלפי ההצבעה
+   שהתשובה להם אינה שם ("הקהל מצביע אם נקנה" — 17, 40) וששת קלפי
+   החיקוי שבהם בן הזוג מנחש (12, 15, 16, 18, 32, 37). ההבחנה אינה
+   לפי התווית שעל הקלף אלא לפי המכניקה: קלף זיכרון מנקד על השתתפות
+   ואין בו מה לפסוק, קלף עם שם מכריע בשמות — וכל השאר נפסק.
+
+   כלל התיקו — לזכות הצוות המבצע: ברוב השולחנות מספר המצביעים זוגי,
+   ותיקו הוא בדיוק המצב שבו חצי מהמשפחה אומרת "זה היה בסדר". הופעה
+   שחצי מהשולחן קיבל אינה כישלון, ובשולחן משפחתי עדיף שהספק יזכה את
+   המבצע ולא יחייב אותו. לכן yes >= no פירושו הצליחו.
+
+   הניקוד אינו זז: פסק 'הצליחו' משלם בדיוק את ערך הקלף (כולל מצב
+   count, בונוס הזמן וההימור), פסק 'לא הצליחו' משלם אפס — ואחריו באה
+   הצעת הגנֵבה, כמו אחרי כל כישלון. "בלי הצבעה" נשאר כדרך מילוט
+   למשפחה שמעדיפה לצעוק זו על זו ולסיים בלחיצה אחת. ---------------- */
+KESHER.verdictCard = function(cardId){
+  const m = KESHER.CARD_META[cardId];
+  if (!m) return false;
+  if (m.scoring === 'story') return false;      // השתתפות — אין מה לפסוק
+  if (KESHER.pollKind(cardId)) return false;    // שם שהקהל נוגע בו, לא פסק
+  return true;
+};
+
+/* null = אין פסק לקלף הזה (או שאין קהל) — והקלף נשאר בזרימה הישנה.
+   המצביעים הם בדיוק מי שאינו בצוות המבצע, כמו בהצבעה (pollVoters). */
+KESHER.newJudge = function(cardId, team, players){
+  if (!KESHER.verdictCard(cardId) || !team) return null;
+  const voters = KESHER.pollVoters(team, players).map(p => p.name);
+  if (!voters.length) return null;
+  return { cardId:cardId, teamId:team.id, voters:voters,
+           idx:0, votes:[], phase:'collect' };
+};
+
+// פסק אחד של מי שתורו עכשיו. כשנגמרו המצביעים, הספירה נחשפת.
+KESHER.judgeVote = function(j, ok){
+  if (!j || j.phase !== 'collect') return false;
+  if (j.idx >= j.voters.length) return false;
+  j.votes.push(ok === true);
+  j.idx += 1;
+  if (j.idx >= j.voters.length) j.phase = 'reveal';
+  return true;
+};
+
+/* הספירה. נקראת רק ב-'reveal' — לפני כן אין בממשק דבר שאפשר להסיק
+   ממנו מה פסק מישהו, בדיוק כמו ב-pollTally. */
+KESHER.judgeTally = function(j){
+  if (!j) return { yes:0, no:0, total:0 };
+  const yes = j.votes.filter(v => v === true).length;
+  return { yes:yes, no:j.votes.length - yes, total:j.voters.length };
+};
+
+// הרוב מכריע, ותיקו לזכות הצוות המבצע (ראו ההערה למעלה)
+KESHER.judgeVerdict = function(j){
+  const t = KESHER.judgeTally(j);
+  return t.yes >= t.no;
+};
+
+/* --- חלק 3ד: משחקי התורות של כל השולחן --------------------------------
+   חמישה קלפי זיכרונות נכתבו כמשחקי תורות ("לסירוגין... מי שנתקע
+   מסיים"), אבל התורות הסתובבו בין שני אנשים בלבד ושישה צפו. משחק
+   תורות שמשתתפים בו שניים הוא לא משחק תורות, הוא דיאלוג.
+
+   ארבעה מהם (1, 3, 4, 9) מסתובבים עכשיו סביב כל השולחן, וכך גם כתוב
+   על הקלף. הצוות שבתור הוא עדיין הבעלים — הקלף שלו, הנקודה שלו —
+   ולכן הוא גם פותח: סדר הדיבור מתחיל בחברי הצוות המבצע ואז ממשיך
+   בשאר השולחן לפי סדר ההרכב. הסדר מכסה כל שחקן בדיוק פעם אחת, וממשיך
+   להסתובב בסבבים נוספים כל עוד אף אחד לא נתקע.
+
+   קלף 7 ("הצעיר שואל חמש שאלות, הבוגר עונה") נשאר של הזוג: הוא ראיון
+   בין שניים, ולא תור שעובר. לא כל קלף מרוויח מהשולחן כולו.
+
+   audience נשאר 'watch' בכוונה — אין כאן הצבעה ואין שיפוט, רק דיבור
+   בתורות; התווית שעל הקלף מוחלפת בממשק. ------------------------- */
+KESHER.tableTurnCard = function(cardId){
+  const m = KESHER.CARD_META[cardId];
+  return !!(m && m.tableTurns);
+};
+
+// הצוות שבתור פותח, ואחריו כל השולחן לפי סדר ההרכב. כל שחקן פעם אחת.
+KESHER.tableOrder = function(team, players){
+  const names = (players || []).filter(p => p && p.name).map(p => p.name);
+  const mine = (((team && team.members) || []))
+    .filter(m => m && m.name && names.indexOf(m.name) !== -1)
+    .map(m => m.name);
+  return mine.concat(names.filter(n => mine.indexOf(n) === -1));
+};
+
+KESHER.newTableTurn = function(cardId, team, players){
+  if (!KESHER.tableTurnCard(cardId)) return null;
+  const order = KESHER.tableOrder(team, players);
+  if (order.length < 2) return null;
+  return { cardId:cardId, teamId:(team ? team.id : null), order:order, idx:0 };
+};
+
+KESHER.tableSpeaker = function(tt){
+  return (tt && tt.order.length) ? tt.order[tt.idx % tt.order.length] : null;
+};
+KESHER.tableOnDeck = function(tt){
+  return (tt && tt.order.length) ? tt.order[(tt.idx + 1) % tt.order.length] : null;
+};
+// סבב 1 הוא הסבב הראשון סביב השולחן; אין תקרה, "מי שנתקע מסיים"
+KESHER.tableLap = function(tt){
+  return (tt && tt.order.length) ? Math.floor(tt.idx / tt.order.length) + 1 : 0;
+};
+KESHER.tableNext = function(tt){
+  if (!tt || !tt.order.length) return false;
+  tt.idx += 1;
+  return true;
 };
 
 /* --- חלק 4א: בניית סבב --------------------------------------------------
@@ -3288,16 +3430,35 @@ KESHER.rotateTurns = function(turns, teams){
     const v = ids.map(effOf);
     return Math.max.apply(null, v) - Math.min.apply(null, v);
   };
-  for (let pass = 0; pass < 2; pass++){
+
+  /* שובר שוויון: תקרת ההימור.
+     הכפלת קלף שמציע הימור מכפילה גם את מה שההימור משלם, ולכן בחירת הקלף
+     הכפול היא גם בחירה בתקרה. בלי השובר הזה הפער הגולמי יוצא זהה בהרבה
+     בחירות, ומביניהן נבחרת אחת שרירותית — ופער התקרה טיפס ל-19 במקום 15.
+     קודם לכסות את הגולמי, ורק בשוויון מלא להסתכל על התקרה. */
+  const ceilBase = {};
+  ids.forEach(id => {
+    ceilBase[id] = byTeam[id].reduce((a, t) => a + KESHER.cardCeiling(t.cardId), 0);
+  });
+  const ceilEff = id => (lastPick[id] < 0 ? ceilBase[id]
+    : ceilBase[id] + KESHER.cardCeiling(byTeam[id][lastPick[id]].cardId));
+  const ceilSpreadNow = () => {
+    const v = ids.map(ceilEff);
+    return Math.max.apply(null, v) - Math.min.apply(null, v);
+  };
+
+  for (let pass = 0; pass < 3; pass++){
     let moved = false;
     for (const id of ids){
       if (byTeam[id].length < 2) continue;
       const keep = lastPick[id];
-      let best = keep, bestGap = spreadNow();
+      let best = keep, bestGap = spreadNow(), bestCeil = ceilSpreadNow();
       for (let k = 0; k < byTeam[id].length; k++){
         lastPick[id] = k;
-        const g = spreadNow();
-        if (g < bestGap){ bestGap = g; best = k; }
+        const g = spreadNow(), cg = ceilSpreadNow();
+        if (g < bestGap || (g === bestGap && cg < bestCeil)){
+          bestGap = g; bestCeil = cg; best = k;
+        }
       }
       lastPick[id] = best;
       if (best !== keep) moved = true;
@@ -3322,6 +3483,77 @@ KESHER.rotateTurns = function(turns, teams){
   }
   return out.concat(orphans);
 };;
+
+/* --- הרצף הארוך ביותר של צוות אחד --------------------------------------
+   מדד אחד שאומר "זוג יושב בחיבוק ידיים": בסבב מסובב הוא 1. הוא נמדד
+   בבדיקות, והוא גם מה שמחליט אם שמירה ישנה זקוקה לתיקון. */
+KESHER.longestRun = function(turns){
+  let best = 0, run = 0, prev = null;
+  (turns || []).forEach(t => {
+    const id = t ? t.teamId : null;
+    if (id === prev) run += 1; else { run = 1; prev = id; }
+    if (run > best) best = run;
+  });
+  return best;
+};
+
+/* --- שמירה שנפתחה לפני התיקון ------------------------------------------
+   סדר התורות נשמר ל-localStorage יחד עם הסבב. משפחה שהיה לה סבב פתוח
+   ברגע שהתיקון נכנס עדיין משחקת את הסדר המעורבב הישן, וממשיכה לראות
+   זוג שיושב שלושה קלפים ברצף — בדיוק התקלה שתוקנה.
+
+   לכן בטעינה מסובבים מחדש את *יתרת* התורות. מה שכבר שוחק אינו נוגע:
+   S.round.idx, הניקוד, cardStatus והמגילה נשארים בדיוק כפי שהם, ולכן
+   אין ולו שורה אחת שנפרשת או נסגרת מחדש. רק הקלפים שעוד לפנינו
+   מסתדרים לסבב.
+
+   שני עדינויים:
+   · התפר. הקלף הראשון שנשאר אינו יכול להיות של אותו צוות ששיחק את
+     הקלף האחרון שכבר שוחק, אחרת היה נוצר רצף 2 דווקא בנקודת התיקון.
+     rotateTurns בוחר נקודת פתיחה אקראית, ולכן מנסים כמה פעמים ולוקחים
+     את הטוב ביותר.
+   · הכפול. מנקים את הסימון מהיתרה בלבד ומסמנים מחדש את התור האחרון
+     של כל צוות שנשאר לו תור; צוות שכבר סיים את כל תוריו שומר על
+     הסימון שקיבל. כך נשאר בדיוק קלף כפול אחד לכל צוות, והוא התור
+     האחרון שלו — וסבב שלא קיבל הכפלה בכלל אינו מקבל אותה עכשיו.
+
+   מחזיר true אם באמת שינה משהו (וזה מה שמחליט אם לשמור). ---------- */
+KESHER.migrateRound = function(round, teams){
+  const ids = (teams || []).map(t => t.id);
+  if (!round || !Array.isArray(round.turns) || ids.length < 2) return false;
+  const total = round.turns.length;
+  const idx = Math.max(0, Math.min(total, Math.floor(Number(round.idx) || 0)));
+  const rest = round.turns.slice(idx);
+  if (rest.length < 2) return false;
+
+  const seam = idx > 0 ? round.turns[idx - 1].teamId : null;
+  const flaw = seq => KESHER.longestRun(seq) +
+                      (seq.length && seq[0].teamId === seam ? 1 : 0);
+  if (flaw(rest) <= 1) return false;          // כבר סבב תקין — אין מה לעשות
+
+  const hadDouble = rest.some(t => t && t.double === true);
+  /* הסדר שנשמר הוא מתחרה לכל דבר, ולא רק נקודת הפתיחה: ביתרה שאינה
+     מתחלקת (נשארו חמישה קלפים לצוות אחד ואחד לשני) אין סידור שמונע
+     רצף, והסבב — שמשליך את העודף רצוף לסוף — יכול דווקא להחמיר. לכן
+     מוחלף רק מה שבאמת משתפר. */
+  let best = { seq:rest, bad:flaw(rest) };
+  for (let k = 0; k < 40 && best.bad > 1; k++){
+    const cand = KESHER.rotateTurns(rest.slice(), teams);
+    const bad = flaw(cand);
+    if (bad < best.bad) best = { seq:cand, bad:bad };
+  }
+  if (best.seq === rest) return false;        // שום סידור לא היה טוב יותר
+  const seq = best.seq;
+
+  if (hadDouble){
+    seq.forEach(t => { delete t.double; });
+    const last = {};
+    seq.forEach((t, i) => { if (ids.indexOf(t.teamId) !== -1) last[t.teamId] = i; });
+    Object.keys(last).forEach(id => { seq[last[id]].double = true; });
+  }
+  for (let i = 0; i < seq.length; i++) round.turns[idx + i] = seq[i];
+  return true;
+};
 
 /* --- הסיבוב האחרון: כפול ------------------------------------------------
    צוות שנפל מאחור בקלף החמישי בילה חמישה-עשר קלפים בידיעה שהפסיד. לסבב
@@ -3928,6 +4160,9 @@ const AUDIENCE_LABEL = {
   judge: 'הקהל שופט',
   watch: 'מקשיבים'
 };
+/* קלף tableTurns נשאר audience:'watch' במטא (אין בו הצבעה ואין שיפוט),
+   אבל על המסך אסור לו לומר "מקשיבים" — כל השולחן מדבר בתורו. */
+const TABLE_LABEL = 'כל השולחן בתורות';
 const ROLE_CANON = {
   'young-acts': 'הצעיר מבצע · הבוגר מנחש',
   'older-acts': 'הבוגר מבצע · הצעיר מנחש',
@@ -3982,6 +4217,12 @@ const UI = {
              audio:null, introTimer:null, plusTimer:null, calloutTimer:null,
              streakTimer:null, worldTimer:null, lastScorer:null,
              poll:null, pollDropped:false,
+             /* judge — פסק המשפחה שעל המסך (ראו KESHER.newJudge),
+                judgeDropped — המשפחה ויתרה עליו וחזרה ללחיצה אחת.
+                table — סדר הדיבור סביב השולחן בקלף tableTurns.
+                שלושתם נמחקים בכל מעבר קלף ואינם נשמרים, בדיוק כמו
+                ההצבעה: רענון באמצע פסק מחזיר את הקלף להתחלה. */
+             judge:null, judgeDropped:false, table:null,
              betAsk:false, steal:null, stealPending:null,
              /* גודל הסבב שהוזמן מהתפריט וממתין לאישור במסך הצוותים */
              pendingRound:null };
@@ -4050,6 +4291,10 @@ function load(){
       });
     }
     S.round.streak = clean;
+    /* סבב שנשמר בסדר המעורבב הישן מסתדר לסבב כאן, ביתרת התורות בלבד
+       (ראו KESHER.migrateRound). שומרים מיד, אחרת התיקון היה רץ מחדש
+       בכל פתיחה ומגלגל את היתרה שוב ושוב. */
+    if (KESHER.migrateRound(S.round, S.teams)) save();
   }
 }
 
@@ -4452,6 +4697,8 @@ function repaintVocalText(){
     if (card && meta && el('card-text')){
       applyCardText(card, meta);
       paintPoll();   // הצבעה פעילה חוזרת ומכסה את הטקסט, בשתי הגרסאות
+      paintJudge();  // וגם פסק פעיל, מאותה סיבה
+      paintTable();  // וגם שורת הדובר שסביב השולחן
       const worth = el('card-worth');
       if (worth) worth.textContent = worthLine(turn.cardId, !!turn.double);
       const label = el('tally-label'), spec = KESHER.cardPointsSpec(turn.cardId);
@@ -4702,7 +4949,9 @@ function renderGame(){
     rolesEl.hidden = true;   // roles === 'together' — לא מציגים את השורה כלל
   }
 
-  el('card-audience').textContent = AUDIENCE_LABEL[meta.audience] || '';
+  // קלף שמסתובב סביב השולחן אומר את זה גם בתווית, ולא "מקשיבים"
+  el('card-audience').textContent = meta.tableTurns
+    ? TABLE_LABEL : (AUDIENCE_LABEL[meta.audience] || '');
   // הסיבוב האחרון: הקלף נושא את זה על עצמו, לפני שמישהו קם מהכיסא
   const dbl = !!turn.double;
   const cardEl = el('card');
@@ -4721,11 +4970,17 @@ function renderGame(){
 
   UI.secretShown = false;          // מעבר קלף מסתיר תמיד
   UI.poll = null; UI.pollDropped = false;   // וגם מאפס הצבעה
+  UI.judge = null; UI.judgeDropped = false; // וגם את פסק המשפחה
   UI.steal = null; UI.stealPending = null;
+  /* סדר הדיבור סביב השולחן נפתח מעצמו: הקלף כבר אומר "סביב כל
+     השולחן", ואין טעם לבקש מהמשפחה לאשר מה שכתוב עליו. */
+  UI.table = KESHER.newTableTurn(turn.cardId, team, S.players);
   // שאלת ההימור נשאלת *לפני* הקלף, ורק אם הקלף מציע גרסה קשה ועוד לא נענה
   UI.betAsk = betPending(turn);
   applyCardText(card, meta);
   paintPoll();
+  paintJudge();
+  paintTable();
   paintGamble();
   renderActions(meta);
   setupTimer(meta);
@@ -4891,6 +5146,8 @@ function repaintCard(){
   if (cardEl) cardEl.classList.toggle('card--betgo', !!turn.bet);
   applyCardText(card, meta);
   paintPoll();
+  paintJudge();
+  paintTable();
   paintGamble();
   // גם הלוח: בזמן גנֵבה הצוות הפועל משתנה, והשבב המודגש חייב לעקוב
   renderBoard(turn.teamId);
@@ -5141,12 +5398,50 @@ function renderActions(meta){
     box.append(row);
     return;
   }
+  /* פסק המשפחה פעיל: אותו מבנה בדיוק של ההצבעה. השורה הראשית מופיעה
+     רק בחשיפה ונוקבת במה שהפסק משלם, ומתחתיה אותן שתי דרכי מילוט. */
+  if (UI.judge){
+    if (UI.judge.phase === 'reveal'){
+      const turnNow = currentTurn();
+      const mult = (turnNow && turnNow.double) ? KESHER.DOUBLE_FACTOR : 1;
+      const ok = KESHER.judgeVerdict(UI.judge);
+      main.append(actionBtn('judge-take',
+        ok ? 'קחו ' + ptsWord(judgePay(turnNow) * mult) : 'ממשיכים · בלי נקודות',
+        'btn btn--gold btn--big'));
+      box.append(main);
+    }
+    const jrow = document.createElement('div');
+    jrow.className = 'actions__main';
+    jrow.append(actionBtn('judge-off', 'בלי הצבעה', 'btn btn--ghost btn--wide'));
+    jrow.append(actionBtn('skip', 'דלגו', 'btn btn--ghost btn--wide'));
+    box.append(jrow);
+    return;
+  }
   const mode = (meta.points && meta.points.mode) || 'fixed';
   /* קלף שיש לו הצבעה ועוד לא ויתרו עליה: ההצבעה היא הכפתור הגדול,
      ולצידו המילוט. אי אפשר ללכוד משפחה שמעדיפה לצעוק זו על זו. */
   if (pollAvailable() && !UI.pollDropped){
     main.append(actionBtn('poll-on', pollCta(), 'btn btn--gold btn--big'));
     main.append(actionBtn('poll-off', 'בלי הצבעה', 'btn'));
+    box.append(main);
+    box.append(actionBtn('skip', 'דלגו', 'btn btn--ghost btn--wide'));
+    return;
+  }
+  /* קלף judge שעוד לא ויתרו על הפסק שלו: "המשפחה פוסקת" הוא הכפתור
+     הגדול, ולצידו המילוט — אותו מבנה של קלף הצבעה, ומאותה סיבה. */
+  if (judgeAvailable() && !UI.judgeDropped){
+    main.append(actionBtn('judge-on', 'המשפחה פוסקת', 'btn btn--gold btn--big'));
+    main.append(actionBtn('judge-off', 'בלי הצבעה', 'btn'));
+    box.append(main);
+    box.append(actionBtn('skip', 'דלגו', 'btn btn--ghost btn--wide'));
+    return;
+  }
+  /* קלף שמסתובב סביב השולחן: הנגיעה שמעבירה את התור היא הכפתור הגדול,
+     ולצידה "סיימנו" שסוגר את הקלף. שתי שורות, כמו בכל קלף אחר. */
+  if (UI.table){
+    main.append(actionBtn('table-next', 'הבא · ' + KESHER.tableOnDeck(UI.table),
+                          'btn btn--gold btn--big'));
+    main.append(actionBtn('done', 'סיימנו', 'btn btn--big'));
     box.append(main);
     box.append(actionBtn('skip', 'דלגו', 'btn btn--ghost btn--wide'));
     return;
@@ -5243,6 +5538,8 @@ function repaintPoll(){
   if (!card || !meta) return;
   applyCardText(card, meta);
   paintPoll();
+  paintJudge();
+  paintTable();
   renderActions(meta);
   fitAll();
 }
@@ -5344,6 +5641,183 @@ function paintPollOut(box, poll){
   }
 }
 
+/* --- פסק המשפחה: שכבת התצוגה ------------------------------------------
+   כל ההיגיון יושב ב-KESHER (newJudge / judgeVote / judgeTally /
+   judgeVerdict), וכאן רק מצייר — ואותן שתי התחייבויות של ההצבעה:
+
+   1. בזמן האיסוף אין בעמוד דבר שתלוי במה שנפסק עד כה. paintJudgeBtns
+      אינו מקבל את הפסק בכלל (אין לו פרמטר j), ושורת ההוראה נוקבת רק
+      בשם של מי שתורו ובמונה. לכן המסך אחרי שלושה "הצליחו" ואחרי
+      שלושה "לא הצליחו" זהה לחלוטין.
+   2. הספירה נכתבת לעמוד רק בענף 'reveal'. ---------------------------- */
+function judgeAvailable(){
+  const turn = currentTurn();
+  if (!turn) return false;
+  return !!KESHER.newJudge(turn.cardId, pollTeam(), S.players);
+}
+
+function startJudge(){
+  const turn = currentTurn();
+  if (!turn || UI.betAsk) return;
+  /* קלף count: המספר נכנס *לפני* הפסק. אין הגיון לאסוף שש נגיעות ואז
+     לגלות שהשדה ריק, והמשפחה גם צריכה לראות על מה היא פוסקת. */
+  const p = KESHER.cardPointsSpec(turn.cardId);
+  if (p && p.mode === 'count' && readTally(p) === null) return;
+  const j = KESHER.newJudge(turn.cardId, pollTeam(), S.players);
+  if (!j){ UI.judgeDropped = true; repaintCard(); return; }
+  stopTimer();           // ההופעה נגמרה; מכאן זה תורו של הקהל
+  UI.judge = j;
+  repaintCard();
+}
+
+// המילוט: חזרה מלאה ללחיצה אחת של הצליחו/לא הצליחו, בלי לאבד את הקלף
+function dropJudge(){
+  UI.judge = null;
+  UI.judgeDropped = true;
+  repaintCard();
+}
+
+function judgeTap(ok){
+  const j = UI.judge;
+  if (!j) return;
+  if (!KESHER.judgeVote(j, ok)) return;
+  playTap(j.idx);
+  repaintCard();
+}
+
+/* הפסק נכנס לניקוד. הצליחו — בדיוק אותו cardSucceed של לחיצה אחת
+   (ולכן count, בונוס הזמן, ההימור והגנֵבה מתנהגים זהה); לא הצליחו —
+   cardNo, כלומר אפס ואחריו הצעת הגנֵבה. */
+function takeJudge(){
+  const j = UI.judge;
+  if (!j || j.phase !== 'reveal') return;
+  const ok = KESHER.judgeVerdict(j);
+  UI.judge = null;
+  if (ok) cardSucceed(); else cardNo();
+}
+
+/* מה שפסק 'הצליחו' ישלם, לפני מכפיל הסיבוב האחרון — כדי שהמספר שכתוב
+   על הכפתור יהיה המספר שייכנס ללוח. אותו חישוב של cardSucceed בדיוק,
+   רק בלי תופעות לוואי: קריאה שקטה של שדה הספירה (בלי הודעת שגיאה,
+   כי כאן רק מציירים תווית) ואותה הכרעת הימור. */
+function judgePay(turn){
+  if (!turn) return 0;
+  const meta = KESHER.CARD_META[turn.cardId];
+  if (!meta) return 0;
+  const p = meta.points || {};
+  let count = 0;
+  if (p.mode === 'count'){
+    const inp = el('tally-input');
+    const n = Number(String((inp && inp.value) || '').trim());
+    count = Number.isFinite(n) ? Math.max(0, Math.floor(n)) : 0;
+  }
+  const result = { count: count, inTime: finishedInTime(meta), ok: true,
+                   expired: UI.timerRan && UI.timerLeft <= 0 };
+  const scored = KESHER.scoreCard(turn.cardId, result);
+  if (!turn.bet) return scored;
+  return KESHER.betMet(turn.cardId, result) ? scored * KESHER.BET_FACTOR : 0;
+}
+
+function paintJudge(){
+  const box = el('card-judge');
+  if (!box) return;
+  const cardEl = el('card'), j = UI.judge;
+  const q = el('judge-q'), who = el('judge-who'),
+        btns = el('judge-btns'), out = el('judge-out');
+  if (cardEl) cardEl.classList.toggle('card--judge', !!j);
+  btns.textContent = ''; out.textContent = '';
+  if (!j){ box.hidden = true; return; }
+
+  // כמו בהצבעה: גוף הקלף שייך לפסק, וטקסט הקלף נמחק מה-DOM ולא מוסתר
+  const txt = el('card-text'), shroud = el('card-shroud'), sbtn = el('secret-btn');
+  txt.textContent = ''; txt.hidden = true;
+  shroud.hidden = true;
+  if (sbtn) sbtn.hidden = true;
+  box.hidden = false;
+
+  const team = S.teams.find(t => t.id === j.teamId);
+  const crew = team ? teamTitle(team) : 'הצוות שבתור';
+  const total = j.voters.length;
+
+  if (j.phase === 'collect'){
+    q.textContent = crew + ' — הצליחו?';
+    who.textContent = j.voters[j.idx] + ' — תורך לפסוק · ' +
+                      j.idx + ' מתוך ' + total + ' פסקו';
+    btns.hidden = false; out.hidden = true;
+    paintJudgeBtns(btns);
+  } else {
+    // 'reveal' — ורק כאן הספירה נכתבת לעמוד
+    const t = KESHER.judgeTally(j);
+    q.textContent = 'המשפחה פסקה: ' +
+                    (KESHER.judgeVerdict(j) ? 'הצליחו' : 'לא הצליחו');
+    who.textContent = t.yes + ' מתוך ' + total + ' אמרו הצליחו';
+    btns.hidden = true; out.hidden = false;
+    paintJudgeOut(out, t, KESHER.judgeVerdict(j));
+  }
+}
+
+/* שני הכפתורים. נבנים מאותן שתי שורות בדיוק בכל נגיעה, בלי מצב ובלי
+   ענף — ולכן אי אפשר להסיק מהם מה פסק מי שנגע לפניך. */
+function paintJudgeBtns(box){
+  const yes = document.createElement('button');
+  yes.type = 'button'; yes.className = 'btn btn--ok btn--big';
+  yes.textContent = 'הצליחו';
+  yes.setAttribute('data-judge', 'yes');
+  const no = document.createElement('button');
+  no.type = 'button'; no.className = 'btn btn--no btn--big';
+  no.textContent = 'לא הצליחו';
+  no.setAttribute('data-judge', 'no');
+  box.append(yes, no);
+}
+
+/* החשיפה: שתי שורות ספירה בלבד. מי אמר מה אינו נרשם ואינו מוצג —
+   בפסק על בן משפחה שעמד והופיע, "נועה אמרה לא" הוא בדיוק הדבר שאין
+   לו מה לעלות על המסך. */
+function paintJudgeOut(box, t, win){
+  [{ l:'הצליחו', n:t.yes, hit:win }, { l:'לא הצליחו', n:t.no, hit:!win }]
+    .forEach(row => {
+      const d = document.createElement('div');
+      d.className = 'prow' + (row.hit ? ' prow--hit' : '');
+      const s = document.createElement('span');
+      s.textContent = row.l;
+      const n = document.createElement('span');
+      n.className = 'prow__n';
+      n.textContent = row.n === 1 ? 'קול אחד' : row.n + ' קולות';
+      d.append(s, n);
+      box.append(d);
+    });
+}
+
+/* --- סדר הדיבור סביב השולחן ------------------------------------------
+   הקלף נשאר קלף — הטקסט הוא ההוראה וכולם קוראים אותו — ולכן שורת
+   הדובר יושבת בשורת התפקידים שמעל גוף הקלף. בקלפים האלה roles הוא
+   'together' והשורה הזאת ממילא ריקה, ולכן אין כאן מקום חדש על המסך
+   אלא מקום שהיה פנוי. fitCardText מצמצם את הטקסט לגוף שנשאר, בדיוק
+   כמו בכל קלף שיש לו שורת תפקידים ושעון. */
+function paintTable(){
+  const rolesEl = el('card-roles');
+  const tt = UI.table;
+  if (!rolesEl || !tt) return;
+  rolesEl.textContent = '';
+  const a = document.createElement('div');
+  a.className = 'roles__names';
+  a.textContent = KESHER.tableSpeaker(tt) + ' — תורך לדבר';
+  const b = document.createElement('div');
+  b.className = 'roles__canon';
+  b.textContent = 'סבב ' + KESHER.tableLap(tt) + ' · אחריו ' +
+                  KESHER.tableOnDeck(tt) + ' · ' + tt.order.length + ' סביב השולחן';
+  rolesEl.append(a, b);
+  rolesEl.hidden = false;
+}
+
+function tableNext(){
+  const tt = UI.table;
+  if (!tt || UI.betAsk) return;
+  if (!KESHER.tableNext(tt)) return;
+  playTap(tt.idx);
+  repaintCard();
+}
+
 /* --- "כמה זה שווה": הצהרה מראש ----------------------------------------
    אסור שהתקרה או הבונוס יתגלו אחרי הביצוע. כל שלושת המצבים מקבלים כאן
    ניסוח קצר שנקרא על הקלף עצמו, לפני שמישהו קם מהכיסא. */
@@ -5442,6 +5916,7 @@ function finishCard(markDone, scored, opts){
   setRush(false);
   UI.secretShown = false;
   UI.poll = null; UI.pollDropped = false;
+  UI.judge = null; UI.judgeDropped = false; UI.table = null;
   UI.steal = null; UI.stealPending = null; UI.betAsk = false;
   // הסיבוב האחרון: המכפיל חל כאן, במקום אחד, ולכן הוא תופס את כל
   // דרכי הניקוד (fixed/count/time/הצבעה) בלי שאף אחת מהן תדע עליו.
@@ -6205,6 +6680,10 @@ function bindEvents(){
     else if (act === 'poll-on') startPoll();
     else if (act === 'poll-off') dropPoll();
     else if (act === 'poll-take') takePoll();
+    else if (act === 'judge-on') startJudge();
+    else if (act === 'judge-off') dropJudge();
+    else if (act === 'judge-take') takeJudge();
+    else if (act === 'table-next') tableNext();
     else if (act === 'bet-yes') takeBet();
     else if (act === 'bet-no') declineBet();
     else if (act === 'steal-go') stealGo();
@@ -6225,6 +6704,13 @@ function bindEvents(){
     const btn = ev.target.closest('button[data-name]');
     if (!btn) return;
     pollTap(btn.getAttribute('data-name'));
+  });
+
+  // שני כפתורי הפסק: אותה האזנה אחת על המכולה
+  el('judge-btns').addEventListener('click', ev => {
+    const btn = ev.target.closest('button[data-judge]');
+    if (!btn) return;
+    judgeTap(btn.getAttribute('data-judge') === 'yes');
   });
 
   const onEnter = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); addPlayer(); } };
