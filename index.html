@@ -371,6 +371,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
+.evening-settings{display:grid;gap:10px;margin:16px 0;padding:16px;border:1px solid #C6A45B66;border-radius:12px}.evening-settings select{font:inherit;background:#2D0914;color:#E6D09B;padding:10px;border:1px solid #C6A45B;border-radius:8px}.evening-settings p{font-size:14px;line-height:1.6;margin:0}.journey-choices{display:flex;flex-wrap:wrap;gap:8px}.journey-choices button[aria-pressed="true"]{outline:2px solid #E6D09B}.discovery-note{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-bottom:1px solid #C6A45B55}#summary-screen label{display:block;margin:16px 0 8px}#journey-choices[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -450,6 +451,16 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
             <button class="btn-link" onclick="dismissInstall()">לא עכשיו</button>
           </div>
 
+          <div class="evening-settings">
+            <label for="evening-mood">מה מתאים לנו הערב?</label>
+            <select id="evening-mood" onchange="readEveningSettings()">
+              <option value="balanced">קצת מהכול</option><option value="play">לצחוק</option>
+              <option value="talk">לדבר</option><option value="close">להתקרב</option>
+            </select>
+            <label><input id="evening-touch" type="checkbox" checked onchange="readEveningSettings()"> לשלב קלפי מגע</label>
+            <p>קלפי המגע לזמן פרטי, כשמגע מותר ומתאים לשניכם. אפשר לשנות או לדלג בכל רגע.</p>
+            <button class="btn btn-ghost" onclick="startDiscoveryEvening()">מנחשים · מגלים · עושים</button>
+          </div>
           <button class="primary-card" onclick="startMixedEvening(20)">
             <span class="t"><b>מתחילים את הערב</b><span>20 קלפים · כ-40 דקות</span></span>
             <span id="chev-primary" aria-hidden="true"></span>
@@ -514,6 +525,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
                   <button class="btn btn-ghost" id="guess-btn" onclick="guessAction()">הסתרת הניחוש</button>
                 </div>
 
+                <div id="journey-choices" class="journey-choices" hidden></div>
                 <figure class="diagram" id="diagram" hidden>
                   <div id="diagram-svg" aria-hidden="true"></div>
                   <figcaption id="diagram-cap"></figcaption>
@@ -544,7 +556,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <button class="btn btn-gold" id="btn-primary" onclick="primaryAction()">השלמנו</button>
           <button class="btn btn-ghost" onclick="deferCard()">לא עכשיו</button>
         </div>
-        <div class="minor">
+        <div class="minor"><button class="btn-quiet" onclick="changeEveningMood()">לשנות אווירה</button>
           <button class="btn-quiet" onclick="retireCard()"><u>לא בשבילנו</u></button>
           <span class="dot">·</span>
           <button class="btn-quiet" onclick="goHome()"><u>חזרה לתפריט</u></button>
@@ -566,6 +578,10 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="keepsakes" id="keepsakes"></div>
 
           <div class="tally" id="tally"></div>
+          <label for="discovery-input">מה גילינו הערב? משפט אחד, רק אם מתחשק.</label>
+          <textarea class="guess-input" id="discovery-input" maxlength="240" rows="2"></textarea>
+          <button class="btn btn-ghost" onclick="saveDiscovery()">שמירת הרגע באלבום</button>
+          <div id="discoveries" class="keepsakes"></div>
 
           <div style="display:flex;flex-direction:column;gap:9px">
             <button class="btn btn-gold" id="btn-more" onclick="continueUnseenRound(20)">עוד 20 קלפים חדשים</button>
@@ -1598,16 +1614,476 @@ const CARD_META = {
   250:{type:"activity",interaction:"individual",isPhysical:true,isTouchActivity:true,similarityGroup:"free_choice_pampering",statedDurationSec:180,needsReview:false,replayPolicy:"evergreen"}
 };
 
+
+/* קלפים חדשים: מזהי המקור נשמרים כדי לשמור על ההיסטוריה. */
+const PRIVATE_CARDS = [
+  {
+    "id": 251,
+    "deck": "closeness",
+    "title": "את זה עוד זוכרים?",
+    "text": "את זה עוד זוכרים? — בחרו מגע קטן שאהבתם בשנים הראשונות שלכם יחד. תנו לשני רמז, שינסה לשחזר אותו. גלו אם זה עדיין נעים בדיוק כמו פעם."
+  },
+  {
+    "id": 252,
+    "deck": "closeness",
+    "title": "שלוש אפשרויות",
+    "text": "שלוש אפשרויות — הציעו שלושה סוגי מגע בכף היד: ליטוף, לחיצה רכה או עיגולים עם האגודל. השני בוחר מה ירצה לקבל שוב. מתחלפים."
+  },
+  {
+    "id": 253,
+    "deck": "closeness",
+    "title": "החתימה שלנו",
+    "text": "החתימה שלנו — המציאו יחד רצף קצר של שלוש תנועות מגע שמשמעותו ״טוב שאנחנו יחד״. זו תהיה מחווה פרטית ששייכת רק לשניכם."
+  },
+  {
+    "id": 254,
+    "deck": "closeness",
+    "title": "איזה חיבוק מתאים היום?",
+    "text": "איזה חיבוק מתאים היום? — נחשו איזה חיבוק השני רוצה עכשיו: עוטף, רך ושקט או מלווה בתנועה קלה. שאלו ונסו את הבחירה שלו."
+  },
+  {
+    "id": 255,
+    "deck": "closeness",
+    "title": "מילה שעוברת ביד",
+    "text": "מילה שעוברת ביד — כתבו באצבע מילה קצרה על כף היד של השני. אם קשה לנחש, תנו רמז. כשהמילה מתגלה, ספרו למה בחרתם בה."
+  },
+  {
+    "id": 256,
+    "deck": "closeness",
+    "title": "פעם והיום",
+    "text": "פעם והיום — השלימו: ״פעם אהבתי במיוחד כש… והיום אני אוהב/ת גם…״. אפשר להדגים זה לזו."
+  },
+  {
+    "id": 257,
+    "deck": "closeness",
+    "title": "להוביל ולהקשיב",
+    "text": "להוביל ולהקשיב — אחד מושיט יד והשני מניח עליה את שלו. הובילו אותה לאט בתנועה קטנה; בלי להכריז, נסו להחליף ביניכם את ההובלה."
+  },
+  {
+    "id": 258,
+    "deck": "closeness",
+    "title": "רגע מהשנים הראשונות",
+    "text": "רגע מהשנים הראשונות — היזכרו ברגע פרטי ונעים מתחילת הנישואין. תנו רמז ונסו לשחזר משהו ממנו — במילים, בקרבה או במגע. השני מנחש איזה רגע בחרתם."
+  },
+  {
+    "id": 259,
+    "deck": "closeness",
+    "title": "מפת הנעימות",
+    "text": "מפת הנעימות — בחרו שלושה מקומות שמתאים ונעים לכם לקבל בהם מגע הערב. השני מנחש איזה מהם אהוב עליכם ביותר. גלו לו תוך כדי."
+  },
+  {
+    "id": 260,
+    "deck": "closeness",
+    "title": "בדיוק שם",
+    "text": "בדיוק שם — אחד מלטף את היד או הכתף של השני. המקבל מכוון בעזרת שלוש מילים: ״לאט״, ״רך״ ו״שם״. כשמוצאים את המגע הנכון, נשארים בו קצת."
+  },
+  {
+    "id": 261,
+    "deck": "closeness",
+    "title": "החיבוק של סוף היום",
+    "text": "החיבוק של סוף היום — בלי לספר עדיין איך עבר היום, תנו חיבוק שמבטא מה אתם צריכים עכשיו. השני מנחש: מנוחה, עידוד, שמחה או פשוט להיות יחד. אחר כך מספרים."
+  },
+  {
+    "id": 262,
+    "deck": "closeness",
+    "title": "כשנשארים רק שנינו",
+    "text": "כשנשארים רק שנינו — בחרו מחווה קטנה שתרצו לקבל כשנגמרות מטלות היום ויש לכם רגע פרטי. נסו אותה עכשיו וספרו מה נעים בה."
+  },
+  {
+    "id": 263,
+    "deck": "closeness",
+    "title": "בדיוק ככה",
+    "text": "בדיוק ככה — הראו על היד של השני איזה מגע הייתם רוצים לקבל. עכשיו תורו להחזיר אותו אליכם. מותר לכוון עד שיוצא ״בדיוק ככה״."
+  },
+  {
+    "id": 264,
+    "deck": "closeness",
+    "title": "מחווה שלא הספקנו",
+    "text": "מחווה שלא הספקנו — חשבו על רגע שבו רציתם להביע חיבה, אבל הייתם עסוקים או מוקפים באנשים. ספרו מה רציתם לומר או לעשות. עכשיו, בפרטיות, אפשר להשלים."
+  },
+  {
+    "id": 265,
+    "deck": "closeness",
+    "title": "ניגון שעובר ביד",
+    "text": "ניגון שעובר ביד — הקישו בעדינות על כף היד של השני קצב של ניגון ששניכם מכירים. הוא מנסה לזהות. כשהצליח, זמזמו אותו יחד."
+  },
+  {
+    "id": 266,
+    "deck": "closeness",
+    "title": "האם אני עדיין יודע?",
+    "text": "האם אני עדיין יודע? — נחשו מה השני מעדיף הערב: ליטוף בשיער, מגע בגב או עיסוי בידיים. בדקו את הניחוש — ואפשרו גם בחירה אחרת לגמרי."
+  },
+  {
+    "id": 267,
+    "deck": "closeness",
+    "title": "חיבוק עם שם",
+    "text": "חיבוק עם שם — תנו שם לחיבוק שאתם עומדים להעניק: ״סוף יום ארוך״, ״ברוך השם שסיימנו את ההכנות״ או שם משלכם. השני מוסיף לו שם אחרי שקיבל אותו."
+  },
+  {
+    "id": 268,
+    "deck": "closeness",
+    "title": "מבט של קרבה",
+    "text": "מבט של קרבה — שבו קרוב והביטו זה בזו. כל אחד בוחר איך להמשיך את הרגע: במילה טובה, בהחזקת יד או בחיבוק."
+  },
+  {
+    "id": 269,
+    "deck": "closeness",
+    "title": "מה היד זוכרת?",
+    "text": "מה היד זוכרת? — החזיקו ידיים וספרו על רגע פרטי ומשמח שהמגע מזכיר לכם. תנו לשני להוסיף פרט משלו לזיכרון."
+  },
+  {
+    "id": 270,
+    "deck": "closeness",
+    "title": "בקשה קטנה ומדויקת",
+    "text": "בקשה קטנה ומדויקת — כל אחד מבקש מגע אחד שמתחשק לו עכשיו, עם פרט שעוזר לדייק: ״יד בשיער, לאט״ או ״חיבוק בלי לדבר״. מעניקים זה לזו בתורכם."
+  },
+  {
+    "id": 271,
+    "deck": "closeness",
+    "title": "חיוך של שנינו",
+    "text": "חיוך של שנינו — העניקו זה לזו מחווה אוהבת עם מעט הומור: הושטת יד חגיגית, קידה קטנה לפני חיבוק או רעיון משלכם. נסו להעלות חיוך בלי לומר מילה."
+  },
+  {
+    "id": 272,
+    "deck": "closeness",
+    "title": "מסלול לבחירתך",
+    "text": "מסלול לבחירתך — המקבל בוחר נקודת התחלה ונקודת סיום על היד או הזרוע. הנותן מחבר ביניהן במגע איטי. בדרך אפשר לבקש: ״עוד פעם שם״."
+  },
+  {
+    "id": 273,
+    "deck": "closeness",
+    "title": "הפסקה של שניים",
+    "text": "הפסקה של שניים — מצאו תנוחה נוחה שבה אתם קרובים ונוגעים זה בזו. הישארו כך בלי משימה נוספת, עד שמתחשק לדבר או לזוז."
+  },
+  {
+    "id": 274,
+    "deck": "closeness",
+    "title": "בלי לנחש הפעם",
+    "text": "בלי לנחש הפעם — שאלו: ״יש מגע שהיית רוצה שאעשה קצת אחרת?״ הקשיבו, נסו את השינוי ובקשו הכוונה."
+  },
+  {
+    "id": 275,
+    "deck": "closeness",
+    "title": "הניגון שלנו",
+    "text": "הניגון שלנו — בחרו ניגון אהוב ושבו קרוב בזמן שאתם מקשיבים או מזמזמים אותו. אפשר להחזיק ידיים או להתנועע קלות יחד, כפי שנעים לשניכם."
+  },
+  {
+    "id": 276,
+    "deck": "closeness",
+    "title": "תורי לפנק אותך",
+    "text": "תורי לפנק אותך — בחרו יחד עיסוי עדין בידיים או בכתפיים. המקבל מלמד תנועה אחת שהוא אוהב; הנותן מתרגל אותה בלי למהר להתחלף."
+  },
+  {
+    "id": 277,
+    "deck": "closeness",
+    "title": "מה הכי משמח?",
+    "text": "מה הכי משמח? — הציעו שלוש מחוות שמתאימות לשניכם הערב: החזקת יד, חיבוק או נשיקה. השני בוחר אחת — ומספר איזה פרט קטן הופך אותה לנעימה במיוחד."
+  },
+  {
+    "id": 278,
+    "deck": "closeness",
+    "title": "מילה טובה וחיבוק",
+    "text": "מילה טובה וחיבוק — אמרו בשקט דבר אחד שאתם מעריכים בשני היום, ואז התחבקו. המקבל בוחר אם לענות במילים, במגע או בשניהם."
+  },
+  {
+    "id": 279,
+    "deck": "closeness",
+    "title": "עוד מזה",
+    "text": "עוד מזה — כל אחד נזכר במגע קטן מהערב שהיה רוצה לקבל שוב. תארו אותו ותנו לשני להחזיר אותו אליכם."
+  },
+  {
+    "id": 280,
+    "deck": "closeness",
+    "title": "רגע פרטי גם מחר",
+    "text": "רגע פרטי גם מחר — בחרו מחוות מגע אחת מהערב שתרצו לחזור אליה. חשבו על זמן פרטי שמתאים לשניכם ביום רגיל, ונסו אותה פעם נוספת עכשיו."
+  },
+  {
+    "id": 281,
+    "deck": "closeness",
+    "title": "איפה הגב מבקש מנוחה?",
+    "text": "איפה הגב מבקש מנוחה? — המקבל בוחר מקום בגב העליון שהיה רוצה להקדיש לו תשומת לב. הנותן מניח שם כף יד חמה, ואז מנסה ליטוף או עיסוי עדין. המקבל מכוון מה להשאיר ומה לשנות."
+  },
+  {
+    "id": 282,
+    "deck": "closeness",
+    "title": "כף יד על הבטן",
+    "text": "כף יד על הבטן — הניחו כף יד נינוחה על הבטן של השני, בלי ללחוץ. המקבל בוחר: להשאיר את היד בשקט או להניע אותה בעיגולים איטיים."
+  },
+  {
+    "id": 283,
+    "deck": "closeness",
+    "title": "בין הכתפיים",
+    "text": "בין הכתפיים — נסו שלוש תנועות עדינות בגב העליון: ליטוף רחב, עיגולים קטנים והנחת שתי כפות ידיים. המקבל בוחר איזו מהן ירצה לקבל שוב."
+  },
+  {
+    "id": 284,
+    "deck": "closeness",
+    "title": "מסלול על הגב",
+    "text": "מסלול על הגב — ציירו באצבע צורה פשוטה על גבו של השני. אחרי שזיהה אותה, בקשו ממנו לבחור: צורה נוספת או להפוך את הציור לליטוף."
+  },
+  {
+    "id": 285,
+    "deck": "closeness",
+    "title": "מהכתף עד קצות האצבעות",
+    "text": "מהכתף עד קצות האצבעות — העבירו כף יד לאט מהכתף לאורך הזרוע ועד כף היד. המקבל אומר היכן כדאי להתעכב. חזרו על המסלול לפי ההכוונה שלו."
+  },
+  {
+    "id": 286,
+    "deck": "closeness",
+    "title": "שתי ידיים חמות",
+    "text": "שתי ידיים חמות — חממו את כפות הידיים זו בזו והניחו אותן על הגב או על צידי הבטן של השני. המתינו מעט ושאלו: ״להישאר כך, או להתחיל לנוע?״"
+  },
+  {
+    "id": 287,
+    "deck": "closeness",
+    "title": "מגע רחב או קל?",
+    "text": "מגע רחב או קל? — על הגב העליון, נסו פעם אחת ליטוף בכף היד כולה ופעם אחת בקצות האצבעות. המקבל בוחר מה נעים לו הערב — ואפשר לשלב ביניהם."
+  },
+  {
+    "id": 288,
+    "deck": "closeness",
+    "title": "חיבוק מאחור, לפי בקשה",
+    "text": "חיבוק מאחור, לפי בקשה — המקבל מכוון היכן נוח לו שהידיים יונחו: סביב המותניים, על הבטן או גבוה יותר. מצאו יחד חיבוק שאפשר לנוח בתוכו."
+  },
+  {
+    "id": 289,
+    "deck": "closeness",
+    "title": "לצייר מסביב",
+    "text": "לצייר מסביב — המקבל מצביע על אזור בבטן שנעים לו לקבל בו מגע. ציירו בו עיגולים רכים בגדלים שונים, בלי לחץ. תנו לו לבחור את הגודל ואת הקצב."
+  },
+  {
+    "id": 290,
+    "deck": "closeness",
+    "title": "כתף אחת בכל פעם",
+    "text": "כתף אחת בכל פעם — הקדישו תשומת לב לכתף אחת במגע עדין. לפני שעוברים לשנייה, שאלו: ״אותו הדבר, רך יותר או תנועה אחרת?״ תנו לתשובה להוביל."
+  },
+  {
+    "id": 291,
+    "deck": "closeness",
+    "title": "מנוחה על החזה",
+    "text": "מנוחה על החזה — הניחו כף יד על החלק העליון של בית החזה של השני, במקום שהוא בוחר. הישארו כך כמה נשימות. אפשר להוסיף ליטוף קטן או פשוט להשאיר את היד."
+  },
+  {
+    "id": 292,
+    "deck": "closeness",
+    "title": "הדרך שנעים לחזור עליה",
+    "text": "הדרך שנעים לחזור עליה — בחרו יחד מסלול קצר בחלק העליון של הגוף: מהכתף לזרוע, מהכתף לשכמה או לאורך צד הגב. עברו עליו לאט, ואז תנו למקבל לשנות פרט אחד במסלול."
+  },
+  {
+    "id": 293,
+    "deck": "closeness",
+    "title": "הפינוק שהייתי בוחר לעצמי",
+    "text": "הפינוק שהייתי בוחר לעצמי — הדגימו על גבו של השני מגע שהייתם רוצים לקבל בעצמכם. אחר כך מתחלפים, והוא מנסה להחזיר לכם בדיוק את מה שהראיתם."
+  },
+  {
+    "id": 294,
+    "deck": "closeness",
+    "title": "שלושה מקומות, בחירה אחת",
+    "text": "שלושה מקומות, בחירה אחת — הציעו מגע קצר בשלושה אזורים שמתאימים לשניכם: בטן, גב וכתפיים. המקבל בוחר היכן ירצה שתישארו, ואיזה מגע ירצה שם."
+  },
+  {
+    "id": 295,
+    "deck": "closeness",
+    "title": "בלי להחליף מיד",
+    "text": "בלי להחליף מיד — בחרו מי מקבל עכשיו פינוק בגב, בבטן או בחלק העליון של הגוף. הוא מכוון, והשני מקשיב. אין צורך למהר להתחלף — החליטו יחד מתי הרגע הושלם."
+  },
+  {
+    "id": 296,
+    "deck": "closeness",
+    "title": "קרוב בדיוק במידה",
+    "text": "קרוב בדיוק במידה — התחבקו צמוד. כל אחד מכוון בעדינות: קצת יותר קרוב, קצת יותר רך או בדיוק כך. מצאו חיבוק ששניכם רוצים להישאר בו."
+  },
+  {
+    "id": 297,
+    "deck": "closeness",
+    "title": "החיבוק שחיכיתי לו",
+    "text": "החיבוק שחיכיתי לו — השלימו: ״היום הייתי שמח/ה לחיבוק ברגע ש…״. ספרו על הרגע ותנו זה לזו את החיבוק שהתאים לו."
+  },
+  {
+    "id": 298,
+    "deck": "closeness",
+    "title": "לב אל לב",
+    "text": "לב אל לב — עמדו פנים אל פנים והתחבקו, כשהחלק העליון של הגוף קרוב בנוחות. הניחו את הראש במקום שנעים לכם וקחו רגע בלי לדבר."
+  },
+  {
+    "id": 299,
+    "deck": "closeness",
+    "title": "עטופים מאחור",
+    "text": "עטופים מאחור — אחד מחבק מאחור, והשני מכוון היכן נעים לו להניח את הידיים. המקבל יכול להניח את ידיו על ידי המחבק ולהישען מעט לאחור."
+  },
+  {
+    "id": 300,
+    "deck": "closeness",
+    "title": "תנועה קטנה ביחד",
+    "text": "תנועה קטנה ביחד — התחבקו צמוד והתנועעו קלות מצד לצד. בלי להכריז, נסו להחליף מי מוביל את התנועה."
+  },
+  {
+    "id": 301,
+    "deck": "closeness",
+    "title": "אותו חיבוק, שינוי קטן",
+    "text": "אותו חיבוק, שינוי קטן — התחילו בחיבוק הרגיל שלכם. כל אחד משנה פרט אחד: מקום הידיים, זווית הראש או מידת הקרבה. גלו אם מצאתם משהו שתרצו לאמץ."
+  },
+  {
+    "id": 302,
+    "deck": "closeness",
+    "title": "חיבוק על הספה",
+    "text": "חיבוק על הספה — התיישבו קרוב, מצאו תנוחה נוחה והקיפו זה את זו בידיים. כל אחד אומר שינוי קטן שיהפוך את התנוחה לנעימה יותר."
+  },
+  {
+    "id": 303,
+    "deck": "closeness",
+    "title": "ניחוש בתוך החיבוק",
+    "text": "ניחוש בתוך החיבוק — לפני שמתחבקים, נחשו מה השני ירצה: יד בגב העליון, ליטוף לאורך הגב או ידיים שנשארות בשקט. מגלים ומנסים."
+  },
+  {
+    "id": 304,
+    "deck": "closeness",
+    "title": "מילה ליד האוזן",
+    "text": "מילה ליד האוזן — בתוך חיבוק צמוד, אמרו בשקט דבר אחד שאתם אוהבים בקרבה ביניכם. השני יכול להשיב במילים או לקרב אתכם מעט."
+  },
+  {
+    "id": 305,
+    "deck": "closeness",
+    "title": "כאן נשארים קצת",
+    "text": "כאן נשארים קצת — בחרו את החיבוק שהכי אהבתם הערב וחזרו אליו. בלי טיימר ובלי משימה נוספת — המשיכו עד שמתחשק לשניכם לעבור הלאה."
+  }
+];
+ALL_CARDS.push(...PRIVATE_CARDS);
+PRIVATE_CARDS.forEach(c => {
+  const body = c.id >= 281 && c.id <= 295;
+  CARD_META[c.id] = {type:'activity', interaction:'both', isPhysical:true,
+    isTouchActivity:true, similarityGroup:body ? (c.text.includes('בטן') ? 'private_belly' : 'private_back') : (c.text.includes('חיבוק') ? 'private_hug' : 'private_discovery'),
+    statedDurationSec:null, needsReview:false, replayPolicy:'evergreen'};
+});
+
+/* בחירת האווירה משפיעה על השליפה, ולא על קלפים שכבר הושלמו. */
+const MOOD_MIX = {
+  balanced:{talk:.35,play:.15,care:.12,touch:.38},
+  talk:{talk:.7,play:.1,care:.1,touch:.1},
+  play:{talk:.2,play:.6,care:.1,touch:.1},
+  close:{talk:.2,play:.05,care:.15,touch:.6}
+};
+function currentMix(){
+  const mix = {...(MOOD_MIX[gameState.mood] || MOOD_MIX.balanced)};
+  if (gameState.touchEnabled === false){
+    mix.touch = 0;
+    const total = mix.talk + mix.play + mix.care;
+    ['talk','play','care'].forEach(k => mix[k] /= total);
+  }
+  return mix;
+}
+function readEveningSettings(){
+  gameState.mood = document.getElementById('evening-mood').value;
+  gameState.touchEnabled = document.getElementById('evening-touch').checked;
+  persist();
+}
+function paintEveningSettings(){
+  document.getElementById('evening-mood').value = gameState.mood || 'balanced';
+  document.getElementById('evening-touch').checked = gameState.touchEnabled !== false;
+}
+function changeEveningMood(){
+  askChoice('מה מתאים עכשיו?', 'הבחירה תשנה את הקלפים שנותרו בסבב. הרגעים שכבר עברתם נשמרים.',
+    [['balanced','קצת מהכול'],['talk','לדבר'],['play','לצחוק'],['close','להתקרב']].map(([key,label]) => ({label,action:()=>{
+      const a = gameState.active;
+      if (!a) return;
+      gameState.mood = key;
+      const left = a.target - a.completed;
+      const played = new Set(a.queue.slice(0,a.pos));
+      const next = buildRound(left, roundPool(a).filter(c => !played.has(c.id)));
+      if (!next.length){ showToast('אין כרגע קלפים מתאימים — אפשר לסיים או להמשיך'); return; }
+      a.queue = a.queue.slice(0,a.pos).concat(next.map(c=>c.id));
+      a.target = a.completed + next.length;
+      resetCardState(); persist(); renderCard();
+    }})));
+}
+const JOURNEYS = [
+ {id:306,title:'פעם היית בוחר אחרת',question:'התפנו לנו מחר שעתיים יחד, בלי סידורים. מה בן או בת הזוג ירצו לעשות היום?',
+  options:['קפה בחוץ','טיול קצר','להישאר בבית','משהו אחר'],
+  actions:['הכינו משקה ושבו יחד בפינה שקטה. מה מהבילוי בחוץ אפשר להביא לרגע הזה?','אם מתאים, צאו לסיבוב קצר יחד. אפשר גם לבחור מסלול לפעם הבאה ולספר מה תרצו למצוא בו.','בחרו פינה נוחה בבית והקדישו לעצמכם רגע בלי מטלות. כל אחד מציע פרט שיהפוך אותו לנעים יותר.','ספרו מה רציתם ובחרו יחד גרסה קטנה שאפשר לעשות הערב.']},
+ {id:307,title:'מה עוזר לי היום',question:'אחרי יום עמוס, מה בן או בת הזוג הכי ירצו מכם היום?',
+  options:['שקט ביחד','שמישהו יקשיב','משהו מצחיק','עזרה קטנה'],
+  actions:['הניחו את המכשיר ושבו יחד בשקט. אין צורך למלא אותו בשיחה.','תנו למי שבחר לספר מה מעסיק אותו. השני מקשיב ושואל שאלה אחת לפני שמציע עצה.','ספרו משהו קטן שהצחיק אתכם לאחרונה, או שחזרו יחד סיפור משעשע ששניכם זוכרים.','בקשו דבר קטן ומעשי שיעזור הערב. בחרו יחד מה אפשר לעשות עכשיו.']},
+ {id:308,title:'איזו קרבה מתאימה עכשיו',question:'איזה מגע בן או בת הזוג ירצו עכשיו? נחשו לפני ששואלים.',touch:true,
+  options:['חיבוק עוטף','ידיים שמחזיקות','מגע עדין בגב','משהו אחר'],
+  actions:['התחבקו ותנו למקבל לכוון את מידת הקרבה ואת מקום הידיים. נשארים כל עוד נעים לשניכם.','החזיקו ידיים. המקבל בוחר אם להשאיר אותן בשקט או להוסיף ליטוף באגודל.','המקבל בוחר מקום בגב ומכוון את התנועה והעוצמה. נסו עד שמוצאים מה נעים היום.','ספרו איזה מגע מתאים עכשיו, אם בכלל. אפשר לבחור גם קרבה בלי מגע.']}
+];
+JOURNEYS.forEach(j => {
+  ALL_CARDS.push({id:j.id,deck:j.touch?'closeness':'guess',text:j.title+' — '+j.question,journey:j});
+  CARD_META[j.id] = {type:'guess',interaction:'guess_reveal',isPhysical:!!j.touch,isTouchActivity:!!j.touch,
+    similarityGroup:'discovery_sequence',statedDurationSec:null,needsReview:false,replayPolicy:'evergreen'};
+});
+function startDiscoveryEvening(){
+  guardStart(()=>{
+    readEveningSettings();
+    // Explicit mode keeps the three sequences together; each is one card with three stages.
+    startRound(JOURNEYS.length,'deck','discovery');
+  });
+}
+function renderJourney(card){
+  const box = document.getElementById('journey-choices');
+  box.replaceChildren(); box.hidden = true;
+  if (!card.journey) return;
+  const a = gameState.active, j = card.journey, stage = a.journeyStage || 0;
+  const primary = document.getElementById('btn-primary');
+  document.getElementById('turn-line').textContent = `${j.title} · ${['מנחשים','מגלים','עושים'][stage]} · ${stage+1} מתוך 3`;
+  if (stage === 0){
+    document.getElementById('card-text').textContent = j.question+' '+j.options.join(' · ');
+    primary.textContent = 'ממשיכים לגילוי';
+    return;
+  }
+  document.getElementById('guess-box').hidden = true;
+  if (stage === 1){
+    document.getElementById('card-text').textContent = `הניחוש היה: ${a.guessText || 'לא נכתב'}. מה התשובה היום? ספרו מה השתנה עם השנים, או איזה פרט קטן השני עוד לא מכיר.`;
+    box.hidden = false;
+    j.options.forEach((label,i)=>{
+      const b = document.createElement('button'); b.className='btn btn-ghost'; b.textContent=label;
+      b.setAttribute('aria-pressed',String(a.journeyAnswer === i));
+      b.onclick=()=>{ a.journeyAnswer=i; persist(); renderCard(); };
+      box.append(b);
+    });
+    primary.textContent = 'עושים משהו עם הגילוי';
+  } else {
+    document.getElementById('card-text').textContent = j.actions[a.journeyAnswer] || j.actions[j.actions.length-1];
+    primary.textContent = 'ממשיכים כשמתחשק';
+  }
+  document.getElementById('badge-right').textContent = primary.textContent;
+}
+function advanceJourney(card){
+  const a = gameState.active, stage = a.journeyStage || 0;
+  if (stage === 0 && a.guessPhase !== 'revealed'){
+    showToast('כתבו והסתירו את הניחוש, ואז גלו אותו יחד'); return true;
+  }
+  if (stage === 1 && !Number.isInteger(a.journeyAnswer)){
+    showToast('בחרו את התשובה שמתאימה היום'); return true;
+  }
+  if (stage < 2){ a.journeyStage=stage+1; persist(); renderCard(); return true; }
+  return false;
+}
+function saveDiscovery(){
+  const input=document.getElementById('discovery-input'), text=input.value.trim();
+  if (!text){ showToast('אפשר לכתוב משפט קצר, או להשאיר את הרגע ביניכם'); return; }
+  gameState.discoveries = (gameState.discoveries || []).concat({text,date:new Date().toISOString()}).slice(-50);
+  const saved = persist(); input.value=''; renderDiscoveries();
+  showToast(saved ? 'הרגע נשמר באלבום שבמכשיר' : 'הרגע נשמר רק עד סגירת החלון');
+}
+function renderDiscoveries(){
+  const host=document.getElementById('discoveries'); host.replaceChildren();
+  (gameState.discoveries || []).slice().reverse().forEach(note=>{
+    const div=document.createElement('div'); div.className='discovery-note';
+    div.textContent=new Date(note.date).toLocaleDateString('he-IL')+' — '+note.text; host.append(div);
+  });
+}
+
 function validateCardMetadata(){
   const validTypes = new Set(['guess','memory','conversation','humor','challenge','gesture','activity','pause']);
   const validInteractions = new Set(['individual','both','alternating','guess_reveal']);
   const metaKeys = Object.keys(CARD_META).map(Number);
-  if (ALL_CARDS.length !== 250 || metaKeys.length !== 250){
+  if (ALL_CARDS.length !== metaKeys.length){
     console.warn('Metadata count mismatch:', ALL_CARDS.length, metaKeys.length); return false;
   }
   const seen = new Set();
   for (const card of ALL_CARDS){
-    if (seen.has(card.id) || card.id < 1 || card.id > 250){ console.warn('Bad card id', card.id); return false; }
+    if (seen.has(card.id) || card.id < 1 || !Number.isInteger(card.id)){ console.warn('Bad card id', card.id); return false; }
     seen.add(card.id);
     const m = CARD_META[card.id];
     if (!m){ console.warn('Missing meta', card.id); return false; }
@@ -1735,12 +2211,13 @@ function bucketOf(card){
 
 /* קלפים שחייבים מקום מינימלי בסיבוב — הם מתייחסים למה שכבר שוחק.
    קלף 148 מבקש לבחור קלף מהערב, ולכן אין לו משמעות לפני שיש מה לבחור. */
-const MIN_POSITION = { 148: 12 };
+const MIN_POSITION = { 148: 12, 279: 3, 280: 3, 305: 3 };
 function minPosOf(card){ return MIN_POSITION[card.id] || 0; }
 function positionOk(card, pos1){ return pos1 >= minPosOf(card); }
 
 /* --- זכאות לשליפה --------------------------------------------------- */
 function isEligible(card, opts){
+  if (gameState.touchEnabled === false && CARD_META[card.id]?.isTouchActivity) return false;
   const st = statusOf(card.id);
   if (st && st.state === 'retired') return false;   // הוסר ביוזמת המשתתפים
   // חפיסת המועדפים היא בחירה מפורשת — כללי הגיוון לא חלים עליה
@@ -1790,7 +2267,7 @@ function buildRound(size, pool){
   // יעדים שסכומם בדיוק size (שיטת השארית הגדולה).
   // בלי זה החיתוך הסופי מוחק דלי שלם — ולכן 'מחווה' נעלם בסיבוב של 10.
   const keys = ['talk','play','care','touch'];
-  const raw  = keys.map(k => size * ROUND_MIX[k]);
+  const raw  = keys.map(k => size * currentMix()[k]);
   const want = raw.map(Math.floor);
   let left = size - want.reduce((a,b)=>a+b,0);
   keys.map((k,i)=>({i,frac:raw[i]-want[i]}))
@@ -1899,7 +2376,7 @@ function startRound(size, mode, deckId){
   const favMode = (mode === 'favorites');
   const opts = { favoritesMode: favMode };
   let pool = ALL_CARDS;
-  if (mode === 'deck' && deckId !== 'all') pool = ALL_CARDS.filter(c => c.deck === deckId);
+  if (mode === 'deck' && deckId !== 'all') pool = ALL_CARDS.filter(c => deckId === 'discovery' ? !!c.journey : c.deck === deckId);
   if (favMode) pool = ALL_CARDS.filter(c => gameState.favoriteCardIds.has(c.id));
 
   let queue = (mode === 'mixed') ? buildRound(size, pool)
@@ -1939,11 +2416,11 @@ function guardStart(fn){
   ]);
 }
 
-function startMixedEvening(size){ guardStart(()=> startRound(size, 'mixed', 'all')); }
+function startMixedEvening(size){ guardStart(()=> { readEveningSettings(); startRound(size, 'mixed', 'all'); }); }
 function deckSize(deckId){
   return deckId === 'all' ? ALL_CARDS.length : ALL_CARDS.filter(c => c.deck === deckId).length;
 }
-function startDeckPlay(deckId){ guardStart(()=> startRound(deckSize(deckId), 'deck', deckId)); }
+function startDeckPlay(deckId){ guardStart(()=> { readEveningSettings(); startRound(deckSize(deckId), 'deck', deckId); }); }
 function startFavoritesPlay(){
   if (!gameState.favoriteCardIds.size){ showToast('סמנו קלף בלב כדי לבנות את החפיסה שלכם'); return; }
   guardStart(()=> startRound(gameState.favoriteCardIds.size, 'favorites', 'favorites'));
@@ -1973,7 +2450,7 @@ function continueUnseenRound(size){
 /* מחליף את הקלף הנוכחי באחר, בלי להקטין את מספר המשימות */
 function roundPool(a){
   if (a.mode === 'favorites') return ALL_CARDS.filter(c => gameState.favoriteCardIds.has(c.id));
-  if (a.mode === 'deck' && a.deckId !== 'all') return ALL_CARDS.filter(c => c.deck === a.deckId);
+  if (a.mode === 'deck' && a.deckId !== 'all') return ALL_CARDS.filter(c => a.deckId === 'discovery' ? !!c.journey : c.deck === a.deckId);
   return ALL_CARDS;
 }
 
@@ -2167,6 +2644,7 @@ function persist(){
     favoriteCardIds: Array.from(gameState.favoriteCardIds),
     cardStatus: gameState.cardStatus,
     roundNumber: gameState.roundNumber,
+    mood: gameState.mood, touchEnabled: gameState.touchEnabled, discoveries: gameState.discoveries,
     active: gameState.active
   }));
 }
@@ -2189,6 +2667,9 @@ function applySaved(p){
   gameState.cardStatus = p.cardStatus || {};
   gameState.roundNumber = p.roundNumber || 0;
   gameState.active = p.active || null;
+  gameState.mood = MOOD_MIX[p.mood] ? p.mood : 'balanced';
+  gameState.touchEnabled = p.touchEnabled !== false;
+  gameState.discoveries = Array.isArray(p.discoveries) ? p.discoveries.slice(-50) : [];
 }
 function resumeActiveRound(){
   if (!gameState.active){ goHome(); return; }
@@ -2210,6 +2691,7 @@ function saveCoupleMemory(){
 /* מחיקה מלאה — כולל השמות. זה מה שמאפשר למסור את המכשיר לזוג אחר. */
 function wipeEverything(){
   Store.clear();
+  gameState.mood = 'balanced'; gameState.touchEnabled = true; gameState.discoveries = [];
   gameState.partner1 = '';
   gameState.partner2 = '';
   gameState.favoriteCardIds = new Set();
@@ -2283,6 +2765,7 @@ function goHome(){
     retLine.hidden = false;
   } else retLine.hidden = true;
 
+  paintEveningSettings();
   updateFavoritesBadge();
   paintInstallStrip();
   showScreen('welcome-screen');
@@ -2309,6 +2792,7 @@ function renderDeckSpines(){
   const host = document.getElementById('deck-spines');
   host.innerHTML = ['guess','memories','humor','gesture','closeness','massage'].map(k=>{
     const d = DECKS[k];
+    d.count = ALL_CARDS.filter(c => c.deck === k).length;
     return `<button class="spine${d.accent?' accent':''}" onclick="startDeckPlay('${k}')">
       <span class="glyph" aria-hidden="true">${d.icon}</span><b>${d.short}</b><span>${d.count}</span></button>`;
   }).join('');
@@ -2400,7 +2884,7 @@ function renderCard(){
   renderProgress();
   document.getElementById('card-deck-icon').innerHTML = ICON_SM(deck.icon);
   document.getElementById('card-deck-name').textContent = deck.name;
-  document.getElementById('card-no').textContent = `${card.id} / 250`;
+  document.getElementById('card-no').textContent = `${card.id} / ${ALL_CARDS.length}`;
 
   const txt = document.getElementById('card-text');
   txt.textContent = card.text;
@@ -2412,8 +2896,8 @@ function renderCard(){
   const turnEl = document.getElementById('turn-line');
   const primary = document.getElementById('btn-primary');
   const badgeR  = document.getElementById('badge-right');
-  primary.textContent = 'השלמנו';
-  badgeR.textContent  = 'השלמנו';
+  primary.textContent = 'ממשיכים כשמתחשק';
+  badgeR.textContent  = 'ממשיכים';
 
   if (meta.interaction === 'both'){
     turnEl.innerHTML = `<span style="opacity:.85">${esc(deck.roleText)} · יחד</span>`;
@@ -2433,6 +2917,7 @@ function renderCard(){
   updateFavoriteButtonUI(card.id);
 
   renderGuess(meta);
+  renderJourney(card);
 
   // תרשים
   const dgBox = document.getElementById('diagram');
@@ -2512,7 +2997,7 @@ function guessAction(){
 
 function resetCardState(){
   const a = gameState.active; if (!a) return;
-  a.guessPhase = 'write'; a.guessText = ''; a.altPhase = 0;
+  a.guessPhase = 'write'; a.guessText = ''; a.altPhase = 0; a.journeyStage = 0; a.journeyAnswer = '';
 }
 
 /* הכפתור הראשי: בקלף alternating הוא קודם מעביר לשלב השני, ורק אז משלים */
@@ -2520,6 +3005,7 @@ function primaryAction(){
   const a = gameState.active; if (!a || gameState.isAnimatingCard) return;
   const c = currentCard(); if (!c) return;
   const m = CARD_META[c.id] || {};
+  if (c.journey && advanceJourney(c)) return;
   if (m.interaction === 'alternating' && (a.altPhase || 0) === 0){
     a.altPhase = 1;
     persist();
@@ -2661,10 +3147,12 @@ function finishSession(){
 
   const done = countByState('done'), fresh = ALL_CARDS.filter(isEligible).length;
   document.getElementById('tally').innerHTML =
-    `השלמתם <b>${a ? a.completed : 0}</b> משימות הערב · <b>${done}</b> קלפים בסך הכול · <b>${fresh}</b> זמינים לפעם הבאה`;
+    `הערב פגשתם <b>${a ? a.completed : 0}</b> קלפים — אפשר להישאר עם רגע אחד טוב · <b>${done}</b> קלפים בסך הכול · <b>${fresh}</b> זמינים לפעם הבאה`;
 
   document.getElementById('btn-more-10').hidden = false;
   gameState.active = null;
+  document.getElementById('discovery-input').value = '';
+  renderDiscoveries();
   persist();
   showScreen('summary-screen');
 }
