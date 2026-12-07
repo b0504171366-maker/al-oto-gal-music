@@ -373,6 +373,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
 }
 .evening-settings{display:grid;gap:10px;margin:16px 0;padding:16px;border:1px solid #C6A45B66;border-radius:12px}.evening-settings select{font:inherit;background:#2D0914;color:#E6D09B;padding:10px;border:1px solid #C6A45B;border-radius:8px}.evening-settings p{font-size:14px;line-height:1.6;margin:0}.journey-choices{display:flex;flex-wrap:wrap;gap:8px}.journey-choices button[aria-pressed="true"]{outline:2px solid #E6D09B}.discovery-note{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-bottom:1px solid #C6A45B55}#summary-screen label{display:block;margin:16px 0 8px}#journey-choices[hidden]{display:none}
 .followup-label{display:block;font-size:13px;line-height:1.6;color:var(--gold,#C6A45B);margin:6px 0}.touch-invitation{font-size:15px;line-height:1.7;margin:8px 0}#continuation-panel{font-size:13px;line-height:1.6}#continuation-context{white-space:pre-wrap;overflow-wrap:anywhere}#continuation-panel details{margin:6px 0}#touch-progression[hidden],#actual-answer-box[hidden],#continuation-panel[hidden]{display:none}
+.answer-options{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.answer-options .btn{flex:1 1 120px;padding:10px;font-size:14px}.answer-options .btn[aria-pressed="true"]{outline:2px solid #E6D09B}.answer-options[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -454,8 +455,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
 
           <div class="evening-settings">
             <label for="evening-mood">מה מתאים לנו הערב?</label>
+            <p id="evening-rhythm"></p>
             <select id="evening-mood" onchange="readEveningSettings()">
-              <option value="balanced">קצת מהכול</option><option value="play">לצחוק</option>
+              <option value="balanced">ערב של קרבה</option><option value="play">לצחוק</option>
               <option value="talk">לדבר</option><option value="close">להתקרב</option>
             </select>
             <label><input id="evening-touch" type="checkbox" checked onchange="readEveningSettings()"> לשלב קלפי מגע</label>
@@ -522,12 +524,14 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
                   <p class="guess-hint" id="guess-hint"></p>
                   <textarea class="guess-input" id="guess-input" rows="2" maxlength="140"
                             placeholder="כתבו כאן את הניחוש…" aria-label="הניחוש שלכם"></textarea>
+                  <div id="guess-options" class="answer-options" hidden></div>
                   <p class="guess-shown" id="guess-shown" hidden></p>
                   <button class="btn btn-ghost" id="guess-btn" onclick="guessAction()">הסתרת הניחוש</button>
                 </div>
 
                 <div id="actual-answer-box" hidden>
                   <label class="followup-label" for="actual-answer">התשובה האמיתית, אם תרצו לקחת אותה להמשך (לא חובה)</label>
+                  <div id="actual-answer-options" class="answer-options" hidden></div>
                   <textarea id="actual-answer" class="guess-input" rows="1" maxlength="140" oninput="gameState.active.actualAnswer=this.value;persist()"></textarea>
                 </div>
                 <div id="continuation-panel" hidden>
@@ -1968,10 +1972,10 @@ PRIVATE_CARDS.forEach(c => {
 
 /* בחירת האווירה משפיעה על השליפה, ולא על קלפים שכבר הושלמו. */
 const MOOD_MIX = {
-  balanced:{talk:.35,play:.15,care:.12,touch:.38},
+  balanced:{talk:.15,play:.10,care:.05,touch:.70},
   talk:{talk:.7,play:.1,care:.1,touch:.1},
   play:{talk:.2,play:.6,care:.1,touch:.1},
-  close:{talk:.2,play:.05,care:.15,touch:.6}
+  close:{talk:.10,play:.05,care:.05,touch:.80}
 };
 function currentMix(){
   const mix = {...(MOOD_MIX[gameState.mood] || MOOD_MIX.balanced)};
@@ -1985,15 +1989,22 @@ function currentMix(){
 function readEveningSettings(){
   gameState.mood = document.getElementById('evening-mood').value;
   gameState.touchEnabled = document.getElementById('evening-touch').checked;
+  paintEveningRhythm();
   persist();
+}
+function paintEveningRhythm(){
+  const line=document.getElementById('evening-rhythm');
+  if(gameState.touchEnabled===false){line.textContent='שיחה, צחוק ומחוות — ללא קלפי מגע.';return;}
+  line.textContent=gameState.mood==='close'?'פתיחה קצרה ורצף קרבה — עד 16 קלפי מגע בסבב של 20.':(gameState.mood||'balanced')==='balanced'?'פתיחה קלילה ואז זמן לקרבה — עד 14 קלפי מגע בסבב של 20.':'שיחה או צחוק, עם נגיעות של קרבה לאורך הערב.';
 }
 function paintEveningSettings(){
   document.getElementById('evening-mood').value = gameState.mood || 'balanced';
   document.getElementById('evening-touch').checked = gameState.touchEnabled !== false;
+  paintEveningRhythm();
 }
 function changeEveningMood(){
   askChoice('מה מתאים עכשיו?', 'הבחירה תשנה את הקלפים שנותרו בסבב. הרגעים שכבר עברתם נשמרים.',
-    [['balanced','קצת מהכול'],['talk','לדבר'],['play','לצחוק'],['close','להתקרב']].map(([key,label]) => ({label,action:()=>{
+    [['balanced','ערב של קרבה'],['talk','לדבר'],['play','לצחוק'],['close','להתקרב']].map(([key,label]) => ({label,action:()=>{
       const a = gameState.active;
       if (!a) return;
       gameState.mood = key;
@@ -2035,7 +2046,7 @@ function renderJourney(card){
   if (!card.journey) return;
   const a = gameState.active, j = card.journey, stage = a.journeyStage || 0;
   const primary = document.getElementById('btn-primary');
-  document.getElementById('turn-line').textContent = `${j.title} · ${['מנחשים','מגלים','עושים'][stage]} · ${stage+1} מתוך 3`;
+  document.getElementById('turn-line').textContent = `${['מנחשים','מגלים','עושים'][stage]} · שלב ${stage+1} מתוך 3`;
   if (stage === 0){
     document.getElementById('card-text').textContent = j.question+' '+j.options.join(' · ');
     primary.textContent = 'ממשיכים לגילוי';
@@ -2627,6 +2638,16 @@ function prepareTouchCard(){
   persist();
 }
 function nextAutomaticTouchLevel(card){
+  const a=gameState.active;
+  if(a?.mode==='mixed'){
+    const total=a.queue.filter(id=>CARD_META[id]?.isTouchActivity).length;
+    const done=(Number(a.completedTouchCards)||0)+1;
+    const warm=Math.max(1,Math.floor(total*.15));
+    const middle=Math.max(warm+1,Math.floor(total*.40));
+    const close=Math.max(middle+1,Math.floor(total*.70));
+    const planned=done>=close?4:done>=middle?3:done>=warm?2:1;
+    return Math.min(4,Math.max(touchLevel(),intimacyOf(card),planned));
+  }
   return Math.min(4,Math.max(touchLevel(),intimacyOf(card))+1);
 }
 function renderTouchProgression(card){
@@ -2653,6 +2674,7 @@ function renderCardContinuation(card){
   if (!a.followupActive){
     if (meta.interaction==='guess_reveal' && a.guessPhase==='revealed'){
       answerBox.hidden=false;answer.value=a.actualAnswer||'';
+      renderActualAnswerOptions(card);
     }
     if (!(meta.interaction==='alternating' && !a.altPhase)){
       document.getElementById('btn-primary').textContent='המשך לקלף הזה';
@@ -2720,7 +2742,6 @@ const MEMORY_STORAGE_KEY = 'al_oto_gal_couple_memory_v3';
 const SAVE_VERSION = 4;
 
 /* --- פרמטרים ניתנים לכוונון -------------------------------------- */
-const ROUND_MIX = { talk:0.35, play:0.15, care:0.12, touch:0.38 };
 const REPLAY = {
   evergreenCooldown: 1,   // כמה סיבובים לפני שפעילות חווייתית זכאית לחזור
   favoriteCooldown: 3,    // קלף גילוי מועדף זכאי לחזור אחרי כך וכך סיבובים
@@ -2866,13 +2887,13 @@ function buildRound(size, pool){
   const picked = [], used = new Set(), groupCount = {};
   const maxPerGroup = Math.max(2, Math.round(size / 7));   // אחרת אי אפשר לפזר אותן
   const grp = c => (CARD_META[c.id]||{}).similarityGroup;
-  const take = (bucket, n) => {
+  const take = (bucket, n, relaxGroups=false) => {
     const list = byBucket[bucket], skipped = [];
     while (n > 0 && list.length){
       const c = list.shift();
       if (used.has(c.id)) continue;
       const k = grp(c);
-      if (k && (groupCount[k]||0) >= maxPerGroup){ skipped.push(c); continue; }
+      if (!relaxGroups && k && (groupCount[k]||0) >= maxPerGroup){ skipped.push(c); continue; }
       if (k) groupCount[k] = (groupCount[k]||0) + 1;
       used.add(c.id); picked.push(c); n--;
     }
@@ -2889,17 +2910,54 @@ function buildRound(size, pool){
   keys.map((k,i)=>({i,frac:raw[i]-want[i]}))
       .sort((a,b)=>b.frac-a.frac)
       .forEach(o=>{ if (left > 0){ want[o.i]++; left--; } });
-  if (size >= 4) keys.forEach((k,i)=>{                      // לפחות אחד מכל סוג
-    if (want[i] === 0){ const m = want.indexOf(Math.max(...want)); want[m]--; want[i] = 1; }
+  if (size >= 12) keys.forEach((k,i)=>{ // In a full round, keep variety without forcing touch when disabled.
+    if (want[i] === 0 && currentMix()[k]>0){ const m = want.indexOf(Math.max(...want)); want[m]--; want[i] = 1; }
   });
-  keys.forEach((k,i)=> take(k, want[i]));
+  // Keep the requested mix even when a similarity group has reached its soft limit.
+  keys.forEach((k,i)=>{ const missing=take(k,want[i]); if (missing) take(k,missing,true); });
   // השלמה לגודל המבוקש מכל מה שנותר, בלי כפילויות
   const rest = shuffleArray(src.filter(c => !used.has(c.id)));
   while (picked.length < size && rest.length){
     const c = rest.shift();
     if (!used.has(c.id)){ used.add(c.id); picked.push(c); }
   }
-  return arrangeRound(picked.slice(0, size));
+  const selected=picked.slice(0,size);
+  return selected.filter(c=>bucketOf(c)==='touch').length >= selected.length/2
+    ? arrangeClosenessRound(selected) : arrangeRound(selected);
+}
+
+/* A brief opening, then sustained touch runs with spaced breaks. No fixed alternation. */
+function arrangeClosenessRound(cards){
+  const touch=shuffleArray(cards.filter(c=>bucketOf(c)==='touch'));
+  const breaks=shuffleArray(cards.filter(c=>bucketOf(c)!=='touch'));
+  if (!touch.length || !breaks.length) return arrangeRound(cards);
+  const intro=breaks.length>=5?2:1, breakSlots=new Set();
+  for(let i=0;i<intro;i++) breakSlots.add(i);
+  const later=breaks.length-intro;
+  for(let i=1;i<=later;i++){
+    let slot=Math.min(cards.length-2,intro+Math.floor(i*(cards.length-intro)/(later+1)));
+    while(breakSlots.has(slot) && slot<cards.length-1)slot++;
+    breakSlots.add(slot);
+  }
+  const out=[];
+  const group=c=>CARD_META[c.id].similarityGroup;
+  function pick(list,pos){
+    let eligible=list.filter(c=>positionOk(c,pos));
+    if(!eligible.length)return null;
+    const recent=out.slice(-2).map(group);
+    let diverse=eligible.filter(c=>!recent.includes(group(c)));
+    if(diverse.length)eligible=diverse;
+    // The opening stays light; touch cards follow the intimacy already reached during play.
+    if(pos===1){const light=eligible.filter(c=>['talk','play'].includes(bucketOf(c)));if(light.length)eligible=light;}
+    const chosen=eligible[0];list.splice(list.indexOf(chosen),1);return chosen;
+  }
+  for(let i=0;i<cards.length;i++){
+    const preferred=breakSlots.has(i)?breaks:touch;
+    const other=preferred===touch?breaks:touch;
+    const chosen=pick(preferred,i+1)||pick(other,i+1);
+    if(chosen)out.push(chosen);
+  }
+  return out;
 }
 
 /* סידור: פתיחה נגישה, גיוון בין סוגים, מרחק בין משימות דומות,
@@ -3097,7 +3155,10 @@ function completeCard(){
   stopTimerInterval();
 
   if (CARD_META[card.id].isTouchActivity && (a.followupActive || a.journeyStage===2)){
-    if (!a.skipTouchProgression) a.touchLevel=nextAutomaticTouchLevel(card);
+    if (!a.skipTouchProgression){
+      a.touchLevel=nextAutomaticTouchLevel(card);
+      a.completedTouchCards=(Number(a.completedTouchCards)||0)+1;
+    }
   }
   setStatus(card.id, 'done', true);           // timesPlayed עולה רק כאן
   a.completed += 1;
@@ -3574,6 +3635,23 @@ function otherName(){
   return (i % 2 === 0) ? (gameState.partner2 || 'בן/בת זוג ב׳') : (gameState.partner1 || 'בן/בת זוג א׳');
 }
 
+function guessOptionsFor(card){
+  if(!card)return [];
+  if(card.journey)return card.journey.options;
+  return card.id===9?['שקט','טיול קצר','סיפור מצחיק','הפתעה']:[];
+}
+function fillAnswerButtons(host,options,selected,onSelect){
+  host.replaceChildren();
+  options.forEach(label=>{const b=document.createElement('button');b.type='button';b.className='btn btn-ghost';b.textContent=label;b.setAttribute('aria-pressed',String(label===selected));b.onclick=()=>onSelect(label);host.append(b);});
+}
+function renderActualAnswerOptions(card){
+  const options=guessOptionsFor(card),a=gameState.active;
+  const host=document.getElementById('actual-answer-options'),input=document.getElementById('actual-answer');
+  input.hidden=options.length>0;host.hidden=!options.length;
+  if(!options.length){host.replaceChildren();return;}
+  fillAnswerButtons(host,options,a.actualAnswer,label=>{a.actualAnswer=label;input.value=label;persist();renderActualAnswerOptions(card);fitCard();});
+}
+
 function renderGuess(meta){
   const box = document.getElementById('guess-box');
   if (!meta || meta.interaction !== 'guess_reveal'){ box.hidden = true; return; }
@@ -3583,6 +3661,8 @@ function renderGuess(meta){
   const shown= document.getElementById('guess-shown');
   const btn  = document.getElementById('guess-btn');
   box.hidden = false; btn.hidden = false;
+  const options=guessOptionsFor(currentCard());
+  const choices=document.getElementById('guess-options');choices.replaceChildren();choices.hidden=true;
 
   const phase = a.guessPhase || 'write';
   if (phase === 'write'){
@@ -3590,6 +3670,11 @@ function renderGuess(meta){
     inp.hidden = false; inp.value = a.guessText || '';
     shown.hidden = true;
     btn.textContent = 'הסתרת הניחוש';
+    if(options.length){
+      hint.textContent=`העבירו את המכשיר ל${otherName()} — בחרו את הניחוש בלי להראות.`;
+      inp.hidden=true;btn.hidden=true;choices.hidden=false;
+      fillAnswerButtons(choices,options,a.guessText,label=>{a.guessText=label;a.guessPhase='hidden';persist();renderGuess(meta);fitCard();});
+    }
   } else if (phase === 'hidden'){
     hint.textContent = `הניחוש מוסתר. החזירו את המכשיר ל${turnName()} — וכשאתם מוכנים, גלו.`;
     inp.hidden = true; shown.hidden = true;
