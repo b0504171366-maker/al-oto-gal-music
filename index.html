@@ -3042,12 +3042,81 @@ function mixedCardPriority(card){return priorityOf(card)+(prefersVerbalConnectio
 
 function touchLevel(){ return Math.max(1,Math.min(4,Number(gameState.active?.touchLevel)||1)); }
 function intimacyOf(card){ return CARD_META[card.id].intimacyLevel || 0; }
+/* Similarity uses the activity, not the source card's arbitrary level/modulo group. */
+const TOUCH_ACTIVITY_GROUPS = [
+ 'upper_touch','hands','kiss_route','neck','hands','upper_touch','hands',
+ 'back_waist','back_embrace','back_embrace','back_waist','close_embrace','back_embrace','guided_touch','tracing',
+ 'side_touch','side_embrace','close_embrace','kiss_route','guided_touch','close_embrace','guided_touch','side_embrace','side_touch',
+ 'neck','guided_touch','side_embrace','whisper','back_embrace','guided_touch','face_embrace','guided_touch','whisper','leg_touch','close_embrace'
+];
+function roundSimilarity(card){
+  if(!card)return null;
+  if(card.sourceNumber)return `touch_activity_${TOUCH_ACTIVITY_GROUPS[card.sourceNumber-1]}`;
+  const intent=connectionIntent(card);
+  return intent?`connection_${intent}`:CARD_META[card.id]?.similarityGroup;
+}
+function selectionStep(a=gameState.active){return Math.max(0,Number(a?.selectionStep)||0);}
+function isRoundCooling(card,a=gameState.active){
+  const group=roundSimilarity(card);
+  return !!(group && Number(a?.skippedGroups?.[group])>selectionStep(a));
+}
+function rememberRoundSkip(card,a=gameState.active){
+  const group=roundSimilarity(card);if(!a||!group)return;
+  a.skippedGroups=a.skippedGroups||{};
+  // The skip itself is one step; three following handled cards separate the group.
+  a.skippedGroups[group]=selectionStep(a)+4;
+}
+function advanceSelectionStep(a){a.selectionStep=selectionStep(a)+1;}
+function spaceCoolingCards(a){
+  const prefix=a.queue.slice(0,a.pos+1),tail=a.queue.slice(a.pos+1);
+  const pending=tail.filter(id=>!isRoundCooling(cardById(id),a)).concat(tail.filter(id=>isRoundCooling(cardById(id),a)));
+  const ordered=[];
+  while(pending.length){const index=pending.findIndex(id=>positionOk(cardById(id),prefix.length+ordered.length+1));ordered.push(pending.splice(index<0?0:index,1)[0]);}
+  a.queue=prefix.concat(ordered);
+}
+function prepareRoundCard(){
+  const a=gameState.active,card=currentCard();
+  if(!a||!card||a.followupActive||!isRoundCooling(card,a))return;
+  let index=-1;
+  // Preserve the current category when another queued card can fill it.
+  for(const sameBucket of [true,false]){
+    index=a.queue.findIndex((id,i)=>i>a.pos && !isRoundCooling(cardById(id),a)
+      && positionOk(cardById(id),a.pos+1)
+      && (!sameBucket||bucketOf(cardById(id))===bucketOf(card)));
+    if(index!==-1)break;
+  }
+  if(index!==-1){[a.queue[a.pos],a.queue[index]]=[a.queue[index],a.queue[a.pos]];a.touchPreparedId=null;persist();}
+  else{const replacement=findReplacement({avoidGroup:roundSimilarity(card)});if(replacement){a.queue[a.pos]=replacement.id;a.touchPreparedId=null;persist();}}
+}
+const CONNECTION_INTENTS={
+ appreciation:[8,16,20,24,37,43,47,52,57,62,74,113,120,125,129,132,137,141],
+ memory:[22,35,38,44,49,50,51,66,67,68,71,72,114,148],
+ time:[27,112,118,124,131,136,139]
+};
+function connectionIntent(card){
+  if(!card)return null;
+  if(card.connectionGroup)return ({plans:'time',daily:'attention'})[card.connectionGroup]||card.connectionGroup;
+  return Object.keys(CONNECTION_INTENTS).find(key=>CONNECTION_INTENTS[key].includes(card.id))||null;
+}
+function bridgeScore(card,previous){
+  if(!previous)return 0;
+  const intent=connectionIntent(previous);
+  if(!intent)return 0;
+  if(bucketOf(card)==='care' && connectionIntent(card)===intent)return 50;
+  if(bucketOf(card)==='touch'){
+    const group=TOUCH_ACTIVITY_GROUPS[card.sourceNumber-1];
+    const matches={appreciation:['close_embrace','upper_touch'],memory:['hands','back_waist','tracing'],time:['back_embrace','side_embrace'],attention:['hands','guided_touch']};
+    if((matches[intent]||[]).includes(group))return 20;
+  }
+  return 0;
+}
+
 function prepareTouchCard(){
   const a=gameState.active, card=currentCard();
   if (!a || !card || !intimacyOf(card) || a.followupActive || a.touchPreparedId===card.id) return;
   const level=touchLevel(), pool=roundPool(a), opts={favoritesMode:a.mode==='favorites'};
   const blocked=new Set(a.queue.slice(0,a.pos).concat(a.deferredThisRound||[]));
-  const available=pool.filter(c=>intimacyOf(c)>0 && isEligible(c,opts) && !blocked.has(c.id));
+  const available=pool.filter(c=>intimacyOf(c)>0 && isEligible(c,opts) && !blocked.has(c.id) && !isRoundCooling(c,a));
   let permitted=available.filter(c=>intimacyOf(c)<=level);
   if (!permitted.length && available.length){
     const lowest=Math.min(...available.map(intimacyOf));
@@ -3058,7 +3127,11 @@ function prepareTouchCard(){
   const target=permitted[0];
   if (target && (intimacyOf(card)>level || intimacyOf(card)<intimacyOf(target))){
     const sameLevel=permitted.filter(c=>intimacyOf(c)===intimacyOf(target));
-    const replacement=sameLevel.find(c=>a.queue.indexOf(c.id,a.pos+1)!==-1)||sameLevel[0];
+    const previous=cardById(a.queue[a.pos-1]);
+    sameLevel.sort((x,y)=>bridgeScore(y,previous)-bridgeScore(x,previous));
+    const best=bridgeScore(sameLevel[0],previous);
+    const preferred=sameLevel.filter(c=>bridgeScore(c,previous)===best);
+    const replacement=preferred.find(c=>a.queue.indexOf(c.id,a.pos+1)!==-1)||preferred[0];
     const idx=a.queue.indexOf(replacement.id,a.pos+1);
     if (idx!==-1) [a.queue[a.pos],a.queue[idx]]=[a.queue[idx],a.queue[a.pos]];
     else a.queue[a.pos]=replacement.id;
@@ -3357,39 +3430,60 @@ function buildRound(size, pool){
 }
 
 /* A brief opening, then sustained touch runs with spaced breaks. No fixed alternation. */
+/* Build connected blocks while preserving the exact selected bucket counts. */
 function arrangeClosenessRound(cards){
-  const touch=shuffleArray(cards.filter(c=>bucketOf(c)==='touch'));
-  const breaks=shuffleArray(cards.filter(c=>bucketOf(c)!=='touch'));
-  if (!touch.length || !breaks.length) return arrangeRound(cards);
-  const intro=breaks.length>=5?2:1, breakSlots=new Set();
-  for(let i=0;i<intro;i++) breakSlots.add(i);
-  const later=breaks.length-intro;
-  for(let i=1;i<=later;i++){
-    let slot=Math.min(cards.length-2,intro+Math.floor(i*(cards.length-intro)/(later+1)));
-    while(breakSlots.has(slot) && slot<cards.length-1)slot++;
-    breakSlots.add(slot);
+  const buckets={talk:[],care:[],touch:[],play:[]};
+  shuffleArray(cards).forEach(c=>buckets[bucketOf(c)].push(c));
+  if(!buckets.touch.length || !buckets.talk.length)return arrangeRound(cards);
+  const remaining=Object.fromEntries(Object.entries(buckets).map(([k,v])=>[k,v.length]));
+  const units=[];
+  function unit(kind,kinds){units.push({kind,kinds});kinds.forEach(k=>remaining[k]--);}
+  while(remaining.talk && remaining.care && remaining.touch)unit('chain',['talk','care','touch']);
+  while(remaining.talk && remaining.touch)unit('pair',['talk','touch']);
+  while(remaining.play && remaining.touch)unit('play',['play','touch']);
+  for(const kind of ['touch','talk','care','play'])while(remaining[kind])unit(kind,[kind]);
+  const counts={};units.forEach(u=>counts[u.kind]=(counts[u.kind]||0)+1);
+  let first=units.findIndex(u=>u.kind==='chain');
+  if(first<0)first=units.findIndex(u=>u.kind==='pair');
+  if(first<0)first=0;
+  const ordered=[units.splice(first,1)[0]],used={[ordered[0].kind]:1};
+  let lastIndex=units.findIndex(u=>u.kind==='touch');
+  if(lastIndex<0)lastIndex=units.findIndex(u=>u.kinds[u.kinds.length-1]==='touch');
+  const last=lastIndex>=0?units.splice(lastIndex,1)[0]:null;
+  const total=units.length+ordered.length+(last?1:0);
+  while(units.length){
+    const i=ordered.length;
+    let eligible=units.map((u,index)=>({u,index}));
+    const withoutEarlyJoke=eligible.filter(({u})=>u.kind!=='play'||(i>=total*.3&&i<=total*.8));
+    if(withoutEarlyJoke.length)eligible=withoutEarlyJoke;
+    eligible.sort((a,b)=>score(b.u)-score(a.u));
+    function score(u){return (i+1)/total*counts[u.kind]-(used[u.kind]||0)-(ordered[i-1].kind===u.kind?.35:0);}
+    const chosen=units.splice(eligible[0].index,1)[0];ordered.push(chosen);used[chosen.kind]=(used[chosen.kind]||0)+1;
   }
-  const out=[];
-  const group=c=>CARD_META[c.id].similarityGroup;
-  function pick(list,pos){
-    let eligible=list.filter(c=>positionOk(c,pos));
-    if(!eligible.length)return null;
-    const recent=out.slice(-2).map(group);
-    let diverse=eligible.filter(c=>!recent.includes(group(c)));
-    if(diverse.length)eligible=diverse;
-    // The opening stays light; touch cards follow the intimacy already reached during play.
-    if(pos===1){
-      const warm=eligible.filter(c=>isConnectionCard(c)&&bucketOf(c)==='talk');
-      const light=eligible.filter(c=>['talk','play'].includes(bucketOf(c)));
-      if(prefersVerbalConnection()&&warm.length)eligible=warm;else if(light.length)eligible=light;
+  if(last)ordered.push(last);
+  const plan=ordered.flatMap(u=>u.kinds),out=[];
+  for(let i=0;i<plan.length;i++){
+    const previous=out[out.length-1];
+    const recent=out.slice(-2).map(roundSimilarity);
+    let eligible=buckets[plan[i]].filter(c=>positionOk(c,i+1));
+    if(!eligible.length)eligible=Object.values(buckets).flat().filter(c=>positionOk(c,i+1));
+    // A card referring to earlier play must not be stranded after its last planned slot.
+    const due=Object.values(buckets).flat().filter(c=>minPosOf(c)>0&&positionOk(c,i+1)&&!plan.slice(i).includes(bucketOf(c)));
+    if(due.length)eligible=due;
+    if(!eligible.length)continue;
+    eligible.sort((a,b)=>scoreCard(b)-scoreCard(a));
+    function scoreCard(c){
+      let score=bridgeScore(c,previous)-(recent.includes(roundSimilarity(c))?6:0);
+      if(i===0 && isConnectionCard(c)&&bucketOf(c)==='talk')score+=100;
+      if(bucketOf(c)==='talk'){
+        const intent=connectionIntent(c),needed=buckets.care.filter(care=>intent&&connectionIntent(care)===intent).length;
+        const supply=buckets.talk.filter(talk=>intent&&connectionIntent(talk)===intent).length;
+        if(plan[i+1]==='care'&&needed)score+=30;
+        else if(needed&&supply<=needed)score-=100;
+      }
+      return score;
     }
-    const chosen=eligible[0];list.splice(list.indexOf(chosen),1);return chosen;
-  }
-  for(let i=0;i<cards.length;i++){
-    const preferred=breakSlots.has(i)?breaks:touch;
-    const other=preferred===touch?breaks:touch;
-    const chosen=pick(preferred,i+1)||pick(other,i+1);
-    if(chosen)out.push(chosen);
+    const chosen=eligible[0],bucket=buckets[bucketOf(chosen)];bucket.splice(bucket.indexOf(chosen),1);out.push(chosen);
   }
   return out;
 }
@@ -3502,7 +3596,7 @@ function startRound(size, mode, deckId){
     completed: 0,
     queue: queue.map(c => c.id),
     pos: 0, turnIndex: 0, guessPhase: 'write', guessText: '',
-    altPhase: 0, deferredThisRound: []
+    altPhase: 0, deferredThisRound: [], selectionStep:0, skippedGroups:{}
   };
   persist();
   renderCard();
@@ -3564,14 +3658,17 @@ function roundPool(a){
 
 /* מחזיר קלף חלופי, או null אם אין.
    קלף שנדחה בסיבוב הזה לא יוחזר באותו סיבוב — אחרת נוצרת לולאת דילוג. */
-function findReplacement(){
+function findReplacement(options={}){
   const a = gameState.active;
   const blocked = new Set(a.queue.concat(a.deferredThisRound || []));
   const opts = { favoritesMode: a.mode === 'favorites' };
-  const cands = roundPool(a).filter(c =>
-    isEligible(c, opts) && !blocked.has(c.id) && positionOk(c, a.pos + 1));
+  let cands = roundPool(a).filter(c =>
+    isEligible(c, opts) && !blocked.has(c.id) && positionOk(c, a.pos + 1)
+    && !isRoundCooling(c,a) && (!options.avoidGroup||roundSimilarity(c)!==options.avoidGroup));
   if (!cands.length) return null;
-  cands.sort((x,y)=> priorityOf(y)-priorityOf(x));
+  const current=currentCard();
+  const same=cands.filter(c=>bucketOf(c)===bucketOf(current));if(same.length)cands=same;
+  cands.sort((x,y)=> mixedCardPriority(y)-mixedCardPriority(x));
   const top = cands.slice(0, Math.min(8, cands.length));
   return top[Math.floor(Math.random()*top.length)];
 }
@@ -3594,6 +3691,7 @@ function completeCard(){
       a.completedTouchCards=(Number(a.completedTouchCards)||0)+1;
     }
   }
+  advanceSelectionStep(a);
   setStatus(card.id, 'done', true);           // timesPlayed עולה רק כאן
   a.completed += 1;
   resetCardState();
@@ -3608,35 +3706,18 @@ function completeCard(){
 }
 
 function deferCard(){
-  const a = gameState.active; if (!a || gameState.isAnimatingCard) return;
-  if (a.followupActive){ a.skipTouchProgression=true; completeCard(); return; }
-  const card = currentCard(); if (!card) return;
-
-  const repl = findReplacement();
-  if (!repl){
-    // אין קלף חדש להחלפה. אם נותרו קלפים בתור — ״לא עכשיו״ פשוט דוחה אותו לסוף,
-    // וזו בדיוק המשמעות שלו. רק כשבאמת אין לאן — שואלים את המשתתפים.
-    if (a.queue.length - a.pos > 1){
-      gameState.isAnimatingCard = true;
-      stopTimerInterval();
-      setStatus(card.id, 'deferred', false);
-      resetCardState();
-      a.queue.push(a.queue.splice(a.pos, 1)[0]);
-      persist();
-      flyCard('fly-l', ()=> renderCard());
-      return;
-    }
-    noReplacementDialog(card); return;               // לא מקצרים בשקט ולא נתקעים
-  }
-
-  gameState.isAnimatingCard = true;
-  stopTimerInterval();
-  setStatus(card.id, 'deferred', false);             // לא נחשב כהשלמה
-  (a.deferredThisRound = a.deferredThisRound || []).push(card.id);
-  resetCardState();
-  a.queue[a.pos] = repl.id;
-  persist();
-  flyCard('fly-l', ()=> renderCard());
+  const a=gameState.active;if(!a||gameState.isAnimatingCard)return;
+  const card=currentCard();if(!card)return;
+  if(a.followupActive){rememberRoundSkip(card,a);a.skipTouchProgression=true;completeCard();return;}
+  const repl=findReplacement({avoidGroup:roundSimilarity(card)});
+  const future=a.queue.findIndex((id,i)=>i>a.pos && roundSimilarity(cardById(id))!==roundSimilarity(card)
+    && !isRoundCooling(cardById(id),a) && positionOk(cardById(id),a.pos+1));
+  if(!repl && future<0){noReplacementDialog(card);return;}
+  gameState.isAnimatingCard=true;stopTimerInterval();
+  rememberRoundSkip(card,a);advanceSelectionStep(a);setStatus(card.id,'deferred',false);resetCardState();
+  if(repl){(a.deferredThisRound=a.deferredThisRound||[]).push(card.id);a.queue[a.pos]=repl.id;}
+  else{a.queue.push(a.queue.splice(a.pos,1)[0]);const next=a.queue.findIndex((id,i)=>i>=a.pos && !isRoundCooling(cardById(id),a)&&positionOk(cardById(id),a.pos+1));if(next>a.pos)[a.queue[a.pos],a.queue[next]]=[a.queue[next],a.queue[a.pos]];}
+  spaceCoolingCards(a);persist();flyCard('fly-l',()=>renderCard());
 }
 
 /* כשאין קלף חלופי — המשתתפים בוחרים, המשחק לא מחליט בשבילם */
@@ -3991,6 +4072,7 @@ function syncTouchAction(){
 }
 
 function renderCard(){
+  prepareRoundCard();
   prepareTouchCard();
   const a = gameState.active;
   if (!a || a.pos >= a.queue.length){ finishSession(); return; }
