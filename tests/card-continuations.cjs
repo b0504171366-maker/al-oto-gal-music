@@ -31,7 +31,7 @@ const assert=require('node:assert/strict');
   }
   return {problems,count:Object.keys(CARD_FOLLOWUPS).length,unique:new Set(Object.values(CARD_FOLLOWUPS)).size};
  });
- assert.deepEqual(coverage,{problems:[],count:305,unique:305});
+ assert.deepEqual(coverage,{problems:[],count:325,unique:325});
  const sequence=await page.evaluate(()=>{
   gameState.cardStatus={};gameState.roundNumber=1;
   gameState.active={mode:'deck',deckId:'closeness',queue:[282,296,281,252,306],pos:0,target:5,completed:0,turnIndex:0,touchLevel:1};
@@ -84,5 +84,5 @@ const assert=require('node:assert/strict');
   assert.equal(clipped,false);
  }
  assert.deepEqual(errors,[]);await browser.close();
- console.log('PASS: 305 unique continuations; unchanged counters until continuation; actual answers; levels 1→2→3→4; automatic advancement/skip; reload; narrow favorites; phone/tablet.');
+ console.log('PASS: 325 unique continuations; unchanged counters until continuation; actual answers; levels 1→2→3→4; automatic advancement/skip; reload; narrow favorites; phone/tablet.');
 })().catch(e=>{console.error(e);process.exit(1);});

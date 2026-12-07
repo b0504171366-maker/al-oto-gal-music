@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>על אותו גל — מהדורה זוגית מורחבת (308 קלפים)</title>
+<title>על אותו גל — מהדורה זוגית מורחבת (328 קלפים)</title>
 <meta name="theme-color" content="#13070C">
 <meta name="color-scheme" content="dark">
 <!-- התקנה כאפליקציה. קבצי התמיכה נטענים רק כשהמשחק מתארח בשרת;
@@ -405,7 +405,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="logotype">
             <h1>על אותו גל</h1>
             <div id="wordmark-wave" aria-hidden="true"></div>
-            <p class="sub">308 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
+            <p class="sub">328 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
           </div>
 
           <div class="fields">
@@ -484,7 +484,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="spines" id="deck-spines"></div>
 
           <button class="btn-quiet" id="btn-favorites" onclick="startFavoritesPlay()"><u>המועדפים שלנו · <span id="fav-count">0</span> קלפים</u></button>
-          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 308 קלפים</u></button>
+          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 328 קלפים</u></button>
           <p class="statline" style="justify-content:center;opacity:.75">אפשר לעצור בכל רגע — ההתקדמות נשמרת לבד.</p>
         </div>
       </div>
@@ -2392,6 +2392,197 @@ const CARD_FOLLOWUPS = {
   "305": "אם מתחשק להישאר בחיבוק שבחרתם, הניחו את המכשיר. כשחוזרים אפשר לשמור את החיבוק כמו שהוא או לשנות פרט קטן."
 };
 /* Each ordinary card has an authored continuation. Journeys already carry their own stages. */
+/* קלפי הקרבה וההובלה בנוסח שאושר; מזהים חדשים שומרים על ההיסטוריה. */
+const APPROVED_CLOSENESS_CARDS = [
+  {
+    "id": 309,
+    "deck": "closeness",
+    "title": "מפת חום",
+    "text": "מפת חום — אחד מלטף לאט את הגב והמותניים. המקבל מכוון במילים: ״שם״, ״להישאר״ או ״לעבור״.",
+    "followup": "חזרו למקום שנבחר ושמרו על התנועה הנעימה, בלי להניח שצריך להעמיק אותה.",
+    "intimacyLevel": 4,
+    "similarityGroup": "body_guidance"
+  },
+  {
+    "id": 310,
+    "deck": "closeness",
+    "title": "העוצמה המדויקת",
+    "text": "העוצמה המדויקת — התחילו במגע עדין באזור שנבחר מראש. המקבל מכוון: ״רך יותר״, ״מעט יותר״ או ״בדיוק כך״.",
+    "followup": "הישארו בעוצמה שנמצאה. שינוי מגיע בעקבות בקשה, לא לפי סולם שצריך לטפס בו.",
+    "intimacyLevel": 3,
+    "similarityGroup": "touch_feedback"
+  },
+  {
+    "id": 311,
+    "deck": "closeness",
+    "title": "נשיקה שנשארים איתה",
+    "text": "נשיקה שנשארים איתה — העניקו נשיקות איטיות בצוואר, מאחורי האוזן או בכתף, לפי ההעדפה שנאמרה.",
+    "followup": "המקבל מציין מקום אחד שבו ירצה להישאר, או מבקש לעבור לחיבוק.",
+    "intimacyLevel": 3,
+    "similarityGroup": "kiss_guidance"
+  },
+  {
+    "id": 312,
+    "deck": "closeness",
+    "title": "מסלול בהכוונה",
+    "text": "מסלול בהכוונה — התחילו בליטוף נינוח על הבטן או המותן. המקבל מכוון במפורש אם להישאר במקום או לשנות מעט את המסלול.",
+    "followup": "חזרו על הקטע שהיה נעים במיוחד, בלי צורך להמשיך הלאה.",
+    "intimacyLevel": 4,
+    "similarityGroup": "body_route"
+  },
+  {
+    "id": 313,
+    "deck": "closeness",
+    "title": "הקצב שנעים לי",
+    "text": "הקצב שנעים לי — באזור בירך ששניכם בחרתם, התחילו במגע איטי. המקבל אומר אם לשמור על הקצב, להאט או לשנות.",
+    "followup": "המשיכו לפי ההכוונה שנאמרה; אין צורך להסיק מהנשימה מה רצוי עכשיו.",
+    "intimacyLevel": 4,
+    "similarityGroup": "touch_pace"
+  },
+  {
+    "id": 314,
+    "deck": "closeness",
+    "title": "רק כאן, לעת עתה",
+    "text": "רק כאן, לעת עתה — המקבל בוחר מקום אחד בגב, במותן או בירך שבו ירצה לקבל תשומת לב. הנותן נשאר בו במגע נעים ורציף.",
+    "followup": "המקבל יכול לבקש שינוי בתנועה, מעבר למקום אחר או מנוחה.",
+    "intimacyLevel": 4,
+    "similarityGroup": "body_attention"
+  },
+  {
+    "id": 315,
+    "deck": "closeness",
+    "title": "חום ושקט",
+    "text": "חום ושקט — שלבו נשימה חמה ומגע קל בצוואר או בחלק העליון של החזה, אם זה נעים למקבל.",
+    "followup": "בדקו אם להוסיף נשיקה, להמשיך במגע בלבד או להישאר קרובים ללא תנועה.",
+    "intimacyLevel": 4,
+    "similarityGroup": "quiet_closeness"
+  },
+  {
+    "id": 316,
+    "deck": "closeness",
+    "title": "תנועה ועצירה",
+    "text": "תנועה ועצירה — העבירו אצבעות לאט במסלול מוסכם בחלק העליון של הגוף. עצרו מדי פעם והניחו את היד בשקט.",
+    "followup": "המקבל מכוון אם לחזור לתנועה או להאריך את המנוחה.",
+    "intimacyLevel": 3,
+    "similarityGroup": "touch_rest"
+  },
+  {
+    "id": 317,
+    "deck": "closeness",
+    "title": "בלי לנחש",
+    "text": "בלי לנחש — בתוך חיבוק צמוד, שאלו בשקט: ״איפה נעים לך שאשאר עכשיו?״ המשיכו לפי התשובה.",
+    "followup": "אחרי מעט זמן, בדקו אם אותו מגע עדיין מתאים — בלי לחפש בהכרח תגובה חזקה יותר.",
+    "intimacyLevel": 3,
+    "similarityGroup": "hug_guidance"
+  },
+  {
+    "id": 318,
+    "deck": "closeness",
+    "title": "עוד מאותו הדבר",
+    "text": "עוד מאותו הדבר — אחד מלטף את המותן או הירך במקום שהוסכם עליו. המקבל יכול לומר ״עוד כך״, ״לאט יותר״ או ״לשנות״.",
+    "followup": "״עוד כך״ פירושו לשמור על מה שעובד, בלי להוסיף אוטומטית עוצמה או פעולה אחרת.",
+    "intimacyLevel": 4,
+    "similarityGroup": "touch_feedback"
+  },
+  {
+    "id": 319,
+    "deck": "closeness",
+    "title": "המסלול שלך",
+    "text": "המסלול שלך — המקבל מסמן בידו מסלול שבו ירצה לקבל נשיקות. הנותן עוקב אחריו לאט, בגבולות שסוכמו.",
+    "followup": "המקבל מסמן נקודת עצירה, ומכוון אם להישאר בה או לסיים את המסלול.",
+    "intimacyLevel": 4,
+    "similarityGroup": "kiss_route"
+  },
+  {
+    "id": 320,
+    "deck": "closeness",
+    "title": "עיניים עצומות, הכוונה ברורה",
+    "text": "עיניים עצומות, הכוונה ברורה — אם נעים לו, המקבל עוצם עיניים ומכוון במילים את המגע בצוואר, בחזה או בבטן.",
+    "followup": "לפני מעבר למקום אחר, הנותן מחכה להכוונה. אפשר לפקוח עיניים ולשנות בכל רגע.",
+    "intimacyLevel": 4,
+    "similarityGroup": "guided_closeness"
+  },
+  {
+    "id": 321,
+    "deck": "closeness",
+    "title": "בלי שעון",
+    "text": "בלי שעון — בחרו מקום אחד וסוג מגע שנעים לקבל בו. הישארו איתו בלי יעד של זמן.",
+    "followup": "המקבל יכול לבקש ״להישאר״, ״לשנות״ או ״לנוח״. אין משך שצריך להשלים.",
+    "intimacyLevel": 3,
+    "similarityGroup": "touch_rest"
+  },
+  {
+    "id": 322,
+    "deck": "closeness",
+    "title": "מתחלפים כשמתאים",
+    "text": "מתחלפים כשמתאים — אחד מקבל תשומת לב והשני מעניק אותה. מתחלפים כששניכם רוצים, בלי חובה להשוות זמנים או תגובות.",
+    "followup": "כל אחד מכוון לפי ההעדפות שלו; אין צורך לשחזר אצל השני את אותה תחושה.",
+    "intimacyLevel": 3,
+    "similarityGroup": "lead_exchange"
+  },
+  {
+    "id": 323,
+    "deck": "closeness",
+    "title": "מעט מילים, הרבה הקשבה",
+    "text": "מעט מילים, הרבה הקשבה — אפשר להכווין בעדינות באמצעות הידיים והתנועה, אחרי שסיכמתם מה נעים ומתאים. כשמשהו אינו ברור, שואלים.",
+    "followup": "שמרו על הקצב המשותף כל עוד הוא נעים לשניכם, עם חופש מלא לדבר, לשנות או לעצור.",
+    "intimacyLevel": 3,
+    "similarityGroup": "quiet_guidance"
+  },
+  {
+    "id": 324,
+    "deck": "closeness",
+    "title": "המוביל",
+    "text": "המוביל — אחד מוביל את הנשיקות והליטוף באזור שהוסכם עליו, עד שלוש דקות או כל עוד נעים לשניכם. השני מכוון במילים כמו ״עוד כך״ או ״לאט״, ויכול לבקש כל שינוי.",
+    "followup": "החליפו מי מוביל. המוביל החדש מתאים את המגע להכוונה של השני, בלי צורך להשוות בין התורות.",
+    "intimacyLevel": 3,
+    "similarityGroup": "lead_exchange"
+  },
+  {
+    "id": 325,
+    "deck": "closeness",
+    "title": "תחקה אותי",
+    "text": "תחקה אותי — אחד מדגים על עצמו או על השני את המגע או הנשיקה שהיה רוצה לקבל. השני מחקה את התנועה ואת הקצב, והמדגים יכול לדייק.",
+    "followup": "החליפו תפקידים. כל אחד מדגים את ההעדפה שלו, גם אם היא שונה ממה שקיבל קודם.",
+    "intimacyLevel": 3,
+    "similarityGroup": "mirror_touch"
+  },
+  {
+    "id": 326,
+    "deck": "closeness",
+    "title": "רק סימנים",
+    "text": "רק סימנים — אחד מכוון את המגע בתנועת יד ברורה, אחרי שסיכמתם מה מתאים לשניכם. אין צורך להישאר בשקט אם רוצים לדבר; אם הסימן אינו ברור, שואלים.",
+    "followup": "חזרו על סימן שהיה ברור ונעים לשניכם. אל תשנו קצב או עוצמה על סמך הנשימה בלבד.",
+    "intimacyLevel": 3,
+    "similarityGroup": "quiet_guidance"
+  },
+  {
+    "id": 327,
+    "deck": "closeness",
+    "title": "הכוונה בלחישה",
+    "text": "הכוונה בלחישה — אחד לוחש בקשות קצרות כמו ״תישאר על המותן״ או ״יותר לאט״. השני נענה למה שמתאים לו ושואל אם נדרש דיוק.",
+    "followup": "החליפו מי נותן את ההכוונה בלחישה. אפשר לבקש להמשיך בדיוק כך, לשנות או לנוח.",
+    "intimacyLevel": 4,
+    "similarityGroup": "whisper_guidance"
+  },
+  {
+    "id": 328,
+    "deck": "closeness",
+    "title": "החלפת הובלה",
+    "text": "החלפת הובלה — התחילו כשאחד מוביל מגע שסיכמתם עליו. כשהשני רוצה לקבל את ההובלה, הוא אומר או מסמן זאת באופן ברור.",
+    "followup": "החליפו תפקידים בקצב נוח. אפשר לשמור על רצף המגע או לעצור לרגע כדי להתארגן מחדש.",
+    "intimacyLevel": 3,
+    "similarityGroup": "lead_exchange"
+  }
+];
+APPROVED_CLOSENESS_CARDS.forEach(c=>{
+  ALL_CARDS.push(c);
+  CARD_FOLLOWUPS[c.id]=c.followup;
+  CARD_META[c.id]={type:'activity',interaction:'both',isPhysical:true,isTouchActivity:true,
+    similarityGroup:c.similarityGroup,statedDurationSec:c.id===324?180:null,
+    needsReview:false,replayPolicy:'evergreen'};
+});
+
 const TOUCH_LEVEL_PROMPTS = [
  '',
  'המשיכו במגע קל בכף היד או לאורך הזרוע, אם נעים לשניכם.',
@@ -2406,7 +2597,7 @@ const TOUCH_CLOSE = new Set([76,92,134,152,159,161,165,166,169,170,180,182,183,1
 const TOUCH_PERSONAL = new Set([153,157,158,162,172,174,187,191,193,197,207,220,232,235,237,239,241,244,245,247,249,282,286,289,291,294,295]);
 ALL_CARDS.forEach(c=>{
   if (CARD_META[c.id].isTouchActivity)
-    CARD_META[c.id].intimacyLevel = TOUCH_PERSONAL.has(c.id)?4:TOUCH_CLOSE.has(c.id)?3:TOUCH_LIGHT.has(c.id)?1:2;
+    CARD_META[c.id].intimacyLevel = c.intimacyLevel || (TOUCH_PERSONAL.has(c.id)?4:TOUCH_CLOSE.has(c.id)?3:TOUCH_LIGHT.has(c.id)?1:2);
 });
 CARD_META[308].intimacyLevel=1;
 function touchLevel(){ return Math.max(1,Math.min(4,Number(gameState.active?.touchLevel)||1)); }

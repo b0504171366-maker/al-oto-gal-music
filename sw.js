@@ -6,7 +6,7 @@
 
    בכל פרסום של גרסה חדשה — להעלות את המספר ב-CACHE.
 */
-const CACHE = 'al-oto-gal-v8';
+const CACHE = 'al-oto-gal-v9';
 const SHELL = ['./', './index.html', './manifest.webmanifest',
                './icon-192.png', './icon-512.png', './icon-maskable.png'];
 
