@@ -4028,9 +4028,74 @@ KESHER.stealValue = function(turn, opts){
 
 /* null = אין למי להציע (צוות אחד בלבד), או שהקלף הזה כבר נגנב, או
    שסורב בשבת — קלף שירד מהשולחן אינו פנוי לגנבה. */
+/* כמה פעמים כל צוות באמת קם בסבב עד כה.
+   לא מספר התורות המוקצים — מי שהקלף שלו נגנב לא ביצע אותו, ומי שגנב
+   כן. זה המספר שהמשפחה מרגישה סביב השולחן. */
+KESHER.teamActivity = function(turns, teams, upTo){
+  const acts = {};
+  (teams || []).forEach(t => { acts[t.id] = 0; });
+  const end = (upTo === undefined || upTo === null) ? (turns || []).length : upTo;
+  for (let i = 0; i < end && i < (turns || []).length; i++){
+    const t = turns[i];
+    if (t.refused) continue;
+    const who = t.stolenBy != null ? t.stolenBy : t.teamId;
+    if (acts[who] !== undefined) acts[who]++;
+  }
+  return acts;
+};
+
+/* כמה גנֵבות כבר ניצל כל צוות בסבב — התקרה היא אחת. */
+KESHER.stealsUsed = function(turns, teams){
+  const used = {};
+  (teams || []).forEach(t => { used[t.id] = 0; });
+  (turns || []).forEach(t => {
+    if (t.stolenBy != null && used[t.stolenBy] !== undefined) used[t.stolenBy]++;
+  });
+  return used;
+};
+
 KESHER.stealOffer = function(turn, teams, opts){
   if (!turn || turn.stolen || turn.refused) return null;
-  const thief = KESHER.nextTeamId(turn.teamId, teams);
+  /* למי מציעים.
+     קודם זה היה תמיד next(turn.teamId) — שכן קבוע. ההנמקה הייתה
+     ש"מספר הזדמנויות הגנֵבה של t שווה למספר התורות של prev(t)", וזה
+     נכון רק אם כל הצוותים נכשלים באותה מידה. בפועל צוות אחד נכשל יותר,
+     והשכן שלו קוצר את כל הגנֵבות: נמדד צוות שקם עשר פעמים מול חמש
+     לכל השאר, ושני צוותים שלא קיבלו הצעת גנֵבה אף פעם. זה מה שדווח
+     מהשולחן כ"זוג אחד לא קיבל בכלל תור".
+     עכשיו ההצעה הולכת למי שקם הכי מעט עד כה. שובר שוויון: לא הצוות
+     שתורו הבא, כדי שלא יבצע פעמיים ברציפות. */
+  const acts = (opts && opts.activity) || null;
+  const nextUp = KESHER.nextTeamId(turn.teamId, teams);
+  let ids = (teams || []).map(t => t && t.id).filter(id => id !== turn.teamId);
+  if (!ids.length) return null;
+  /* מי שתורו מיד אחרי — מוצא מהמועמדות כשיש למי אחר ללכת. אחרת הוא
+     גונב ומיד מבצע את הקלף שלו, ויוצא זוג שקם פעמיים ברצף בזמן
+     שאחרים יושבים. בשני צוותים אין ברירה והוא נשאר. */
+  if (ids.length > 1) ids = ids.filter(id => id !== nextUp);
+
+  /* גנֵבה אחת לכל צוות בסבב.
+     בלי התקרה הזו, שני צוותים שבהם אחד נכשל שוב ושוב נותנים לשני
+     גנֵבה בכל מחזור — נמדד פער פעילות של 10. ועם תקרה היא גם מפסיקה
+     להיות ברז והופכת להחלטה: מתי לשרוף אותה. */
+  const used = (opts && opts.stealsUsed) || null;
+  if (used){
+    const fresh = ids.filter(id => !used[id]);
+    if (!fresh.length) return null;
+    ids = fresh;
+  }
+  let thief = null;
+  if (acts){
+    let bestA = Infinity, bestIsNext = true;
+    ids.forEach(id => {
+      const a = acts[id] || 0, isNext = (id === nextUp);
+      if (a < bestA || (a === bestA && bestIsNext && !isNext)){
+        bestA = a; bestIsNext = isNext; thief = id;
+      }
+    });
+  } else {
+    thief = nextUp;   // בלי נתוני פעילות — ההתנהגות הישנה
+  }
   if (thief === null || thief === undefined) return null;
   const worth = KESHER.stealValue(turn, opts);
   if (!worth) return null;
@@ -5833,11 +5898,19 @@ function declineBet(){
    צוות אחר לקבל אותה ולקלף הזה עוד לא נגנב. pending שומר את מה שיקרה
    לתור המקורי בכל מקרה — אפס נקודות — כדי שכל ארבעת המשך-המסלולים
    (ויתרו / גנבו והצליחו / גנבו ונכשלו) ייגמרו באותה נקודה אחת בקוד. */
+/* מה שההצעה צריכה לדעת: הכללים, האם הגנֵבה מלאה, כמה כל צוות כבר קם,
+   ובכמה גנֵבות כבר השתמש. מופרד מ-offerSteal כדי שהפונקציה תישאר קצרה. */
+function stealOpts(turn){
+  const turns = S.round && S.round.turns;
+  return { rules: myRules(), full: !!turn.stealFull,
+           activity: KESHER.teamActivity(turns, S.teams),
+           stealsUsed: KESHER.stealsUsed(turns, S.teams) };
+}
+
 function offerSteal(scored, betMet){
   const turn = currentTurn();
   if (!turn) return false;
-  const offer = KESHER.stealOffer(turn, S.teams,
-                  { rules: myRules(), full: !!turn.stealFull });
+  const offer = KESHER.stealOffer(turn, S.teams, stealOpts(turn));
   if (!offer) return false;
   stopTimer();
   UI.stealPending = { scored: scored, betMet: betMet };
@@ -7066,7 +7139,8 @@ function finishCard(markDone, scored, opts){
   let stolenPts = 0, thiefId = null;
   if (o.steal && o.steal.teamId !== undefined && o.steal.teamId !== null){
     stolenPts = awardPoints(o.steal.teamId, o.steal.worth);
-    if (stolenPts){ turn.stolen = true; thiefId = o.steal.teamId; }
+    if (stolenPts){ turn.stolen = true; thiefId = o.steal.teamId;
+                  turn.stolenBy = thiefId; }
   }
 
   UI.lastScorer = earned ? turn.teamId : (stolenPts ? thiefId : null);
