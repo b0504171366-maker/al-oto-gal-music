@@ -372,7 +372,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
 }
 .evening-settings{display:grid;gap:10px;margin:16px 0;padding:16px;border:1px solid #C6A45B66;border-radius:12px}.evening-settings select{font:inherit;background:#2D0914;color:#E6D09B;padding:10px;border:1px solid #C6A45B;border-radius:8px}.evening-settings p{font-size:14px;line-height:1.6;margin:0}.journey-choices{display:flex;flex-wrap:wrap;gap:8px}.journey-choices button[aria-pressed="true"]{outline:2px solid #E6D09B}.discovery-note{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-bottom:1px solid #C6A45B55}#summary-screen label{display:block;margin:16px 0 8px}#journey-choices[hidden]{display:none}
-.followup-label{display:block;font-size:13px;line-height:1.6;color:var(--gold,#C6A45B);margin:6px 0}.touch-controls{display:flex;flex-wrap:wrap;gap:6px}.touch-controls .btn{flex:1 1 90px;font-size:13px;padding:9px}.touch-invitation{font-size:15px;line-height:1.7;margin:8px 0}#continuation-panel{font-size:13px;line-height:1.6}#continuation-context{white-space:pre-wrap;overflow-wrap:anywhere}#continuation-panel details{margin:6px 0}#touch-progression[hidden],#actual-answer-box[hidden],#continuation-panel[hidden]{display:none}
+.followup-label{display:block;font-size:13px;line-height:1.6;color:var(--gold,#C6A45B);margin:6px 0}.touch-invitation{font-size:15px;line-height:1.7;margin:8px 0}#continuation-panel{font-size:13px;line-height:1.6}#continuation-context{white-space:pre-wrap;overflow-wrap:anywhere}#continuation-panel details{margin:6px 0}#touch-progression[hidden],#actual-answer-box[hidden],#continuation-panel[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -459,7 +459,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
               <option value="talk">לדבר</option><option value="close">להתקרב</option>
             </select>
             <label><input id="evening-touch" type="checkbox" checked onchange="readEveningSettings()"> לשלב קלפי מגע</label>
-            <p>לכל קלף יש המשך משלו. המגע מתקדם בארבע רמות קרבה לפי בחירתכם, בזמן פרטי וכשמגע מותר ומתאים לשניכם. אפשר להישאר באותה רמה או לדלג.</p>
+            <p>לכל קלף יש המשך משלו. המגע מתקדם בהדרגה ובאופן טבעי לאורך הסבב, בזמן פרטי וכשמגע מותר ומתאים לשניכם. אפשר לדלג בכל רגע.</p>
             <button class="btn btn-ghost" onclick="startDiscoveryEvening()">מנחשים · מגלים · עושים</button>
           </div>
           <button class="primary-card" onclick="startMixedEvening(20)">
@@ -2066,7 +2066,7 @@ function advanceJourney(card){
   if (stage === 1 && !Number.isInteger(a.journeyAnswer)){
     showToast('בחרו את התשובה שמתאימה היום'); return true;
   }
-  if (stage < 2){ a.journeyStage=stage+1; if (stage===1 && card.journey.touch) a.touchNextLevel=Math.min(4,touchLevel()+1); persist(); renderCard(); return true; }
+  if (stage < 2){ a.journeyStage=stage+1; persist(); renderCard(); return true; }
   return false;
 }
 function saveDiscovery(){
@@ -2392,7 +2392,6 @@ const CARD_FOLLOWUPS = {
   "305": "אם מתחשק להישאר בחיבוק שבחרתם, הניחו את המכשיר. כשחוזרים אפשר לשמור את החיבוק כמו שהוא או לשנות פרט קטן."
 };
 /* Each ordinary card has an authored continuation. Journeys already carry their own stages. */
-const TOUCH_LEVEL_NAMES = ['','מגע קל','מגע עוטף','קרבה צמודה','מגע אישי יותר'];
 const TOUCH_LEVEL_PROMPTS = [
  '',
  'המשיכו במגע קל בכף היד או לאורך הזרוע, אם נעים לשניכם.',
@@ -2417,8 +2416,13 @@ function prepareTouchCard(){
   if (!a || !card || !intimacyOf(card) || a.followupActive || a.touchPreparedId===card.id) return;
   const level=touchLevel(), pool=roundPool(a), opts={favoritesMode:a.mode==='favorites'};
   const blocked=new Set(a.queue.slice(0,a.pos).concat(a.deferredThisRound||[]));
-  const permitted=pool.filter(c=>intimacyOf(c)>0 && intimacyOf(c)<=level && isEligible(c,opts) && !blocked.has(c.id));
-  // Prefer the current intimacy, then the nearest lower level. Never silently raise it.
+  const available=pool.filter(c=>intimacyOf(c)>0 && isEligible(c,opts) && !blocked.has(c.id));
+  let permitted=available.filter(c=>intimacyOf(c)<=level);
+  if (!permitted.length && available.length){
+    const lowest=Math.min(...available.map(intimacyOf));
+    permitted=available.filter(c=>intimacyOf(c)===lowest);
+  }
+  // Prefer the intimacy reached through completed touch cards, then the nearest lower level.
   permitted.sort((x,y)=>intimacyOf(y)-intimacyOf(x));
   const target=permitted[0];
   if (target && (intimacyOf(card)>level || intimacyOf(card)<intimacyOf(target))){
@@ -2431,32 +2435,17 @@ function prepareTouchCard(){
   a.touchPreparedId=currentCard().id;
   persist();
 }
-function touchEntryPending(card){ return intimacyOf(card)>(Number(gameState.active.touchPreviewLevel)||touchLevel()) && !gameState.active.followupActive; }
-function renderTouchChoices(card){
+function nextAutomaticTouchLevel(card){
+  return Math.min(4,Math.max(touchLevel(),intimacyOf(card))+1);
+}
+function renderTouchProgression(card){
   const a=gameState.active, box=document.getElementById('touch-progression');
-  box.replaceChildren(); box.hidden=!intimacyOf(card);
+  box.replaceChildren();
+  box.hidden=!intimacyOf(card) || !(a.followupActive || (card.journey && a.journeyStage===2));
   if (box.hidden) return;
-  const selected=Number(a.touchNextLevel)||Number(a.touchPreviewLevel)||touchLevel();
-  const label=document.createElement('p'); label.className='followup-label';
-  label.textContent=`המשך המגע: ${selected} מתוך 4 · ${TOUCH_LEVEL_NAMES[selected]}`;
-  box.append(label);
-  const controls=document.createElement('div'); controls.className='touch-controls';
-  for (const [delta,title] of [[-1,'מגע רך יותר'],[0,'נשארים כאן'],[1,'מעמיקים יחד']]){
-    const b=document.createElement('button'); b.type='button'; b.className='btn btn-ghost'; b.textContent=title;
-    b.disabled=(delta===-1 && selected===1)||(delta===1 && selected===4);
-    b.setAttribute('aria-pressed',String(delta===0));
-    b.onclick=()=>{
-      const desired=delta===0?touchLevel():Math.max(1,Math.min(4,selected+delta));
-      if (a.followupActive || (card.journey && a.journeyStage===2)){ a.touchNextLevel=desired; }
-      else { a.touchPreviewLevel=desired; }
-      persist(); renderCard();
-    };
-    controls.append(b);
-  }
-  box.append(controls);
-  if (a.followupActive || (card.journey && a.journeyStage===2)){
-    const hint=document.createElement('p');hint.className='touch-invitation';hint.textContent=TOUCH_LEVEL_PROMPTS[selected]; box.append(hint);
-  }
+  const hint=document.createElement('p');hint.className='touch-invitation';
+  hint.textContent=TOUCH_LEVEL_PROMPTS[nextAutomaticTouchLevel(card)];
+  box.append(hint);
 }
 function renderCardContinuation(card){
   const a=gameState.active, meta=CARD_META[card.id];
@@ -2467,17 +2456,8 @@ function renderCardContinuation(card){
   const skip=document.getElementById('btn-defer');
   panel.hidden=true;answerBox.hidden=true;touchBox.hidden=true;skip.textContent='לא עכשיו';
   if (card.journey){
-    if (a.journeyStage===2 && intimacyOf(card)) renderTouchChoices(card);
+    if (a.journeyStage===2 && intimacyOf(card)) renderTouchProgression(card);
     return;
-  }
-  if (touchEntryPending(card)){
-    document.getElementById('card-text').textContent=`הקלף הזה מציע ${TOUCH_LEVEL_NAMES[intimacyOf(card)]}. אתם כרגע ברמה ${touchLevel()}. אפשר לבחור להעמיק יחד, או לדלג ולהישאר ברמה שלכם.`;
-    document.getElementById('guess-box').hidden=true;
-    document.getElementById('diagram').hidden=true;
-    document.getElementById('timer').hidden=true;
-    document.getElementById('btn-primary').textContent='נשארים ברמה שלנו';
-    document.getElementById('badge-right').textContent='נשארים ברמה שלנו';
-    renderTouchChoices(card); return;
   }
   if (!a.followupActive){
     if (meta.interaction==='guess_reveal' && a.guessPhase==='revealed'){
@@ -2500,20 +2480,16 @@ function renderCardContinuation(card){
   document.getElementById('turn-line').textContent='ההמשך של אותו קלף · יחד';
   document.getElementById('btn-primary').textContent='לקלף הבא כשמתחשק';
   document.getElementById('badge-right').textContent='לקלף הבא';
-  renderTouchChoices(card);
+  renderTouchProgression(card);
 }
 function startCardContinuation(card){
   const a=gameState.active;
-  if (touchEntryPending(card)){
-    showToast('אפשר להעמיק יחד באמצעות בחירת רמת הקרבה, או לדלג על הקלף');return true;
-  }
   if (a.followupActive) return false;
   if (CARD_META[card.id].interaction==='guess_reveal' && a.guessPhase!=='revealed'){
     showToast('מנחשים, מסתירים ומגלים — ואז ממשיכים מתוך התשובה');return true;
   }
   a.actualAnswer=CARD_META[card.id].interaction==='guess_reveal'?document.getElementById('actual-answer').value.trim():'';
   a.followupActive=true;
-  a.touchNextLevel=Math.min(4,(Number(a.touchPreviewLevel)||touchLevel())+1);
   stopTimerInterval();persist();renderCard();
   return true;
 }
@@ -2930,7 +2906,7 @@ function completeCard(){
   stopTimerInterval();
 
   if (CARD_META[card.id].isTouchActivity && (a.followupActive || a.journeyStage===2)){
-    a.touchLevel=Math.max(1,Math.min(4,Number(a.touchNextLevel)||touchLevel()));
+    if (!a.skipTouchProgression) a.touchLevel=nextAutomaticTouchLevel(card);
   }
   setStatus(card.id, 'done', true);           // timesPlayed עולה רק כאן
   a.completed += 1;
@@ -2947,7 +2923,7 @@ function completeCard(){
 
 function deferCard(){
   const a = gameState.active; if (!a || gameState.isAnimatingCard) return;
-  if (a.followupActive){ a.touchNextLevel=touchLevel(); completeCard(); return; }
+  if (a.followupActive){ a.skipTouchProgression=true; completeCard(); return; }
   const card = currentCard(); if (!card) return;
 
   const repl = findReplacement();
@@ -3382,7 +3358,7 @@ function renderCard(){
     dgBox.hidden = false;
   } else dgBox.hidden = true;
 
-  setupCardTimer(a.followupActive || touchEntryPending(card) ? 0 : meta.statedDurationSec || 0);   // מקור יחיד — בלי ניתוח טקסט
+  setupCardTimer(a.followupActive ? 0 : meta.statedDurationSec || 0);   // מקור יחיד — בלי ניתוח טקסט
 
   renderCardContinuation(card);
   const el = document.getElementById('card');
@@ -3453,7 +3429,7 @@ function guessAction(){
 function resetCardState(){
   const a = gameState.active; if (!a) return;
   a.guessPhase = 'write'; a.guessText = ''; a.altPhase = 0; a.journeyStage = 0; a.journeyAnswer = '';
-  a.followupActive=false; a.actualAnswer=''; a.touchNextLevel=null; a.touchPreparedId=null; a.touchPreviewLevel=null;
+  a.followupActive=false; a.actualAnswer=''; a.touchPreparedId=null; a.skipTouchProgression=false;
 }
 
 /* הכפתור הראשי: בקלף alternating הוא קודם מעביר לשלב השני, ורק אז משלים */

@@ -44,17 +44,20 @@ const assert=require('node:assert/strict');
   return {levels,ids,level:touchLevel(),completed:gameState.active.completed};
  });
  assert.deepEqual(sequence.levels,[1,2,3,4]);assert.equal(sequence.level,4);assert.equal(sequence.completed,4);
- // Choosing to stay, choosing softer touch and skipping must not escalate the next card.
- for(const action of ['stay','softer','skip']){
-  await page.evaluate(()=>{gameState.cardStatus={};gameState.active={mode:'deck',deckId:'closeness',queue:[281,306],pos:0,target:2,completed:0,turnIndex:0,touchLevel:2,touchPreparedId:281};renderCard();showScreen('game-screen');primaryAction();});
-  if(action==='stay')await page.getByRole('button',{name:'נשארים כאן',exact:true}).click();
-  if(action==='softer'){
-   await page.getByRole('button',{name:'מגע רך יותר',exact:true}).click();
-   await page.getByRole('button',{name:'מגע רך יותר',exact:true}).click();
-  }
-  if(action==='skip')await page.locator('#btn-defer').click();else await page.locator('#btn-primary').click();
-  assert.equal(await page.evaluate(()=>touchLevel()),action==='softer'?1:2);
- }
+ // Progression is automatic: entering/rendering/back does not advance it; completion does.
+ await page.evaluate(()=>{gameState.cardStatus={};gameState.active={mode:'deck',deckId:'closeness',queue:[281,306],pos:0,target:2,completed:0,turnIndex:0,touchLevel:2,touchPreparedId:281};renderCard();showScreen('game-screen');primaryAction();});
+ assert.equal(await page.locator('#touch-progression button').count(),0);
+ assert.equal(await page.evaluate(()=>touchLevel()),2);
+ await page.reload();await page.getByRole('button',{name:'המשיכו מאיפה שעצרתם',exact:true}).click();
+ assert.equal(await page.locator('#touch-progression button').count(),0);
+ assert.equal(await page.evaluate(()=>touchLevel()),2);
+ await page.locator('#btn-defer').click();
+ await page.waitForTimeout(350);
+ assert.equal(await page.evaluate(()=>touchLevel()),2);
+ // Legacy pending choices cannot override the automatic sequence.
+ await page.evaluate(()=>{gameState.cardStatus={};gameState.active={queue:[281,306],pos:0,target:2,completed:0,turnIndex:0,touchLevel:2,touchPreparedId:281,touchNextLevel:1,touchPreviewLevel:4,followupActive:true};renderCard();primaryAction();});
+ assert.equal(await page.evaluate(()=>touchLevel()),3);
+ await page.waitForTimeout(350);
  // An ordinary continuation, its answer and the next intimacy level survive a reload.
  await page.evaluate(()=>{gameState.active={mode:'deck',deckId:'guess',queue:[1,306],pos:0,target:2,completed:0,turnIndex:0,guessPhase:'revealed',guessText:'ירושלים'};renderCard();document.getElementById('actual-answer').value='צפת';primaryAction();});
  await page.reload();await page.getByRole('button',{name:'המשיכו מאיפה שעצרתם',exact:true}).click();
@@ -62,13 +65,14 @@ const assert=require('node:assert/strict');
  assert.equal(await page.locator('#continuation-context').textContent(),'מה שעלה ביניכם: צפת');
  await page.getByRole('button',{name:'חוזרים לאותו קלף',exact:true}).click();
  assert.equal(await page.locator('#actual-answer').inputValue(),'צפת');
- // Favorite-only high-intimacy cards require explicit entry rather than auto-escalation.
- await page.evaluate(()=>{gameState.favoriteCardIds=new Set([282]);gameState.active={mode:'favorites',queue:[282],pos:0,target:1,completed:0,turnIndex:0,touchLevel:1};renderCard();});
- assert.match(await page.locator('#card-text').textContent(),/אתם כרגע ברמה 1/);
- await page.locator('#btn-primary').click();assert.equal(await page.evaluate(()=>gameState.active.completed),0);
- assert.equal(await page.evaluate(()=>touchLevel()),1);
- await page.getByRole('button',{name:'מעמיקים יחד',exact:true}).click();
- assert.equal(await page.evaluate(()=>touchLevel()),1); // Preview choice is not committed by skipping.
+ // Narrow favorites play naturally, starting at the softest available touch without entry prompts.
+ await page.evaluate(()=>{gameState.cardStatus={};gameState.favoriteCardIds=new Set([282,296]);gameState.active={mode:'favorites',queue:[282,296],pos:0,target:2,completed:0,turnIndex:0,touchLevel:1};renderCard();showScreen('game-screen');});
+ assert.equal(await page.evaluate(()=>currentCard().id),296);
+ assert.equal(await page.locator('#touch-progression button').count(),0);
+ assert.equal(await page.locator('#card-text').textContent(),await page.evaluate(()=>currentCard().text));
+ await page.locator('#btn-primary').click();assert.equal(await page.evaluate(()=>gameState.active.followupActive),true);
+ await page.locator('#btn-primary').click();assert.equal(await page.evaluate(()=>touchLevel()),4);
+ await page.waitForTimeout(350);
  // Render representative continuation states on phone and tablet and check actual containment.
  for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
   await page.setViewportSize(viewport);
@@ -80,5 +84,5 @@ const assert=require('node:assert/strict');
   assert.equal(clipped,false);
  }
  assert.deepEqual(errors,[]);await browser.close();
- console.log('PASS: 305 unique continuations; unchanged counters until continuation; actual answers; levels 1→2→3→4; stay/softer/skip; reload; favorites guard; phone/tablet.');
+ console.log('PASS: 305 unique continuations; unchanged counters until continuation; actual answers; levels 1→2→3→4; automatic advancement/skip; reload; narrow favorites; phone/tablet.');
 })().catch(e=>{console.error(e);process.exit(1);});
