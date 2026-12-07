@@ -29,12 +29,12 @@ const assert=require('node:assert/strict');
    primaryAction();
    if(a.completed!==1||a.pos!==1)problems.push(`wrong accounting ${card.id}`);
   }
-  return {problems,count:Object.keys(CARD_FOLLOWUPS).length,unique:new Set(Object.values(CARD_FOLLOWUPS)).size};
+  return {problems,count:ALL_CARDS.filter(c=>!c.journey).length};
  });
- assert.deepEqual(coverage,{problems:[],count:325,unique:325});
+ assert.deepEqual(coverage,{problems:[],count:175});
  const sequence=await page.evaluate(()=>{
   gameState.cardStatus={};gameState.roundNumber=1;
-  gameState.active={mode:'deck',deckId:'closeness',queue:[282,296,281,252,306],pos:0,target:5,completed:0,turnIndex:0,touchLevel:1};
+  gameState.active={mode:'deck',deckId:'closeness',queue:[353,344,336,329,306],pos:0,target:5,completed:0,turnIndex:0,touchLevel:1};
   const levels=[],ids=[];
   for(let i=0;i<4;i++){
    renderCard(); const c=currentCard();ids.push(c.id);levels.push(intimacyOf(c));
@@ -45,7 +45,7 @@ const assert=require('node:assert/strict');
  });
  assert.deepEqual(sequence.levels,[1,2,3,4]);assert.equal(sequence.level,4);assert.equal(sequence.completed,4);
  // Progression is automatic: entering/rendering/back does not advance it; completion does.
- await page.evaluate(()=>{gameState.cardStatus={};gameState.active={mode:'deck',deckId:'closeness',queue:[281,306],pos:0,target:2,completed:0,turnIndex:0,touchLevel:2,touchPreparedId:281};renderCard();showScreen('game-screen');primaryAction();});
+ await page.evaluate(()=>{gameState.cardStatus={};gameState.active={mode:'deck',deckId:'closeness',queue:[336,306],pos:0,target:2,completed:0,turnIndex:0,touchLevel:2,touchPreparedId:336};renderCard();showScreen('game-screen');primaryAction();});
  assert.equal(await page.locator('#touch-progression button').count(),0);
  assert.equal(await page.evaluate(()=>touchLevel()),2);
  await page.reload();await page.getByRole('button',{name:'המשיכו מאיפה שעצרתם',exact:true}).click();
@@ -55,7 +55,7 @@ const assert=require('node:assert/strict');
  await page.waitForTimeout(350);
  assert.equal(await page.evaluate(()=>touchLevel()),2);
  // Legacy pending choices cannot override the automatic sequence.
- await page.evaluate(()=>{gameState.cardStatus={};gameState.active={queue:[281,306],pos:0,target:2,completed:0,turnIndex:0,touchLevel:2,touchPreparedId:281,touchNextLevel:1,touchPreviewLevel:4,followupActive:true};renderCard();primaryAction();});
+ await page.evaluate(()=>{gameState.cardStatus={};gameState.active={queue:[336,306],pos:0,target:2,completed:0,turnIndex:0,touchLevel:2,touchPreparedId:336,touchNextLevel:1,touchPreviewLevel:4,followupActive:true};renderCard();primaryAction();});
  assert.equal(await page.evaluate(()=>touchLevel()),3);
  await page.waitForTimeout(350);
  // An ordinary continuation, its answer and the next intimacy level survive a reload.
@@ -66,8 +66,8 @@ const assert=require('node:assert/strict');
  await page.getByRole('button',{name:'חוזרים לאותו קלף',exact:true}).click();
  assert.equal(await page.locator('#actual-answer').inputValue(),'צפת');
  // Narrow favorites play naturally, starting at the softest available touch without entry prompts.
- await page.evaluate(()=>{gameState.cardStatus={};gameState.favoriteCardIds=new Set([282,296]);gameState.active={mode:'favorites',queue:[282,296],pos:0,target:2,completed:0,turnIndex:0,touchLevel:1};renderCard();showScreen('game-screen');});
- assert.equal(await page.evaluate(()=>currentCard().id),296);
+ await page.evaluate(()=>{gameState.cardStatus={};gameState.favoriteCardIds=new Set([353,344]);gameState.active={mode:'favorites',queue:[353,344],pos:0,target:2,completed:0,turnIndex:0,touchLevel:1};renderCard();showScreen('game-screen');});
+ assert.equal(await page.evaluate(()=>currentCard().id),344);
  assert.equal(await page.locator('#touch-progression button').count(),0);
  assert.equal(await page.locator('#card-text').textContent(),await page.evaluate(()=>currentCard().text));
  await page.locator('#btn-primary').click();assert.equal(await page.evaluate(()=>gameState.active.followupActive),true);
@@ -76,13 +76,13 @@ const assert=require('node:assert/strict');
  // Render representative continuation states on phone and tablet and check actual containment.
  for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
   await page.setViewportSize(viewport);
-  await page.evaluate(()=>{gameState.active={queue:[296,306],pos:0,target:2,completed:0,turnIndex:0,touchLevel:3,touchPreparedId:296};renderCard();showScreen('game-screen');primaryAction();});
+  await page.evaluate(()=>{gameState.active={queue:[344,306],pos:0,target:2,completed:0,turnIndex:0,touchLevel:3,touchPreparedId:344};renderCard();showScreen('game-screen');primaryAction();});
   await page.waitForTimeout(450);
   await page.screenshot({path:`/workspace/continuation-${viewport.width}.png`});
-  assert.equal(await page.locator('#touch-progression').isVisible(),true);
+  assert.equal(await page.locator('#touch-progression').isVisible(),false); // supplied continuation is not supplemented with old prompts
   const clipped=await page.locator('#touch-progression').evaluate(e=>{const r=e.getBoundingClientRect();return r.width>innerWidth||r.left<0;});
   assert.equal(clipped,false);
  }
  assert.deepEqual(errors,[]);await browser.close();
- console.log('PASS: 325 unique continuations; unchanged counters until continuation; actual answers; levels 1→2→3→4; automatic advancement/skip; reload; narrow favorites; phone/tablet.');
+ console.log('PASS: 175 active continuations; unchanged counters until continuation; actual answers; levels 1→2→3→4; automatic advancement/skip; reload; narrow favorites; phone/tablet.');
 })().catch(e=>{console.error(e);process.exit(1);});

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>על אותו גל — מהדורה זוגית מורחבת (328 קלפים)</title>
+<title>על אותו גל — מהדורה זוגית מורחבת (177 קלפים)</title>
 <meta name="theme-color" content="#13070C">
 <meta name="color-scheme" content="dark">
 <!-- התקנה כאפליקציה. קבצי התמיכה נטענים רק כשהמשחק מתארח בשרת;
@@ -406,7 +406,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="logotype">
             <h1>על אותו גל</h1>
             <div id="wordmark-wave" aria-hidden="true"></div>
-            <p class="sub">328 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
+            <p class="sub">177 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
           </div>
 
           <div class="fields">
@@ -486,7 +486,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="spines" id="deck-spines"></div>
 
           <button class="btn-quiet" id="btn-favorites" onclick="startFavoritesPlay()"><u>המועדפים שלנו · <span id="fav-count">0</span> קלפים</u></button>
-          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 328 קלפים</u></button>
+          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 177 קלפים</u></button>
           <p class="statline" style="justify-content:center;opacity:.75">אפשר לעצור בכל רגע — ההתקדמות נשמרת לבד.</p>
         </div>
       </div>
@@ -2611,6 +2611,325 @@ ALL_CARDS.forEach(c=>{
     CARD_META[c.id].intimacyLevel = c.intimacyLevel || (TOUCH_PERSONAL.has(c.id)?4:TOUCH_CLOSE.has(c.id)?3:TOUCH_LIGHT.has(c.id)?1:2);
 });
 CARD_META[308].intimacyLevel=1;
+/* Replacement touch corpus supplied by the user: source order and levels are explicit. */
+const REPLACEMENT_TOUCH_CARDS = [
+  {
+    "id": 329,
+    "sourceNumber": 1,
+    "deck": "closeness",
+    "text": "עצמו עיניים. בן/בת הזוג מעביר מגע איטי וחם על כף היד, הצוואר והכתף.",
+    "followup": "נשאר בכל מקום שהנשימה שלכם משתנה.",
+    "intimacyLevel": 1
+  },
+  {
+    "id": 330,
+    "sourceNumber": 2,
+    "deck": "closeness",
+    "text": "החליקו יד לאט מאוד לאורך הזרוע הפנימית, מהכתף עד פרק כף היד ובחזרה.",
+    "followup": "בלחץ שמתאים לנשימה שלהם.",
+    "intimacyLevel": 1
+  },
+  {
+    "id": 331,
+    "sourceNumber": 3,
+    "deck": "closeness",
+    "text": "נשקו את החלק הפנימי של פרק כף היד ועלו לאט לאורך האמה.",
+    "followup": "עם נשיקות ארוכות יותר בכל נקודה.",
+    "intimacyLevel": 1
+  },
+  {
+    "id": 332,
+    "sourceNumber": 4,
+    "deck": "closeness",
+    "text": "קרבו את השפתיים ממש קרוב לצוואר או לכתף, תנו לחום הנשימה לגעת.",
+    "followup": "ואז עברו למגע איטי של השפתיים והאצבעות.",
+    "intimacyLevel": 1
+  },
+  {
+    "id": 333,
+    "sourceNumber": 5,
+    "deck": "closeness",
+    "text": "שלבו אצבעות ושוחחו רק דרך לחיצות ומשיכות איטיות.",
+    "followup": "בזמן שאתם צמודים.",
+    "intimacyLevel": 1
+  },
+  {
+    "id": 334,
+    "sourceNumber": 6,
+    "deck": "closeness",
+    "text": "העבירו יד מלטפת ארוכה על הכתף, העורף וצד הצוואר.",
+    "followup": "בלי להפסיק.",
+    "intimacyLevel": 1
+  },
+  {
+    "id": 335,
+    "sourceNumber": 7,
+    "deck": "closeness",
+    "text": "עצמו עיניים ותנו לבן/בת הזוג להוביל מגע חם ואיטי על הידיים, הזרועות והכתפיים.",
+    "followup": "איך שהוא רוצה.",
+    "intimacyLevel": 1
+  },
+  {
+    "id": 336,
+    "sourceNumber": 8,
+    "deck": "closeness",
+    "text": "עצמו עיניים. בן/בת הזוג מניח יד על המותן ומחליק אותה לאט על הגב התחתון וצד הגוף.",
+    "followup": "בלחץ חם.",
+    "intimacyLevel": 2
+  },
+  {
+    "id": 337,
+    "sourceNumber": 9,
+    "deck": "closeness",
+    "text": "שבו אחד מאחורי השני. מי שמאחור מלטף לאט וברציפות מהכתף לאורך צד הגוף עד המותן.",
+    "followup": "והשני לוחש «עוד» או «עצור».",
+    "intimacyLevel": 2
+  },
+  {
+    "id": 338,
+    "sourceNumber": 10,
+    "deck": "closeness",
+    "text": "עטפו מאחור, הצמידו גוף אל גוף חזק, לחשו באוזן מה הכי מושך אתכם עכשיו.",
+    "followup": "והמשיכו ללטף את המותן וצד הגוף.",
+    "intimacyLevel": 2
+  },
+  {
+    "id": 339,
+    "sourceNumber": 11,
+    "deck": "closeness",
+    "text": "העבירו יד מלטפת ארוכה ואיטית לאורך כל הגב.",
+    "followup": "מהכתפיים עד המותן התחתון.",
+    "intimacyLevel": 2
+  },
+  {
+    "id": 340,
+    "sourceNumber": 12,
+    "deck": "closeness",
+    "text": "משכו את בן/בת הזוג אליכם מהמותניים, הצמידו גוף אל גוף.",
+    "followup": "והישארו ככה עם נשיקות איטיות על הצוואר והאוזן.",
+    "intimacyLevel": 2
+  },
+  {
+    "id": 341,
+    "sourceNumber": 13,
+    "deck": "closeness",
+    "text": "גב אל חזה: מי שמאחור מלטף לאט את הזרועות, הכתפיים, צד הצוואר והמותן.",
+    "followup": "בזמן שאתם נושמים יחד.",
+    "intimacyLevel": 2
+  },
+  {
+    "id": 342,
+    "sourceNumber": 14,
+    "deck": "closeness",
+    "text": "עצמו עיניים. בן/בת הזוג מוביל את היד שלכם למקום שהוא רוצה שייגעו בו.",
+    "followup": "ונשארים שם עם מגע חם.",
+    "intimacyLevel": 2
+  },
+  {
+    "id": 343,
+    "sourceNumber": 15,
+    "deck": "closeness",
+    "text": "כתבו עם האצבע מילה של תשוקה על הגב או העורף, לאט מאוד.",
+    "followup": "ואז חזרו על אותה מילה עם הנשיקות.",
+    "intimacyLevel": 2
+  },
+  {
+    "id": 344,
+    "sourceNumber": 16,
+    "deck": "closeness",
+    "text": "עצמו עיניים. בן/בת הזוג מחליק יד מהמותן לאט כלפי מטה על הירך.",
+    "followup": "בזמן שהוא נושק לצוואר ולאוזן.",
+    "intimacyLevel": 3
+  },
+  {
+    "id": 345,
+    "sourceNumber": 17,
+    "deck": "closeness",
+    "text": "שכבו על הצד צמודים. העבירו יד מהירך העליונה לאט מעלה.",
+    "followup": "והמשיכו כל עוד הגוף שלהם נצמד אליכם.",
+    "intimacyLevel": 3
+  },
+  {
+    "id": 346,
+    "sourceNumber": 18,
+    "deck": "closeness",
+    "text": "הצמידו גוף אל גוף חזק. מי שמוביל מלטף לאט וברציפות.",
+    "followup": "והשני סוגר עיניים ולוחש «יותר לאט» או «עוד».",
+    "intimacyLevel": 3
+  },
+  {
+    "id": 347,
+    "sourceNumber": 19,
+    "deck": "closeness",
+    "text": "נשיקות איטיות וארוכות שמתחילות בפרק כף היד.",
+    "followup": "עולות לכתף, לצוואר ולאוזן.",
+    "intimacyLevel": 3
+  },
+  {
+    "id": 348,
+    "sourceNumber": 20,
+    "deck": "closeness",
+    "text": "הובלה במגע בלבד: יד על העורף והמותן.",
+    "followup": "והובילו אותם לאט ומאוד קרוב בחדר.",
+    "intimacyLevel": 3
+  },
+  {
+    "id": 349,
+    "sourceNumber": 21,
+    "deck": "closeness",
+    "text": "הצמידו מצח אל מצח, ידיים על המותניים או העורף.",
+    "followup": "והתנועעו יחד צמודים מאוד, עם נשימות משותפות.",
+    "intimacyLevel": 3
+  },
+  {
+    "id": 350,
+    "sourceNumber": 22,
+    "deck": "closeness",
+    "text": "עצמו עיניים. בן/בת הזוג חוקר במגע איטי וחם איפה הגוף שלכם מגיב הכי חזק — כתף, מותן, ירך.",
+    "followup": "ונשאר שם.",
+    "intimacyLevel": 3
+  },
+  {
+    "id": 351,
+    "sourceNumber": 23,
+    "deck": "closeness",
+    "text": "שכבו אחד מאחורי השני צמודים. יד על המותן והירך, נשיקות על הצוואר.",
+    "followup": "והשני לוחש «עוד» או «עצור».",
+    "intimacyLevel": 3
+  },
+  {
+    "id": 352,
+    "sourceNumber": 24,
+    "deck": "closeness",
+    "text": "העבירו יד מלטפת ארוכה לאורך צד הגוף מהכתף עד המותן ומטה על הירך.",
+    "followup": "לאט וברציפות.",
+    "intimacyLevel": 3
+  },
+  {
+    "id": 353,
+    "sourceNumber": 25,
+    "deck": "closeness",
+    "text": "עצמו עיניים. בן/בת הזוג מעביר יד חמה ואיטית על העור בזמן שהוא נושק לצוואר ולאוזן.",
+    "followup": "ונשאר במקומות שהגוף מגיב.",
+    "intimacyLevel": 4
+  },
+  {
+    "id": 354,
+    "sourceNumber": 26,
+    "deck": "closeness",
+    "text": "שאלו בקול רך ונמוך: «מה אתה רוצה שאעשה עכשיו?»",
+    "followup": "ואז בצעו את זה לאט וקרוב.",
+    "intimacyLevel": 4
+  },
+  {
+    "id": 355,
+    "sourceNumber": 27,
+    "deck": "closeness",
+    "text": "שכבו אחד מאחורי השני צמודים מאוד. יד אחת על המותן, השנייה מלטפת את הירך לאט.",
+    "followup": "השני סוגר עיניים ולוחש «עוד» או «עצור».",
+    "intimacyLevel": 4
+  },
+  {
+    "id": 356,
+    "sourceNumber": 28,
+    "deck": "closeness",
+    "text": "לחשו משפט אחד של תשוקה באוזן.",
+    "followup": "ואז תנו לבן/בת הזוג להחליט איך להמשיך את המגע.",
+    "intimacyLevel": 4
+  },
+  {
+    "id": 357,
+    "sourceNumber": 29,
+    "deck": "closeness",
+    "text": "הצמידו את הגוף מאחור חזק. לטפו לאט את המותן והירך, תנו לנשימה החמה שלכם לגעת בצוואר.",
+    "followup": "והישארו ככה.",
+    "intimacyLevel": 4
+  },
+  {
+    "id": 358,
+    "sourceNumber": 30,
+    "deck": "closeness",
+    "text": "ספרו מה המגע שהכי ממיס אתכם עכשיו.",
+    "followup": "ואז תנו לבן/בת הזוג לבצע אותו לאט, עם עיניים עצומות, בלי למהר.",
+    "intimacyLevel": 4
+  },
+  {
+    "id": 359,
+    "sourceNumber": 31,
+    "deck": "closeness",
+    "text": "שכבו פנים אל פנים צמודים. העבירו יד מהירך מעלה לאט עד שהגוף מגיב חזק.",
+    "followup": "ואז תנו להם להוביל את ההמשך.",
+    "intimacyLevel": 4
+  },
+  {
+    "id": 360,
+    "sourceNumber": 32,
+    "deck": "closeness",
+    "text": "עצמו עיניים למשך דקה שלמה. בן/בת הזוג חוקר במגע איטי וחם איפה הגוף שלכם מגיב הכי חזק.",
+    "followup": "וממשיך רק שם עם נשיקות.",
+    "intimacyLevel": 4
+  },
+  {
+    "id": 361,
+    "sourceNumber": 33,
+    "deck": "closeness",
+    "text": "שאלו בלחישה: «אם היינו ממשיכים עוד כמה דקות, מה היית רוצה שיקרה?»",
+    "followup": "ואז תתחילו את הצעד הראשון לאט ומאוד קרוב.",
+    "intimacyLevel": 4
+  },
+  {
+    "id": 362,
+    "sourceNumber": 34,
+    "deck": "closeness",
+    "text": "הניחו יד על הירך הפנימית והחליקו אותה לאט מעלה.",
+    "followup": "המשיכו רק כל עוד הם נצמדים אליכם או מושכים אתכם קרוב יותר.",
+    "intimacyLevel": 4
+  },
+  {
+    "id": 363,
+    "sourceNumber": 35,
+    "deck": "closeness",
+    "text": "שכבו צמודים לגמרי. מי שמוביל מלטף לאט וחם, והשני סוגר עיניים ולוחש מה הוא רוצה שיקרה אחר כך.",
+    "followup": "ואז ממשיכים בדיוק לשם.",
+    "intimacyLevel": 4
+  }
+];
+const LEGACY_TOUCH_CARDS=ALL_CARDS.filter(c=>CARD_META[c.id].isTouchActivity || ['closeness','massage'].includes(c.deck));
+const LEGACY_TOUCH_IDS=new Set(LEGACY_TOUCH_CARDS.map(c=>c.id));
+const LEGACY_TOUCH_REPLACEMENTS=new Map();
+const legacyByLevel={1:0,2:0,3:0,4:0};
+LEGACY_TOUCH_CARDS.forEach(c=>{
+  const level=intimacyOf(c)||2;
+  const same=REPLACEMENT_TOUCH_CARDS.filter(n=>n.intimacyLevel===level);
+  LEGACY_TOUCH_REPLACEMENTS.set(c.id,same[legacyByLevel[level]++ % same.length].id);
+});
+for(let i=ALL_CARDS.length-1;i>=0;i--){if(LEGACY_TOUCH_IDS.has(ALL_CARDS[i].id))ALL_CARDS.splice(i,1);}
+REPLACEMENT_TOUCH_CARDS.forEach(c=>{
+  ALL_CARDS.push(c);CARD_FOLLOWUPS[c.id]=c.followup;
+  CARD_META[c.id]={type:'activity',interaction:'both',isPhysical:true,isTouchActivity:true,
+    intimacyLevel:c.intimacyLevel,similarityGroup:`supplied_touch_${c.intimacyLevel}_${(c.sourceNumber-1)%4}`,
+    statedDurationSec:c.sourceNumber===32?60:null,needsReview:false,replayPolicy:'evergreen'};
+});
+function migrateTouchCatalog(){
+  gameState.favoriteCardIds=new Set([...gameState.favoriteCardIds].map(id=>LEGACY_TOUCH_REPLACEMENTS.get(id)||id));
+  const a=gameState.active;
+  if(!a || !Array.isArray(a.queue))return;
+  if(a.mode==='deck' && a.deckId==='massage')a.deckId='closeness';
+  const prefix=a.queue.slice(0,a.pos),used=new Set(prefix),tail=[];
+  const currentChanged=LEGACY_TOUCH_IDS.has(a.queue[a.pos]);
+  for(const id of a.queue.slice(a.pos)){
+    if(!LEGACY_TOUCH_IDS.has(id)){if(cardById(id) && !used.has(id)){tail.push(id);used.add(id);}continue;}
+    const preferred=LEGACY_TOUCH_REPLACEMENTS.get(id);
+    const level=CARD_META[preferred].intimacyLevel;
+    const replacement=REPLACEMENT_TOUCH_CARDS.find(c=>c.id===preferred&&!used.has(c.id))
+      ||REPLACEMENT_TOUCH_CARDS.find(c=>c.intimacyLevel===level&&!used.has(c.id))
+      ||REPLACEMENT_TOUCH_CARDS.find(c=>!used.has(c.id));
+    if(replacement){tail.push(replacement.id);used.add(replacement.id);}
+  }
+  a.queue=prefix.concat(tail);a.target=(Number(a.completed)||0)+tail.length;
+  if(currentChanged)resetCardState();
+}
+
 function touchLevel(){ return Math.max(1,Math.min(4,Number(gameState.active?.touchLevel)||1)); }
 function intimacyOf(card){ return CARD_META[card.id].intimacyLevel || 0; }
 function prepareTouchCard(){
@@ -2655,6 +2974,7 @@ function renderTouchProgression(card){
   box.replaceChildren();
   box.hidden=!intimacyOf(card) || !(a.followupActive || (card.journey && a.journeyStage===2));
   if (box.hidden) return;
+  if(card.sourceNumber){box.hidden=true;return;}
   const hint=document.createElement('p');hint.className='touch-invitation';
   hint.textContent=TOUCH_LEVEL_PROMPTS[nextAutomaticTouchLevel(card)];
   box.append(hint);
@@ -2714,7 +3034,7 @@ function backToCard(){
 function validateCardMetadata(){
   const validTypes = new Set(['guess','memory','conversation','humor','challenge','gesture','activity','pause']);
   const validInteractions = new Set(['individual','both','alternating','guess_reveal']);
-  const metaKeys = Object.keys(CARD_META).map(Number);
+  const metaKeys = Object.keys(CARD_META).map(Number).filter(id=>!LEGACY_TOUCH_IDS.has(id));
   if (ALL_CARDS.length !== metaKeys.length){
     console.warn('Metadata count mismatch:', ALL_CARDS.length, metaKeys.length); return false;
   }
@@ -2785,7 +3105,7 @@ function setStatus(id, state, countPlay){
     lastRound: gameState.roundNumber
   };
 }
-function cardById(id){ return ALL_CARDS.find(c => c.id === id); }
+function cardById(id){ return ALL_CARDS.find(c => c.id === id) || LEGACY_TOUCH_CARDS.find(c=>c.id===id); }
 function currentCard(){
   const a = gameState.active;
   return a && a.pos < a.queue.length ? cardById(a.queue[a.pos]) : null;
@@ -3351,6 +3671,7 @@ function applySaved(p){
   gameState.mood = MOOD_MIX[p.mood] ? p.mood : 'balanced';
   gameState.touchEnabled = p.touchEnabled !== false;
   gameState.discoveries = Array.isArray(p.discoveries) ? p.discoveries.slice(-50) : [];
+  migrateTouchCatalog();
 }
 function resumeActiveRound(){
   if (!gameState.active){ goHome(); return; }
@@ -3471,7 +3792,7 @@ function closeChoice(){ document.getElementById('choice-modal').classList.remove
 function toggleRulesModal(show){ document.getElementById('rules-modal').classList.toggle('open', !!show); }
 function renderDeckSpines(){
   const host = document.getElementById('deck-spines');
-  host.innerHTML = ['guess','memories','humor','gesture','closeness','massage'].map(k=>{
+  host.innerHTML = ['guess','memories','humor','gesture','closeness','massage'].filter(k=>ALL_CARDS.some(c=>c.deck===k)).map(k=>{
     const d = DECKS[k];
     d.count = ALL_CARDS.filter(c => c.deck === k).length;
     return `<button class="spine${d.accent?' accent':''}" onclick="startDeckPlay('${k}')">
@@ -3565,8 +3886,8 @@ function renderCard(){
 
   renderProgress();
   document.getElementById('card-deck-icon').innerHTML = ICON_SM(deck.icon);
-  document.getElementById('card-deck-name').textContent = deck.name;
-  document.getElementById('card-no').textContent = `${card.id} / ${ALL_CARDS.length}`;
+  document.getElementById('card-deck-name').textContent = card.sourceNumber?`${deck.name} · רמה ${card.intimacyLevel}`:deck.name;
+  document.getElementById('card-no').textContent = card.sourceNumber?`${card.sourceNumber} / ${REPLACEMENT_TOUCH_CARDS.length}`:`#${card.id}`;
 
   const txt = document.getElementById('card-text');
   txt.textContent = card.text;
