@@ -51,8 +51,10 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  assert.equal(await p.locator('#guess-shown').textContent(),'טיול קצר');
  assert.equal(await p.locator('#actual-answer').isVisible(),false);
  await p.locator('#actual-answer-options').getByRole('button',{name:'שקט',exact:true}).click();
+ assert.equal(await p.evaluate(()=>gameState.active.actualAnswer),'שקט');
+ assert.equal(await p.locator('#card-text').textContent(),await p.evaluate(()=>combinedCardText(currentCard())));
  await p.locator('#btn-primary').click();
- assert.equal(await p.locator('#continuation-context').textContent(),'מה שעלה ביניכם: שקט');
+ assert.equal(await p.evaluate(()=>gameState.active.completed),1);
  // The coffee question never requires typing, including Other.
  await p.evaluate(()=>{gameState.active={queue:[306],pos:0,target:1,completed:0,turnIndex:0};renderCard();showScreen('game-screen');});
  assert.equal(await p.locator('#guess-options button').count(),4);

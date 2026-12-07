@@ -9,9 +9,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   for(const c of touch){
    gameState.active={queue:[c.id,306],pos:0,target:2,completed:0,turnIndex:0,touchLevel:c.intimacyLevel,touchPreparedId:c.id};
    renderCard();showScreen('game-screen');
-   if(document.getElementById('card-text').textContent!==c.text)failures.push(`text ${c.id}`);
-   primaryAction();
-   if(document.getElementById('card-text').textContent!==c.followup)failures.push(`continuation ${c.id}`);
+   if(document.getElementById('card-text').textContent!==combinedCardText(c))failures.push(`combined text ${c.id}`);
   }
   applySaved({partner1:'א',partner2:'ב',favoriteCardIds:[1,250,282],cardStatus:{1:{state:'done',timesPlayed:2,lastRound:1}},roundNumber:3,
    active:{mode:'mixed',deckId:'all',queue:[1,282,296,2],pos:1,completed:1,target:4,turnIndex:1,touchLevel:2,followupActive:true}});

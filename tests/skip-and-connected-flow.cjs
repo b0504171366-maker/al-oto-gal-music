@@ -36,9 +36,9 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   renderCard();const first=roundSimilarity(currentCard());gameState.active.followupActive=true;completeCard();renderCard();
   return[first,roundSimilarity(currentCard())];
  });assert.equal(queued.includes('touch_activity_upper_touch'),false);
- // Skipping only a continuation must not raise touch intimacy or retire its family.
+ // Skipping a combined card must not raise touch intimacy or retire its family.
  const follow=await p.evaluate(()=>{
-  gameState.cardStatus={};gameState.active={mode:'deck',deckId:'closeness',queue:[329,330,331],pos:0,target:3,completed:0,turnIndex:0,touchLevel:1,touchPreparedId:329};renderCard();primaryAction();deferCard();
+  gameState.cardStatus={};gameState.active={mode:'deck',deckId:'closeness',queue:[329,330,331],pos:0,target:3,completed:0,turnIndex:0,touchLevel:1,touchPreparedId:329};renderCard();deferCard();
   return{level:touchLevel(),cooling:isRoundCooling(cardById(334)),retired:gameState.cardStatus[329]?.state==='retired'};
  });assert.deepEqual(follow,{level:1,cooling:true,retired:false});
  // Cross-deck appreciation cards share the temporary cooldown, not just one raw group key.

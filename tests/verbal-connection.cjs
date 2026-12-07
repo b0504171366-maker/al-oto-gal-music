@@ -17,7 +17,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   for(const c of VERBAL_CONNECTION_CARDS){
    gameState.active={queue:[c.id,306],pos:0,target:2,completed:0,turnIndex:0};renderCard();showScreen('game-screen');
    if(!document.getElementById('guess-box').hidden)issues.push('typing');
-   primaryAction();if(document.getElementById('card-text').textContent!==c.followup)issues.push('followup');
+   if(document.getElementById('card-text').textContent!==combinedCardText(c))issues.push('inline followup');
   }
   return{issues,total:ALL_CARDS.length,verbal:VERBAL_CONNECTION_CARDS.length,touch:REPLACEMENT_TOUCH_CARDS.length};
  });

@@ -374,6 +374,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
 .evening-settings{display:grid;gap:10px;margin:16px 0;padding:16px;border:1px solid #C6A45B66;border-radius:12px}.evening-settings select{font:inherit;background:#2D0914;color:#E6D09B;padding:10px;border:1px solid #C6A45B;border-radius:8px}.evening-settings p{font-size:14px;line-height:1.6;margin:0}.journey-choices{display:flex;flex-wrap:wrap;gap:8px}.journey-choices button[aria-pressed="true"]{outline:2px solid #E6D09B}.discovery-note{white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border-bottom:1px solid #C6A45B55}#summary-screen label{display:block;margin:16px 0 8px}#journey-choices[hidden]{display:none}
 .followup-label{display:block;font-size:13px;line-height:1.6;color:var(--gold,#C6A45B);margin:6px 0}.touch-invitation{font-size:15px;line-height:1.7;margin:8px 0}#continuation-panel{font-size:13px;line-height:1.6}#continuation-context{white-space:pre-wrap;overflow-wrap:anywhere}#continuation-panel details{margin:6px 0}#touch-progression[hidden],#actual-answer-box[hidden],#continuation-panel[hidden]{display:none}
 .answer-options{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}.answer-options .btn{flex:1 1 120px;padding:10px;font-size:14px}.answer-options .btn[aria-pressed="true"]{outline:2px solid #E6D09B}.answer-options[hidden]{display:none}
+.card-text{white-space:pre-line}.closing-note{font-size:20px;line-height:1.8;text-align:center;margin:16px 0 24px;color:var(--ivory)}.summary-extras{font-size:14px;line-height:1.8;color:var(--muted)}.summary-extras>summary{cursor:pointer;text-align:center;padding:12px}.summary-optional{display:flex;flex-direction:column;gap:14px;padding-top:16px}.summary-extras:not([open])>.summary-optional{display:none}
 </style>
 </head>
 <body>
@@ -461,7 +462,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
               <option value="talk">לדבר</option><option value="close">יותר מגע</option>
             </select>
             <label><input id="evening-touch" type="checkbox" checked onchange="readEveningSettings()"> לשלב קלפי מגע</label>
-            <p>לכל קלף יש המשך משלו. המגע מתקדם בהדרגה ובאופן טבעי לאורך הסבב, בזמן פרטי וכשמגע מותר ומתאים לשניכם. אפשר לדלג בכל רגע.</p>
+            <p>המשימה וההמשך מופיעים יחד, כדי שאפשר יהיה להניח את המכשיר. המגע מתקדם בהדרגה ובאופן טבעי לאורך הסבב, בזמן פרטי וכשמגע מותר ומתאים לשניכם. אפשר לדלג בכל רגע.</p>
             <button class="btn btn-ghost" onclick="startDiscoveryEvening()">מנחשים · מגלים · עושים</button>
           </div>
           <button class="primary-card" onclick="startMixedEvening(20)">
@@ -534,10 +535,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
                   <div id="actual-answer-options" class="answer-options" hidden></div>
                   <textarea id="actual-answer" class="guess-input" rows="1" maxlength="140" oninput="gameState.active.actualAnswer=this.value;persist()"></textarea>
                 </div>
-                <div id="continuation-panel" hidden>
-                  <details><summary>המשימה המקורית</summary><p id="continuation-context"></p></details>
-                  <button class="btn-link" type="button" onclick="backToCard()">חוזרים לאותו קלף</button>
-                </div>
+                <div id="continuation-panel" hidden></div>
                 <div id="touch-progression" hidden></div>
                 <div id="journey-choices" class="journey-choices" hidden></div>
                 <figure class="diagram" id="diagram" hidden>
@@ -573,7 +571,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
         <div class="minor"><button class="btn-quiet" onclick="changeEveningMood()">לשנות אווירה</button>
           <button class="btn-quiet" onclick="retireCard()"><u>לא בשבילנו</u></button>
           <span class="dot">·</span>
-          <button class="btn-quiet" onclick="goHome()"><u>חזרה לתפריט</u></button>
+          <button class="btn-quiet" onclick="finishSession()"><u>סיימנו להיום</u></button>
+          <button class="btn-quiet" onclick="goHome()"><u>הפסקה</u></button>
         </div>
       </div>
     </section>
@@ -584,26 +583,30 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
         <div class="album">
           <div class="album-head">
             <span id="album-icon" aria-hidden="true"></span>
-            <h2 id="album-title">איזה ערב היה לנו</h2>
+            <h2 id="album-title">עוד קצת יחד</h2>
             <span id="album-date"></span>
           </div>
 
-          <div class="grouplabel"><span class="lbl">הקלפים שלקחתם איתכם</span><i></i></div>
-          <div class="keepsakes" id="keepsakes"></div>
-
-          <div class="tally" id="tally"></div>
-          <label for="discovery-input">מה גילינו הערב? משפט אחד, רק אם מתחשק.</label>
-          <textarea class="guess-input" id="discovery-input" maxlength="240" rows="2"></textarea>
-          <button class="btn btn-ghost" onclick="saveDiscovery()">שמירת הרגע באלבום</button>
-          <div id="discoveries" class="keepsakes"></div>
-
-          <div style="display:flex;flex-direction:column;gap:9px">
-            <button class="btn btn-gold" id="btn-more" onclick="continueUnseenRound(20)">עוד 20 קלפים חדשים</button>
-            <button class="btn btn-ghost" id="btn-more-10" onclick="continueUnseenRound(10)">עוד 10 קלפים</button>
-            <button class="btn btn-ghost" id="btn-remember" onclick="saveCoupleMemory()">שמירה · נמשיך בפעם הבאה</button>
-            <button class="btn-quiet" onclick="copySummary()"><u>העתקת סיכום הערב</u></button>
-            <button class="btn-quiet" onclick="goHome()"><u>חזרה לתפריט</u></button>
-          </div>
+          <p class="closing-note">אפשר להניח את המכשיר ולהישאר עוד קצת יחד.</p>
+          <button class="btn btn-quiet" type="button" onclick="goHome()">חזרה לתפריט</button>
+          <details id="summary-extras" class="summary-extras">
+            <summary>הרגעים שלנו ואפשרויות נוספות</summary>
+            <div class="summary-optional">
+              <div id="summary-favorites" hidden>
+                <div class="grouplabel"><span class="lbl">הרגעים שסימנתם</span><i></i></div>
+                <div class="keepsakes" id="keepsakes"></div>
+              </div>
+              <div class="tally" id="tally" hidden></div>
+              <label for="discovery-input">משפט שתרצו לזכור, אם מתחשק.</label>
+              <textarea class="guess-input" id="discovery-input" maxlength="240" rows="2"></textarea>
+              <button class="btn btn-ghost" onclick="saveDiscovery()">שמירת הרגע באלבום</button>
+              <div id="discoveries" class="keepsakes"></div>
+              <button class="btn btn-ghost" id="btn-more" onclick="continueUnseenRound(20)">סבב נוסף · 20 קלפים</button>
+              <button class="btn btn-ghost" id="btn-more-10" onclick="continueUnseenRound(10)">סבב קצר נוסף · 10 קלפים</button>
+              <button class="btn btn-quiet" id="btn-remember" onclick="saveCoupleMemory()">שמירת ההתקדמות</button>
+              <button class="btn btn-quiet" onclick="copySummary()">העתקת סיכום הערב</button>
+            </div>
+          </details>
         </div>
       </div>
     </section>
@@ -619,8 +622,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
       </div>
       <ol>
         <li><strong>מתחלפים בתור.</strong> בתחתית כל קלף מופיע שם מי שתורו להקריא או לבצע.</li>
-        <li><strong>שלוש אפשרויות.</strong> ״השלמנו״ כשביצעתם, ״לא עכשיו״ לקלף שמתאים לכם אבל לא ברגע הזה (הוא יחזור), ו״לא בשבילנו״ להסרה. החלקה ימינה ושמאלה עושה את שתי הראשונות.</li>
-        <li><strong>קלפי ניחוש.</strong> העבירו את המכשיר למנחש, כתבו את הניחוש והסתירו אותו. אחר כך גלו יחד — ואז נאמרת התשובה האמיתית. אין נכון ולא נכון.</li>
+        <li><strong>שלוש אפשרויות.</strong> ״לקלף הבא כשמתחשק״ כשמוכנים להמשיך, ״לא עכשיו״ לקלף שמתאים לכם אבל לא ברגע הזה (הוא יחזור), ו״לא בשבילנו״ להסרה. החלקה ימינה ושמאלה עושה את שתי הראשונות.</li>
+        <li><strong>קלפי ניחוש.</strong> העבירו את המכשיר למנחש, בחרו אפשרות כשהיא מוצגת, או כתבו ניחוש, והסתירו אותו. אחר כך גלו יחד — ואז נאמרת התשובה האמיתית. אין נכון ולא נכון.</li>
         <li><strong>טיימרים ותרשימים.</strong> משימה עם זמן פותחת טיימר שאתם מפעילים כשנוח לכם, וקלפי עיסוי מציגים תרשים הדגמה.</li>
         <li><strong>לב ואלבום.</strong> סמנו בלב קלף שאהבתם — הוא נשמר לאלבום ולחפיסת המועדפים.</li>
         <li><strong>זיכרון זוגי.</strong> בסוף הערב לחצו ״שמירה״ ובפעם הבאה תקבלו רק קלפים חדשים.</li>
@@ -3038,7 +3041,9 @@ const CONNECTION_CARD_IDS=new Set([8,16,20,22,24,27,35,37,38,43,44,47,49,50,51,5
   112,113,114,118,120,124,125,129,131,132,136,137,139,141,148,...VERBAL_CONNECTION_CARDS.map(c=>c.id)]);
 function prefersVerbalConnection(){return ['balanced','close','talk'].includes(gameState.mood||'balanced');}
 function isConnectionCard(card){return CONNECTION_CARD_IDS.has(card.id);}
-function mixedCardPriority(card){return priorityOf(card)+(prefersVerbalConnection()&&isConnectionCard(card)?10000:0);}
+const SETUP_CARD_IDS=new Set([96,107,111,112,113,114,118,124,125,136]);
+function needsSetup(card){return SETUP_CARD_IDS.has(card.id);}
+function mixedCardPriority(card){return priorityOf(card)+(prefersVerbalConnection()&&isConnectionCard(card)?10000:0)-(needsSetup(card)?20000:0);}
 
 function touchLevel(){ return Math.max(1,Math.min(4,Number(gameState.active?.touchLevel)||1)); }
 function intimacyOf(card){ return CARD_META[card.id].intimacyLevel || 0; }
@@ -3162,56 +3167,28 @@ function renderTouchProgression(card){
   hint.textContent=TOUCH_LEVEL_PROMPTS[nextAutomaticTouchLevel(card)];
   box.append(hint);
 }
+function combinedCardText(card){
+  const followup=CARD_FOLLOWUPS[card.id];
+  return followup?`${card.text}\n\n${followup}`:card.text;
+}
+/* Ordinary cards show the whole moment at once. Only secret guesses wait for reveal. */
 function renderCardContinuation(card){
-  const a=gameState.active, meta=CARD_META[card.id];
-  const panel=document.getElementById('continuation-panel');
-  const answerBox=document.getElementById('actual-answer-box');
-  const answer=document.getElementById('actual-answer');
-  const touchBox=document.getElementById('touch-progression');
-  const skip=document.getElementById('btn-defer');
-  panel.hidden=true;answerBox.hidden=true;touchBox.hidden=true;skip.textContent='לא עכשיו';
-  if (card.journey){
-    if (a.journeyStage===2 && intimacyOf(card)) renderTouchProgression(card);
-    return;
-  }
-  if (!a.followupActive){
-    if (meta.interaction==='guess_reveal' && a.guessPhase==='revealed'){
-      answerBox.hidden=false;answer.value=a.actualAnswer||'';
-      renderActualAnswerOptions(card);
-    }
-    if (!(meta.interaction==='alternating' && !a.altPhase)){
-      document.getElementById('btn-primary').textContent='המשך לקלף הזה';
-      document.getElementById('badge-right').textContent='המשך לקלף הזה';
-    }
-    return;
-  }
-  panel.hidden=false;skip.textContent='לדלג על ההמשך';
-  const context=document.getElementById('continuation-context');
-  context.textContent=a.actualAnswer?`מה שעלה ביניכם: ${a.actualAnswer}`:card.text;
-  const txt=document.getElementById('card-text');
-  txt.textContent=CARD_FOLLOWUPS[card.id];txt.className='card-text'+(txt.textContent.length>118?' sm':'');
-  document.getElementById('guess-box').hidden=true;
-  document.getElementById('diagram').hidden=true;
-  document.getElementById('timer').hidden=true;
-  document.getElementById('turn-line').textContent='ההמשך של אותו קלף · יחד';
-  document.getElementById('btn-primary').textContent='לקלף הבא כשמתחשק';
+  const a=gameState.active,meta=CARD_META[card.id];
+  document.getElementById('continuation-panel').hidden=true;
+  document.getElementById('touch-progression').hidden=true;
+  const answerBox=document.getElementById('actual-answer-box');answerBox.hidden=true;
+  document.getElementById('btn-defer').textContent='לא עכשיו';
+  const primary=document.getElementById('btn-primary');primary.disabled=false;
+  if(card.journey)return;
+  a.followupActive=false;
+  const ready=meta.interaction!=='guess_reveal'||a.guessPhase==='revealed';
+  const txt=document.getElementById('card-text');txt.textContent=ready?combinedCardText(card):card.text;
+  txt.className='card-text'+(txt.textContent.length>118?' sm':'');
+  primary.textContent='לקלף הבא כשמתחשק';primary.disabled=!ready;
   document.getElementById('badge-right').textContent='לקלף הבא';
-  renderTouchProgression(card);
-}
-function startCardContinuation(card){
-  const a=gameState.active;
-  if (a.followupActive) return false;
-  if (CARD_META[card.id].interaction==='guess_reveal' && a.guessPhase!=='revealed'){
-    showToast('מנחשים, מסתירים ומגלים — ואז ממשיכים מתוך התשובה');return true;
+  if(meta.interaction==='guess_reveal'&&ready){
+    answerBox.hidden=false;document.getElementById('actual-answer').value=a.actualAnswer||'';renderActualAnswerOptions(card);
   }
-  a.actualAnswer=CARD_META[card.id].interaction==='guess_reveal'?document.getElementById('actual-answer').value.trim():'';
-  a.followupActive=true;
-  stopTimerInterval();persist();renderCard();
-  return true;
-}
-function backToCard(){
-  if (!gameState.active) return;
-  gameState.active.followupActive=false;persist();renderCard();
 }
 
 function validateCardMetadata(){
@@ -3474,6 +3451,7 @@ function arrangeClosenessRound(cards){
     eligible.sort((a,b)=>scoreCard(b)-scoreCard(a));
     function scoreCard(c){
       let score=bridgeScore(c,previous)-(recent.includes(roundSimilarity(c))?6:0);
+      if(needsSetup(c) && i>1 && i<plan.length-3)score-=500;
       if(i===0 && isConnectionCard(c)&&bucketOf(c)==='talk')score+=100;
       if(bucketOf(c)==='talk'){
         const intent=connectionIntent(c),needed=buckets.care.filter(care=>intent&&connectionIntent(care)===intent).length;
@@ -3667,6 +3645,7 @@ function findReplacement(options={}){
     && !isRoundCooling(c,a) && (!options.avoidGroup||roundSimilarity(c)!==options.avoidGroup));
   if (!cands.length) return null;
   const current=currentCard();
+  if(a.mode==='mixed' && a.pos>1 && a.pos<a.queue.length-3){const seated=cands.filter(c=>!needsSetup(c));if(seated.length)cands=seated;}
   const same=cands.filter(c=>bucketOf(c)===bucketOf(current));if(same.length)cands=same;
   cands.sort((x,y)=> mixedCardPriority(y)-mixedCardPriority(x));
   const top = cands.slice(0, Math.min(8, cands.length));
@@ -3685,7 +3664,7 @@ function completeCard(){
   gameState.isAnimatingCard = true;
   stopTimerInterval();
 
-  if (CARD_META[card.id].isTouchActivity && (a.followupActive || a.journeyStage===2)){
+  if (CARD_META[card.id].isTouchActivity && (!card.journey || a.journeyStage===2)){
     if (!a.skipTouchProgression){
       a.touchLevel=nextAutomaticTouchLevel(card);
       a.completedTouchCards=(Number(a.completedTouchCards)||0)+1;
@@ -3708,7 +3687,6 @@ function completeCard(){
 function deferCard(){
   const a=gameState.active;if(!a||gameState.isAnimatingCard)return;
   const card=currentCard();if(!card)return;
-  if(a.followupActive){rememberRoundSkip(card,a);a.skipTouchProgression=true;completeCard();return;}
   const repl=findReplacement({avoidGroup:roundSimilarity(card)});
   const future=a.queue.findIndex((id,i)=>i>a.pos && roundSimilarity(cardById(id))!==roundSimilarity(card)
     && !isRoundCooling(cardById(id),a) && positionOk(cardById(id),a.pos+1));
@@ -4101,14 +4079,7 @@ function renderCard(){
   if (meta.interaction === 'both'){
     turnEl.innerHTML = `<span style="opacity:.85">${esc(deck.roleText)} · יחד</span>`;
   } else if (meta.interaction === 'alternating'){
-    const second = (a.altPhase || 0) === 1;
-    turnEl.innerHTML = second
-      ? `עכשיו <b>${esc(otherName())}</b> · שלב 2 מתוך 2`
-      : `מתחילים: <b>${esc(turnName())}</b> · שלב 1 מתוך 2`;
-    if (!second){
-      primary.textContent = `עכשיו התור של ${otherName()}`;
-      badgeR.textContent  = `התור של ${otherName()}`;
-    }
+    turnEl.textContent=`כל אחד בתורו · ${turnName()} ואז ${otherName()}`;
   } else {
     turnEl.innerHTML = `התור של <b>${esc(turnName())}</b>`;
   }
@@ -4127,7 +4098,7 @@ function renderCard(){
     dgBox.hidden = false;
   } else dgBox.hidden = true;
 
-  setupCardTimer(a.followupActive ? 0 : meta.statedDurationSec || 0);   // מקור יחיד — בלי ניתוח טקסט
+  setupCardTimer(meta.statedDurationSec || 0);   // מקור יחיד — בלי ניתוח טקסט
 
   renderCardContinuation(card);
   const el = document.getElementById('card');
@@ -4227,17 +4198,13 @@ function resetCardState(){
 
 /* הכפתור הראשי: בקלף alternating הוא קודם מעביר לשלב השני, ורק אז משלים */
 function primaryAction(){
-  const a = gameState.active; if (!a || gameState.isAnimatingCard) return;
-  const c = currentCard(); if (!c) return;
-  const m = CARD_META[c.id] || {};
-  if (c.journey && advanceJourney(c)) return;
-  if (m.interaction === 'alternating' && (a.altPhase || 0) === 0){
-    a.altPhase = 1;
-    persist();
-    renderCard();
-    return;
+  const a=gameState.active;if(!a||gameState.isAnimatingCard)return;
+  const c=currentCard();if(!c)return;
+  if(c.journey){if(advanceJourney(c))return;}
+  else if(CARD_META[c.id].interaction==='guess_reveal'&&a.guessPhase!=='revealed'){
+    showToast('מגלים את הניחוש יחד לפני שממשיכים');return;
   }
-  if (!c.journey && startCardContinuation(c)) return;
+  if(!c.journey && CARD_META[c.id].interaction==='guess_reveal')a.actualAnswer=document.getElementById('actual-answer').value.trim();
   completeCard();
 }
 
@@ -4369,12 +4336,11 @@ function finishSession(){
         return `<div class="keep"><span class="mark" aria-hidden="true">${I.heartFill}</span>
           <span class="tx"><span>${esc(DECKS[c.deck].name)} · ${c.id}</span><p>${esc(c.text)}</p></span></div>`;
       }).join('')
-    : `<div class="empty">לא סימנתם הערב קלף בלב.<br>בפעם הבאה לחצו על הלב שבתחתית הקלף — והוא ייכנס לאלבום.</div>`;
+    : '';
 
-  const done = countByState('done'), fresh = ALL_CARDS.filter(isEligible).length;
-  document.getElementById('tally').innerHTML =
-    `הערב פגשתם <b>${a ? a.completed : 0}</b> קלפים — אפשר להישאר עם רגע אחד טוב · <b>${done}</b> קלפים בסך הכול · <b>${fresh}</b> זמינים לפעם הבאה`;
-
+  document.getElementById('summary-favorites').hidden=!favIds.length;
+  document.getElementById('tally').textContent='';
+  document.getElementById('summary-extras').open=false;
   document.getElementById('btn-more-10').hidden = false;
   gameState.active = null;
   document.getElementById('discovery-input').value = '';

@@ -45,7 +45,7 @@ const assert=require('node:assert/strict');
  await page.locator('#btn-primary').click();
  await page.waitForTimeout(700);
  assert.equal(await page.evaluate(()=>gameState.active.completed),1);
- await page.evaluate(()=>finishSession());
+ await page.evaluate(()=>{finishSession();document.getElementById('summary-extras').open=true;});
  await page.locator('#discovery-input').fill('<img src=x onerror=alert(1)> רגע שלנו');
  await page.getByRole('button',{name:'שמירת הרגע באלבום',exact:true}).click();
  assert.equal(await page.locator('#discoveries img').count(),0);
