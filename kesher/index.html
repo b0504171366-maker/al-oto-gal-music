@@ -1534,8 +1534,8 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   color:var(--foil); font-weight:700;
 }
 
-/* --- סיכון: הימור, גנֵבה ורצף ------------------------------------------
-   שלושת הפאנלים החדשים יושבים *בתוך גוף הקלף*, במקום הטקסט, בדיוק כמו
+/* --- סיכון: הימור וגנֵבה ------------------------------------------------
+   שני הפאנלים יושבים *בתוך גוף הקלף*, במקום הטקסט, בדיוק כמו
    פאנל ההצבעה — וזו הסיבה שאף אחד מהם אינו יכול להאריך את העמוד. אין
    כאן מידה מתחת ל-16px, והכפתורים נשארים בשורת הפעולות הקיימת. ------- */
 .card--bet .roles,.card--bet .card__foot,.card--bet .tally{display:none}
@@ -1592,20 +1592,6 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   animation:dblTag .5s cubic-bezier(.16,.9,.25,1) both;
 }
 .card--betgo{border-color:#FFB375}
-/* --- הרצף על לוחית הניקוד ---------------------------------------------
-   תג ממוקם אבסולוטית, ולכן אינו גוזל ולו פיקסל מרוחב הלוחית — זה בדיוק
-   מה שנשבר כאן פעם, כששמות הצוות נחתכו. */
-.chip__streak{
-  position:absolute; top:calc(-11px*var(--fit)); inset-inline-end:calc(8px*var(--fit));
-  z-index:2; display:flex; align-items:center; gap:calc(4px*var(--fit));
-  padding:calc(2px*var(--fit)) calc(9px*var(--fit));
-  border-radius:calc(99px*var(--fit)); white-space:nowrap;
-  font-size:16px; font-weight:800; color:#2A1200;
-  background:linear-gradient(180deg,#FFD7A2,#FF8A2B 60%,#D4560B);
-  border:2px solid #FFE3C4;
-  box-shadow:0 calc(3px*var(--fit)) calc(8px*var(--fit)) rgba(1,4,10,.55);
-}
-.chip__streak svg{width:14px; height:14px; display:block; fill:#5C2000}
 
 /* --- הכוחות: אסימון על הלוחית ------------------------------------------
    אסימון הוא *דבר שמחזיקים*: דיסקית מתכת עם bevel, לא כפתור שטוח.
@@ -1709,29 +1695,11 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   background:linear-gradient(180deg,#FFE9C4,#FFC98A 60%,#E8A259);
   border:2px solid #FFF2DC;
 }
-.chip--streak{border-color:rgba(255,138,43,.75)}
-.chip--streak .chip__streak{animation:streakBeat 1.5s ease-in-out infinite}
-@keyframes streakBeat{
-  0%,100%{transform:scale(1)}
-  50%{transform:scale(1.09)}
-}
 .callout--power .callout__box{
   background:linear-gradient(170deg,#3B2E66,#241C44 55%,#140F2A);
   border-color:#C9A6FF;
 }
 .callout--power .callout__n{color:#E6D4FF}
-.callout--streak .callout__box{
-  border-color:#FF8A2B;
-  background:radial-gradient(100% 120% at 50% -10%, rgba(255,160,80,.5), transparent 70%),
-             linear-gradient(176deg,rgba(66,26,4,.96),rgba(24,10,2,.96));
-  box-shadow:0 calc(14px*var(--fit)) calc(40px*var(--fit)) rgba(1,4,10,.75),
-             0 0 calc(70px*var(--fit)) rgba(255,138,43,.45);
-}
-.callout--streak .callout__n{
-  background:linear-gradient(176deg,#FFE9D2,#FFB375 40%,#FF8A2B 80%,#C2520A);
-  -webkit-background-clip:text; background-clip:text;
-}
-.callout--streak .callout__t{color:#FFD2A8}
 
 /* --- עשר השניות האחרונות ----------------------------------------------
    השעון היה טבעת שמתרוקנת בשקט, וזה לא בונה שום מתח. מכאן: המסך עצמו
@@ -1759,9 +1727,7 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
   .world__bloom,.seg--next,.overlay__panel,.mline--new{animation:none}
   /* הסיכון: כל המידע נשאר על המסך, התנועה כולה יורדת */
   .card__bet{animation:none}
-  .chip--streak .chip__streak{animation:none}
   .pw--live{animation:none}
-  .callout--streak .callout__box{animation:none; opacity:1; transform:rotate(-1deg)}
   .rush{animation:none; opacity:1}
   .timer--rush{animation:none; transform:none}
   /* הציור שברגע הגדול נשאר ציור — הוא פשוט מגיע ישר למצב הסופי */
@@ -2028,8 +1994,11 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
           </div>
           <div class="field">
             <label class="label" for="roster-age">גיל</label>
+            <!-- min/max נדרסים בעלייה מתוך KESHER.MIN_AGE/MAX_AGE, ששואבים
+                 את רצפת החפיסה עצמה. הערכים כאן הם הערך ההתחלתי בלבד,
+                 כדי שהמקלדת המספרית תדע את הטווח עוד לפני שה-JS רץ. -->
             <input class="input input--age" id="roster-age" type="number"
-                   inputmode="numeric" min="3" max="120" step="1" placeholder="12">
+                   inputmode="numeric" min="5" max="120" step="1" placeholder="12">
           </div>
         </div>
         <div class="err" id="roster-error" role="alert" aria-live="polite"></div>
@@ -2409,15 +2378,6 @@ html[dir="rtl"] .card::after{border:2px solid rgba(242,211,152,.5); border-left:
     <div class="callout__box">
       <div class="callout__n">הסיבוב האחרון</div>
       <div class="callout__t" id="double-call-t"></div>
-    </div>
-  </div>
-
-  <!-- הכרזת הרצף. שלושה קלפים ברצף של אותו צוות — וזה צריך להישמע
-       בחדר. גם היא אינה חוסמת לחיצה וחולפת מעצמה. -->
-  <div class="callout callout--streak" id="streak-call" hidden aria-live="polite">
-    <div class="callout__box">
-      <div class="callout__n" id="streak-call-n">רצף!</div>
-      <div class="callout__t" id="streak-call-t"></div>
     </div>
   </div>
 
@@ -2992,76 +2952,106 @@ KESHER.CARDS = [
 
    קלפי זיכרונות תמיד fixed בדרגה 1: הנקודה היא על ההשתתפות ולא על איכות
    הסיפור, ולכן אסור להם לטפס. ה"תקרה" של קלף (maxCardPoints) היא גם מה
-   ש-buildRound מאזן בין הצוותים. */
+   ש-buildRound מאזן בין הצוותים.
+
+   --- minYoungAge: רצפת הגיל, אחרי שנמדדה מחדש ---------------------------
+   כל חמישים הקלפים היו ברצפה 8 או 10, וההרכב קיבל כל גיל מ-3 ומעלה בלי
+   מילה. זוג שהצעיר בו בן שבע לא היה כשיר לאף קלף בחפיסה, ולכן — נמדד על
+   3,000 סבבים — לא קיבל תור אף פעם. המשפחה שדיווחה על זה יש לה בן שבע.
+
+   הרצפות נמדדו עכשיו אחת-אחת לפי מה שהמשימה *באמת* דורשת, לא לפי הרגל:
+
+   5 — לספר דבר אחד, לחקות בן משפחה, לצייר חפץ, להמהם שיר, ולכל "קמים
+       מהכיסא" שאינו מצטבר. אין בהם קריאה, כתיבה, ספירה רחוקה או
+       הפשטה: 1, 2, 5, 6, 8, 11, 14, 18, 31, 33, 35, 37, 41-48, 50.
+   6 — מה שנשען על עבר ארוך יותר (4: הבית הקודם), על מושג מופשט
+       (10: "מסורת", 40: "כלל חדש"), על הסקה מתוך מחווה (15, 16, 20),
+       או על זיכרון מצטבר שגדל (9, 49): 3, 4, 9, 10, 13, 15, 16, 17,
+       19, 20, 34, 36, 40, 49.
+   7 — קלפי "מי מכיר את מי" (21-30). ההצבעה בהם נעשית במגע *בשם הכתוב*
+       של בן משפחה, וזו קריאה. זה הנימוק היחיד לרצפה שלהם — לא תוכן
+       השאלה, שאין בה דבר שבן חמש לא מבין.
+   8 — חמישה קלפים שבאמת דורשים יותר: 7 (הצעיר מנסח חמש שאלות על הבית
+       לפני עשר שנים — תקופה שקדמה לחייו), 12 (לנקוב במה *מצחיק*
+       בחיקוי — שיפוט מטא), 32 (לנחש מילה מהגדרה מילולית בלבד), 38
+       (מילים באותה אות פותחת — ידיעת אותיות), 39 (הצעיר מכתיב רצף
+       הוראות קיפול מסודר).
+
+   אין קלף מעל 8. הרצפה הנמוכה בחפיסה היא 5, והיא גם גיל המינימום של
+   מסך ההרכב — ראו KESHER.MIN_AGE מתחת, ששואב אותה מהחפיסה ולא כותב
+   אותה שוב. כך "גיל שההרכב מקבל" ו"גיל שיש לו קלפים" הם אותו מספר
+   בהגדרה, ולא בהסכמה שעלולה להישבר. */
 KESHER.POINT_BASE = { 1:1, 2:2, 3:3 };
 
 KESHER.CARD_META = {
-  1: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0, tableTurns:true,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
-  2: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  1: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:5,  durationSec:0, tableTurns:true,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  2: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:5,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
   // קלף 3 הוא משחק מול שעון, ולכן יש לו durationSec — אבל הוא נשאר
   // mode:'fixed' בדרגה 1: השעון הוא תנאי הסיום של המשחק ולא מכשיר ניקוד,
   // והתקרה (1) לא זזה. ראו 'קלף בלי שעון אינו במצב time' בבדיקות.
-  3: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:60, tableTurns:true, replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
-  4: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0, tableTurns:true,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
-  5: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  6: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
-  7: {roles:'young-asks',audience:'watch', scoring:'story',  secret:false, minYoungAge:10, durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
-  8: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
-  9: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0, tableTurns:true,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
-  10:{roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:8,  durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  3: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:6,  durationSec:60, tableTurns:true, replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  4: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:6,  durationSec:0, tableTurns:true,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  5: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:5,  durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  6: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:5,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  7: {roles:'young-asks',audience:'watch', scoring:'story',  secret:false, minYoungAge:8, durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  8: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:5,  durationSec:0,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  9: {roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:6,  durationSec:0, tableTurns:true,  replayPolicy:'discovery', points:{mode:'fixed', difficulty:1}},
+  10:{roles:'together',  audience:'watch', scoring:'story',  secret:false, minYoungAge:6,  durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
 
-  11:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
+  11:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:5,  durationSec:60, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
   12:{roles:'older-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
-  13:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
-  14:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
-  15:{roles:'older-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
-  16:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
-  17:{roles:'older-acts',audience:'vote',  scoring:'vote',  secret:false, minYoungAge:10, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
-  18:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:1, bonus:1}},
-  19:{roles:'together',  audience:'judge', scoring:'vote',  secret:false, minYoungAge:8,  durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
-  20:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:8,  durationSec:45, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
+  13:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:6,  durationSec:45, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
+  14:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:5,  durationSec:60, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
+  15:{roles:'older-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:6,  durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
+  16:{roles:'young-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:6,  durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  17:{roles:'older-acts',audience:'vote',  scoring:'vote',  secret:false, minYoungAge:6, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
+  18:{roles:'young-acts',audience:'guess', scoring:'guess', secret:false, minYoungAge:5,  durationSec:45, replayPolicy:'evergreen', points:{mode:'time', difficulty:1, bonus:1}},
+  19:{roles:'together',  audience:'judge', scoring:'vote',  secret:false, minYoungAge:6,  durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed',difficulty:2}},
+  20:{roles:'older-acts',audience:'guess', scoring:'guess', secret:true,  minYoungAge:6,  durationSec:45, replayPolicy:'evergreen', answer:'person', points:{mode:'time', difficulty:2, bonus:1}},
 
-  21:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
-  22:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
-  23:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
-  24:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
-  25:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
-  26:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
-  27:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
-  28:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
-  29:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
-  30:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  21:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:7, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  22:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:7, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  23:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:7, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  24:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:7, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  25:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:7,durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  26:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:7, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  27:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:7, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  28:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:7, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  29:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:7, durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
+  30:{roles:'together',audience:'vote', scoring:'vote', secret:false, minYoungAge:7,durationSec:0, replayPolicy:'evergreen', answer:'person', points:{mode:'fixed', difficulty:2}},
 
-  31:{roles:'young-acts',audience:'judge',scoring:'vote', secret:true,  minYoungAge:8, durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
-  32:{roles:'older-acts',audience:'guess',scoring:'guess',secret:true,  minYoungAge:10,durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:3, bonus:1}},
-  33:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen',
+  31:{roles:'young-acts',audience:'judge',scoring:'vote', secret:true,  minYoungAge:5, durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  32:{roles:'older-acts',audience:'guess',scoring:'guess',secret:true,  minYoungAge:8,durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:3, bonus:1}},
+  33:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:5, durationSec:90, replayPolicy:'evergreen',
       points:{mode:'count', difficulty:2, step:1,  per:1, cap:5,
               ask:'כמה קומות החזיק המגדל?',   index:'כל קומה שווה נקודה, עד 5',
               askNikud:'כַּמָּה קוֹמוֹת הֶחְזִיק הַמִּגְדָּל?',
               indexNikud:'כָּל קוֹמָה שָׁווֶה נְקוּדָה, עַד 5'}},
-  34:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen',
+  34:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:6, durationSec:90, replayPolicy:'evergreen',
       points:{mode:'count', difficulty:2, step:10, per:1, cap:4,
               ask:'כמה מילים יצאו בסיפור?',   index:'כל עשר מילים נקודה, עד 4',
               askNikud:'כַּמָּה מִילִּים יָצְאוּ בַּסִּיפּוּר?',
               indexNikud:'כָּל עֶשֶׂר מִילִּים נְקוּדָה, עַד 4'}},
-  35:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:60, replayPolicy:'evergreen',
+  35:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:5, durationSec:60, replayPolicy:'evergreen',
       points:{mode:'count', difficulty:2, step:1,  per:1, cap:6,
               ask:'כמה דברים משותפים מצאתם?', index:'כל דבר משותף שווה נקודה, עד 6',
               askNikud:'כַּמָּה דְּבָרִים מְשׁוּתָּפִים מְצָאתֶם?',
               indexNikud:'כָּל דָּבָר מְשׁוּתָּף שָׁווֶה נְקוּדָה, עַד 6'}},
-  36:{roles:'older-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:3}},
-  37:{roles:'young-acts', audience:'guess',scoring:'guess',secret:true,  minYoungAge:8, durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
-  38:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:10,durationSec:45, replayPolicy:'evergreen',
+  36:{roles:'older-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:6, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:3}},
+  37:{roles:'young-acts', audience:'guess',scoring:'guess',secret:true,  minYoungAge:5, durationSec:60, replayPolicy:'evergreen', points:{mode:'time', difficulty:2, bonus:1}},
+  38:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8,durationSec:45, replayPolicy:'evergreen',
       points:{mode:'count', difficulty:3, step:1,  per:1, cap:6,
               ask:'כמה מילים אמרתם ברצף?',    index:'כל מילה שווה נקודה, עד 6',
               askNikud:'כַּמָּה מִילִּים אֲמַרְתֶּם בְּרֶצֶף?',
               indexNikud:'כָּל מִילָּה שָׁווֶה נְקוּדָה, עַד 6'}},
   39:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:3}},
-  40:{roles:'together',  audience:'vote', scoring:'vote', secret:false, minYoungAge:10,durationSec:60, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
+  40:{roles:'together',  audience:'vote', scoring:'vote', secret:false, minYoungAge:6,durationSec:60, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
 
   /* --- קמים מהכיסא (41-50) ---------------------------------------------
-     minYoungAge:8 לכולם — אין כאן משימה שבן 8 לא יכול (וזו גם הסיבה
-     שהחפיסה הזאת לא מטה את כשירות הגיל לאף צוות).
+     minYoungAge:5 לכולם למעט 49 — אין כאן משימה שבן חמש לא יכול: לעמוד
+     על רגל אחת ולספור עד עשרים, לקפוא, לחצות חדר לפי הכוונה קולית,
+     להסתדר לפי גובה, לחקות תנועה של חיה. 49 הוא רצף תנועות *מצטבר*,
+     והעומס על הזיכרון גדל בו עם כל סבב, ולכן 6.
      replayPolicy:'evergreen' לכולם — תנועה לא "מתגלה" פעם אחת.
      secret:false לכולם — אין מה להסתיר, הקהל אמור לראות את הביצוע.
      mode:'fixed' לכולם למעט 46 ו-49 שהם 'count' — ובכוונה לא 'time':
@@ -3070,25 +3060,50 @@ KESHER.CARD_META = {
      דורשת: 1 לקיפאון, 3 לספר סביב השולחן בלי ידיים ולרצף התנועות, 2
      לשאר. התקרות נשארות בטווח 1..6 של החפיסה, ולכן החסם 5 של נ8 נגזר
      מאותה נוסחה בדיוק. */
-  41:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:30, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
-  42:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:60, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
-  43:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
-  44:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:3}},
-  45:{roles:'young-acts',audience:'guess',scoring:'guess',secret:false, minYoungAge:8, durationSec:45, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
-  46:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:60, replayPolicy:'evergreen',
+  41:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:5, durationSec:30, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
+  42:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:5, durationSec:60, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
+  43:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:5, durationSec:0,  replayPolicy:'evergreen', points:{mode:'fixed', difficulty:1}},
+  44:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:5, durationSec:90, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:3}},
+  45:{roles:'young-acts',audience:'guess',scoring:'guess',secret:false, minYoungAge:5, durationSec:45, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
+  46:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:5, durationSec:60, replayPolicy:'evergreen',
       points:{mode:'count', difficulty:2, step:1, per:1, cap:5,
               ask:'כמה חפצים הביא?',          index:'כל חפץ נקודה, עד 5',
               askNikud:'כַּמָּה חֲפָצִים הֵבִיא?',
               indexNikud:'כָּל חֵפֶץ נְקוּדָה, עַד 5'}},
-  47:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:45, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
-  48:{roles:'older-acts',audience:'vote', scoring:'vote', secret:false, minYoungAge:8, durationSec:30, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
-  49:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:0,  replayPolicy:'evergreen',
+  47:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:5, durationSec:45, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
+  48:{roles:'older-acts',audience:'vote', scoring:'vote', secret:false, minYoungAge:5, durationSec:30, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}},
+  49:{roles:'together',  audience:'judge',scoring:'vote', secret:false, minYoungAge:6, durationSec:0,  replayPolicy:'evergreen',
       points:{mode:'count', difficulty:3, step:1, per:1, cap:6,
               ask:'כמה תנועות החזיק הרצף?',   index:'כל תנועה נקודה, עד 6',
               askNikud:'כַּמָּה תְּנוּעוֹת הֶחְזִיק הָרֶצֶף?',
               indexNikud:'כָּל תְּנוּעָה נְקוּדָה, עַד 6'}},
-  50:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:8, durationSec:45, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}}
+  50:{roles:'young-acts',audience:'judge',scoring:'vote', secret:false, minYoungAge:5, durationSec:45, replayPolicy:'evergreen', points:{mode:'fixed', difficulty:2}}
 };
+
+/* --- רצפת הגיל של החפיסה, ומסך ההרכב שמחויב לה ------------------------
+   deckAgeFloor נגזר מהחפיסה בזמן ריצה: הרצפה הנמוכה מבין כל קלף. אם
+   מישהו יעלה מחר את minYoungAge של הקלף הנמוך ביותר, המינימום של מסך
+   ההרכב יעלה איתו באותה שנייה — ולא יישאר מספר קבוע שמבטיח גיל שאין לו
+   קלפים. זה הסגר על התקלה: *הגיל שההרכב מקבל הוא בהגדרה גיל שיש לו
+   קלפים*, ולא הסכמה בין שני מקומות בקוד.
+
+   deckAgeCeiling הוא הרצפה הגבוהה בחפיסה — הגיל שממנו ומעלה כל חמישים
+   הקלפים פתוחים. הוא לא מגדיר דבר בהרכב; הוא קיים כדי שהבדיקות ימדדו
+   "המאגר הדק ביותר" בלי לכתוב 8 בתוכן. */
+KESHER.deckAgeFloor = function(){
+  return Math.min.apply(null,
+    KESHER.CARDS.map(c => KESHER.CARD_META[c.id].minYoungAge));
+};
+KESHER.deckAgeCeiling = function(){
+  return Math.max.apply(null,
+    KESHER.CARDS.map(c => KESHER.CARD_META[c.id].minYoungAge));
+};
+// כמה קלפים פתוחים לזוג שהצעיר בו בגיל age (בלי התחשבות במה שנוצל)
+KESHER.cardsForAge = function(age){
+  return KESHER.CARDS.filter(c => age >= KESHER.CARD_META[c.id].minYoungAge).length;
+};
+KESHER.MIN_AGE = KESHER.deckAgeFloor();
+KESHER.MAX_AGE = 120;
 
 /* --- שלוש פונקציות הניקוד ----------------------------------------------
    גנריות: הן מכירות את מבנה points ולא את הקלפים עצמם.
@@ -3367,10 +3382,6 @@ KESHER.tableNext = function(tt){
    גיל "נשמט" בשקט (continue) — קלף נספר כ"זמין" אך לא נכנס לסבב, מה
    שסותר את 'גודל הסבב' וגם מקטין בשקט את מספר קלפי הניקוד.
 
-   הפתרון: שיבוץ גרידי לפי עומס — בכל קלף בוחרים את הצוות הזמין (עומד
-   בתנאי הגיל) עם הכי מעט תורות שהוקצו לו כבר (שובר שוויון: סדר אקראי).
-   זה מבטיח הפרש ±1 תמיד, בלי תלות במספר הדילוגים.
-
    קלף שאף צוות לא עומד בתנאי הגיל שלו (minYoungAge גבוה מהצעיר בכל
    צוות) לא מוקצה לאף אחד — הוא מסונן מהמאגר *לפני* הבחירה, כפי שדורש
    המפרט: "המנוע מדלג על קלף כזה... ושולף אחר במקומו". כך הקצאה
@@ -3378,11 +3389,43 @@ KESHER.tableNext = function(tt){
    מתאים. אם אחרי הסינון נשארו פחות קלפים מ-size, מוחזר סבב קצר יותר —
    סבב קצר הוא כן; קלף לא מתאים הוא לא.
 
-   עדיפות קלפים "אוניברסליים": קלף עם minYoungAge גבוה מהצעיר של *חלק*
-   מהצוותים (אך לא כולם) כשיר רק לתת-קבוצה — וכיוון שכל קלף מנקד, אותה
-   תת-קבוצה הייתה צוברת הזדמנויות ניקוד נוספות בלי קשר לביצועים. לכן
-   מעדיפים למלא את הסבב מתוך קלפים "אוניברסליים" (minYoungAge שעומד בו
-   *כל* צוות) ופונים לקלפים "מוגבלים" רק כשהמאגר האוניברסלי לא מספיק. */
+   --- החור המבני: שיבוץ שמונע מהקלף, לא מהצוות ---------------------------
+   כאן היה שיבוץ גרידי *לפי קלף*: בוחרים size קלפים מהמאגר, ואז לכל קלף
+   בתורו בוחרים את הצוות הכשיר העמוס פחות. המשפט "תמיד יש לפחות צוות
+   כשיר אחד" נכון — אבל הוא אומר משהו על הקלף ולא על הצוות. ההיפך לא
+   נבדק אף פעם: *האם לכל צוות יש לפחות קלף אחד?* צוות שהמאגר שנבחר אינו
+   מכיל ולו קלף אחד שהוא כשיר לו נשאר עם אפס תורות, ו'תורות מתחלקים ±1'
+   לא תפס אותו מפני שההרכבים שנבדקו התחילו כולם בגיל 8 ומעלה — ומעולם
+   לא היה צוות שהמאגר דק עבורו.
+
+   לכן השיבוץ הפוך עכשיו: *לפי צוות*. בכל סבב-חלוקה כל צוות בתורו שולף
+   קלף אחד מהמאגר שהוא עצמו כשיר לו, והסבבים נמשכים עד שהושג size.
+   שתי תכונות נובעות מזה ישירות:
+
+   א. אף צוות אינו מורעב. כל עוד נשאר לצוות קלף כשיר *אחד* פנוי, הוא
+      מקבל תור בסבב-החלוקה הזה. אפס תורות אפשרי רק אם המאגר הכשיר שלו
+      ריק לגמרי — ומצב כזה אינו קיים, כי MIN_AGE נגזר מרצפת החפיסה
+      (ראו KESHER.MIN_AGE) וההרכב לא מקבל גיל שאין לו קלף.
+   ב. ±1 נשמר גם כשהמאגר דק. החלוקה היא סבב-סבב: אף צוות לא מקבל שני
+      קלפים לפני שכולם קיבלו אחד. ברגע שצוות אחד אינו מצליח לשלוף,
+      *כל* החלוקה נעצרת מיד (ולא רק הצוות הזה נדלג) — ולכן ההפרש בין
+      מי שכבר נשלף לו בסבב הנוכחי למי שלא הוא 1 בדיוק, לא יותר.
+
+   סדר השליפה בתוך סבב-חלוקה: הצוות המוגבל ביותר (הצעיר בו הצעיר מכולם)
+   ראשון. כשירות הגיל מקוננת — מאגר של צוות צעיר הוא תמיד תת-קבוצה של
+   מאגר צוות בוגר ממנו — ולכן "המוגבל קודם" הוא בדיוק מה שמונע מצוות
+   בוגר לחסל את המאגר הצר של הצעיר לפני שזה הגיע לתורו.
+
+   --- ומה שהיה כאן קודם, ולמה הוא לא נדרש יותר -------------------------
+   הייתה כאן "עדיפות קלפים אוניברסליים": קלף שרק תת-קבוצה כשירה לו היה
+   נדחק לסוף המאגר, כדי שתת-הקבוצה לא תצבור הזדמנויות ניקוד עודפות.
+   החלוקה לפי צוות נותנת את זה חזק יותר ובלי תנאי: מספר התורות שווה ±1
+   בהגדרה, ולכן אין "עודף הזדמנויות" שצריך למנוע מראש.
+
+   את הצד השני — *ערך* הקלפים, ולא מספרם — מיישרים שלושה מעברים מתחת.
+   הראשון בהם חדש ונדרש בדיוק בגלל המאגר הדק: החלפת קלף בקלף שלא נכנס
+   לסבב בכלל ("יישור הרכב"). החלפה בין שני צוותים לבדה אינה מספיקה
+   כשצוות אחד לא כשיר לקלפים היקרים — אין עם מי להתחלף. */
 function shuffle(a){
   const r = a.slice();
   for (let i = r.length - 1; i > 0; i--){
@@ -3419,206 +3462,234 @@ KESHER.buildRound = function(teams, size, cardStatus, rules){
     return true;
   });
 
-  // עדיפות לקלפים אוניברסליים (ראו הערה למעלה) — מוגבלים רק משלימים.
-  const minYoungest = Math.min(...teams.map(t => youngestOf[t.id]));
-  const isUniversal = c => KESHER.CARD_META[c.id].minYoungAge <= minYoungest;
-
-  const universal  = shuffle(available.filter(isUniversal));
-  const restricted = shuffle(available.filter(c => !isUniversal(c)));
-
-  const picked = universal.concat(restricted).slice(0, size);
   const turns = [];
 
-  // שני מונים לכל צוות: תורות (כמה קלפים קיבל) ופוטנציאל (סכום התקרות).
-  // מאז שלקלף יש ערך משתנה, 'מספר קלפים שווה' כבר אינו הוגנות: שלושה
-  // קלפי "מי הכי סביר" (נקודה כל אחד) מול שלושה אתגרים (עד שש) הם אותו
-  // מספר תורות ופי שש פוטנציאל. לכן המונה שמכריע הוא הפוטנציאל.
-  // ומונה שלישי, מאז שיש הימור: תקרת ההימור שהוקצתה (ראו cardCeiling).
-  // הוא שובר שוויון בלבד — הפוטנציאל הגולמי נשאר המידה הראשית.
-  const turnsOf = {}, potentialOf = {}, ceilSoFar = {};
-  teams.forEach(t => { turnsOf[t.id] = 0; potentialOf[t.id] = 0; ceilSoFar[t.id] = 0; });
+  /* שתי מידות העומס, ושתיהן נמדדות מתוך turns ולא נצברות תוך כדי (ראו
+     sumBy מתחת). קודם היו כאן שלושה מונים שהתעדכנו בזמן השיבוץ, מפני
+     שהשיבוץ היה גרידי ובחר את הצוות לפי המונה; החלוקה לפי צוות אינה
+     צריכה אותם, ומעברי היישור מחשבים אותם בעצמם — מונה שנצבר בשני
+     מקומות הוא מונה שייצא מסינכרון.
+     'מספר קלפים שווה' לבדו אינו הוגנות: שלושה קלפי "מי הכי סביר"
+     (נקודה כל אחד) מול שלושה אתגרים (עד שש) הם אותו מספר תורות ופי שש
+     פוטנציאל. לכן המידה הראשית היא הפוטנציאל (eff), והשנייה היא תקרת
+     ההימור (effC) — שוברת שוויון בלבד. */
 
-  // תמיד יש לפחות צוות כשיר אחד — קלף שאין לו נפל מהמאגר למעלה.
-  const eligibleFor = c =>
-    teams.filter(t => youngestOf[t.id] >= KESHER.CARD_META[c.id].minYoungAge);
-
-  /* סדר השיבוץ הוא מה שקובע את איכות האיזון:
-     א. קודם הקלפים שכשירים לפחות צוותים. קלף מוגבל שמחכה לסוף עלול
-        למצוא את כל הצוותים הכשירים לו מלאים במכסת התורות.
-     ב. בתוך אותה דרגת כשירות — מהתקרה הגבוהה לנמוכה. זהו LPT הקלאסי:
-        האבנים הגדולות נכנסות ראשונות והחלוקה מתיישרת בשאריות הקטנות.
-        הפוך מזה (קטן→גדול) מותיר קלף של שש נקודות לסוף ואין במה לאזן
-        אותו, וההפרש נפתח לרווחה. קלפים שווי-תקרה נשארים בסדר האקראי
-        של shuffle למעלה (Array.prototype.sort יציב), ולכן אין צוות
-        שמקבל שיטתית את אותו קלף. */
-  const order = picked.slice().sort((a, b) => {
-    const ea = eligibleFor(a).length, eb = eligibleFor(b).length;
-    if (ea !== eb) return ea - eb;
-    const ma = eff(a.id), mb = eff(b.id);
-    if (ma !== mb) return mb - ma;
-    // שווי-תקרה גולמית: הקלף שמציע הימור (ולכן "האבן הגדולה" בתקרת
-    // ההימור) נכנס ראשון. אותו LPT, רק על המידה השנייה.
-    return effC(b.id) - effC(a.id);
+  /* --- החלוקה: סבב-סבב, צוות אחרי צוות ------------------------------
+     מאגר אישי לכל צוות — רק הקלפים שהצעיר בו עומד ברצפתם. זה המקום שבו
+     "מאגר דק" מפסיק להיות סיבה להרעבה: הצוות שולף *משלו*, ולא ממתין
+     שקלף יבחר בו. */
+  const poolOf = {};
+  teams.forEach(t => {
+    poolOf[t.id] = shuffle(available.filter(
+      c => youngestOf[t.id] >= KESHER.CARD_META[c.id].minYoungAge));
   });
 
-  // מכסות התורות: כולם עד quotaLow, ורק אחר כך השאריות עד quotaHigh.
-  // זה מה ששומר על 'תורות מתחלקים ±1' גם כשהאיזון נעשה לפי נקודות.
-  const quotaLow  = Math.floor(order.length / teams.length);
-  const quotaHigh = Math.ceil(order.length / teams.length);
+  /* הסדר בתוך סבב-חלוקה: המוגבל קודם. כשירות הגיל מקוננת (מאגר של צוות
+     צעיר ⊆ מאגר של צוות בוגר ממנו), ולכן אם הבוגר שולף ראשון הוא עשוי
+     לקחת דווקא את הקלף שהוא הקלף היחיד שנשאר לצעיר. הפוך — אין נזק:
+     מה שהצעיר לוקח פתוח לבוגר ממילא, ולבוגר נשארות חלופות. ערבוב לפני
+     המיון כדי שצוותים שווי-גיל לא יישמרו באותו סדר כל ערב. */
+  const dealOrder = shuffle(teams.slice())
+    .sort((a, b) => youngestOf[a.id] - youngestOf[b.id]);
 
-  for (const c of order){
-    const eligible = eligibleFor(c);
-    let pool = eligible.filter(t => turnsOf[t.id] < quotaLow);
-    if (!pool.length) pool = eligible.filter(t => turnsOf[t.id] < quotaHigh);
-    // מצב הקצה: כל הכשירים לקלף הזה מלאים. כבוד הגיל קודם למכסה —
-    // עדיף תור אחד עודף מקלף שמוגש לצוות שאינו כשיר לו.
-    if (!pool.length) pool = eligible;
-    pool = shuffle(pool);
-    let best = pool[0];
-    const key = t => [potentialOf[t.id], ceilSoFar[t.id], turnsOf[t.id]];
-    for (const t of pool){
-      const kt = key(t), kb = key(best);
-      // לקסיקוגרפי: הפוטנציאל הגולמי קודם (המידה שהחסמים הקיימים מודדים),
-      // ורק בשוויון בו — תקרת ההימור, ובשוויון בשתיהן — מספר התורות.
-      if (kt[0] < kb[0] ||
-         (kt[0] === kb[0] && (kt[1] < kb[1] ||
-         (kt[1] === kb[1] && kt[2] < kb[2])))){
-        best = t;
-      }
+  const claimed = {};
+  const target  = Math.min(size, available.length);
+
+  let dealing = true;
+  while (dealing && turns.length < target){
+    for (const t of dealOrder){
+      if (turns.length >= target){ dealing = false; break; }
+      const cand = poolOf[t.id].filter(c => !claimed[c.id]);
+      // צוות אחד לא מצא קלף פנוי שהוא כשיר לו — עוצרים את *כל* החלוקה
+      // כאן. מי שכבר נשלף לו בסבב הזה מקדים באחד, ולא יותר: זה הגבול
+      // ±1 בעצמו, ולא קירוב שלו. סבב קצר מהמבוקש הוא תשובה כנה.
+      if (!cand.length){ dealing = false; break; }
+      /* poolOf מעורבב, ולכן הקלף הראשון הפנוי הוא בחירה אקראית אמיתית.
+         נבדקה כאן גם העדפת "הרצפה הגבוהה ביותר" — כדי לשמור את המאגר
+         הצר של הצעיר שלם למעברי היישור — והיא הרעה את המצב פי שניים:
+         הצוות הבוגר אוגר את קלפי הרצפה הגבוהה, שהם גם הקשים והיקרים,
+         ואין לצעיר במה להתחלף. נמדד: פער גולמי 7 בסבב מלא במקום 3,
+         ופער תקרה 15 במקום 10. לכן הבחירה נשארת אקראית, והעבודה על
+         הערך נעשית אחרי החלוקה, היכן שרואים את הסבב כולו. */
+      const c = cand[0];
+      claimed[c.id] = true;
+      turns.push({ cardId:c.id, teamId:t.id });
     }
-    turns.push({ cardId:c.id, teamId:best.id });
-    turnsOf[best.id]++;
-    potentialOf[best.id] += eff(c.id);
-    ceilSoFar[best.id] += effC(c.id);
   }
 
-  /* --- יישור: החלפות זוגיות ------------------------------------------
-     השיבוץ הגרידי לבדו אינו מספיק כשמכסת התורות כופה חלוקה לא נוחה —
-     נמדדו פערים של עד חמש נקודות בסבב של עשרה קלפים. החלפה של קלף בין
-     הצוות העשיר לעני אינה משנה את מספר התורות של אף אחד (קלף אחד יוצא,
-     קלף אחד נכנס), ולכן אפשר ליישר את הפוטנציאל בלי לשבור את 'תורות
-     מתחלקים ±1'. בכל סבב בוחרים את ההחלפה שמקרבת הכי הרבה את הפער
-     לאפס, ועוצרים כשאין שיפור או כשהפער ירד ל-1. */
   const canTake = (teamId, cardId) =>
     youngestOf[teamId] >= KESHER.CARD_META[cardId].minYoungAge;
 
-  for (let pass = 0; pass < 200; pass++){
-    let hi = teams[0], lo = teams[0];
-    for (const t of teams){
-      if (potentialOf[t.id] > potentialOf[hi.id]) hi = t;
-      if (potentialOf[t.id] < potentialOf[lo.id]) lo = t;
-    }
-    const gap = potentialOf[hi.id] - potentialOf[lo.id];
-    if (gap <= 1) break;
+  /* --- יישור ראשון: הרכב הסבב, לא רק חלוקתו ---------------------------
+     החלוקה למעלה מבטיחה תורות ולא נקודות: צוות עשוי לשלוף במקרה שלושה
+     קלפים של שש, וחברו שלושה של אחת. שני המעברים שהיו כאן מחליפים קלף
+     *בין שני צוותים*, וזה מספיק כל עוד לשניהם אותו מאגר. כשהמאגר של
+     אחד דק — זוג שהצעיר בו בן חמש אינו כשיר לקלף 38 — אין עם מי
+     להתחלף, והפער נשאר תקוע.
 
-    const hiTurns = turns.filter(t => t.teamId === hi.id);
-    const loTurns = turns.filter(t => t.teamId === lo.id);
-    let bestPair = null, bestLeft = gap;
-    for (const a of hiTurns){
-      if (!canTake(lo.id, a.cardId)) continue;
-      for (const b of loTurns){
-        if (!canTake(hi.id, b.cardId)) continue;
-        const d = eff(a.cardId) - eff(b.cardId);
-        if (d <= 0) continue;
-        const left = Math.abs(gap - 2 * d);   // הפער שיישאר בין השניים
-        if (left < bestLeft){ bestLeft = left; bestPair = [a, b]; }
-      }
-    }
-    if (!bestPair) break;
-    const d = eff(bestPair[0].cardId) -
-              eff(bestPair[1].cardId);
-    bestPair[0].teamId = lo.id;
-    bestPair[1].teamId = hi.id;
-    potentialOf[hi.id] -= d;
-    potentialOf[lo.id] += d;
-  }
+     לכן המעבר הזה מחליף קלף בקלף ש*לא נכנס לסבב בכלל*: אותו צוות, אותו
+     מספר תורות (קלף אחד יוצא, קלף אחד נכנס), ולכן ±1 אינו נוגע — אבל
+     הערך משתנה, ובלי להזדקק לחבר כשיר. זה מה שמאפשר לצוות הצעיר לרדת
+     מקלף של שש לקלף של שתיים בתוך המאגר שלו עצמו. */
+  const unused  = available.filter(c => !claimed[c.id]);
+  const cardOf  = {};
+  available.forEach(c => { cardOf[c.id] = c; });
 
-  /* --- יישור שני: תקרת ההימור, בהחלפות ששומרות על הגולמי --------------
-     מאז שיש "הולכים על זה", שני צוותים עם אותו פוטנציאל גולמי אינם בהכרח
-     שווים: עשר נקודות שמורכבות מקלפים שמציעים הימור שוות עד עשרים, ועשר
-     נקודות מקלפי "מי הכי סביר" (שאין להם גרסה קשה) נשארות עשר. ההרכב
-     קובע, לא רק הסכום.
-
-     המעבר הזה מיישר את *תקרת ההימור* (cardCeiling), ועושה זאת בהחלפות
-     שהן אסורות להרע את הפוטנציאל הגולמי: החלפה נבחנת רק אם פער הגולמי
-     *אחרי* ההחלפה אינו גדול מהפער שלפניה (ולא יותר מ-1). לכן החסמים
-     הקיימים — ≤5 בסבב קצר ו-≤3 בסבב מלא — נשארים בתוקף כלשונם, ואין
-     כאן ולו נקודה אחת של הקלה עליהם. מה שכן נעשה: קלף-של-3-שמציע-הימור
-     מוחלף בקלף-של-3-שאינו מציע, וגם קלף 3 מול קלף 2 כשזה לא מרע כלום. */
-  const ceilOf = {};
-  teams.forEach(t => { ceilOf[t.id] = 0; });
-  turns.forEach(t => { ceilOf[t.teamId] += effC(t.cardId); });
-
-  const rawGapNow = () => {
+  const sumBy = fn => {
+    const m = {};
+    teams.forEach(t => { m[t.id] = 0; });
+    turns.forEach(t => { m[t.teamId] += fn(t.cardId); });
+    return m;
+  };
+  const spread = m => {
     let hi = -Infinity, lo = Infinity;
-    teams.forEach(t => {
-      if (potentialOf[t.id] > hi) hi = potentialOf[t.id];
-      if (potentialOf[t.id] < lo) lo = potentialOf[t.id];
-    });
+    teams.forEach(t => { if (m[t.id] > hi) hi = m[t.id];
+                         if (m[t.id] < lo) lo = m[t.id]; });
     return hi - lo;
   };
-  // פער הגולמי אחרי החלפה היפותטית של d נקודות בין hi ל-lo
-  const rawGapIf = (hiId, loId, d) => {
-    let hi = -Infinity, lo = Infinity;
-    teams.forEach(t => {
-      let v = potentialOf[t.id];
-      if (t.id === hiId) v -= d;
-      if (t.id === loId) v += d;
-      if (v > hi) hi = v;
-      if (v < lo) lo = v;
+  /* (פער, סכום-הסטיות) של מידה אחרי שינוי היפותטי של d בצוות אחד.
+     הפער לבדו אינו מספיק כדי לנווט: ארבעה צוותים ב-10,15,15,15 הם פער
+     5, וכל החלפה בודדת מותירה אותו 5 (הורדת 15 ל-10 נותנת 10,10,15,15).
+     המעבר נתקע שם, וכך נמדד פער 5 בסבב מלא בהרכב של 12 עם ילד בן חמש.
+     סכום הסטיות מהממוצע כן יורד במהלך כזה, ולכן הוא השובר שוויון שמוביל
+     את החיפוש על פני המישורים האלה עד שהפער עצמו נפתח לירידה.
+     ההשוואה בשלמים: סוכמים |n*v − total| במקום |v − total/n|. */
+  const scoreD = (m, deltas) => {
+    const n = teams.length;
+    let hi = -Infinity, lo = Infinity, total = 0;
+    const v = teams.map(t => {
+      const x = m[t.id] + ((deltas && deltas[t.id]) || 0);
+      if (x > hi) hi = x;
+      if (x < lo) lo = x;
+      total += x;
+      return x;
     });
-    return hi - lo;
+    let dev = 0;
+    v.forEach(x => { dev += Math.abs(n * x - total); });
+    return [hi - lo, dev, hi];
+  };
+  const better = (a, b) => a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+
+  /* valueOf — המידה שמיישרים. keepOf — מידה נוספת שאסור להרע.
+     שתי תקרות שומרות על החסמים הקיימים, ושתיהן נקבעות פעם אחת לפני
+     הלולאה ולא מתעדכנות בתוכה (אחרת הן נסחפות מעבר להן בצעדים קטנים):
+
+     א. *המקסימום* של כל אחת מהמידות אינו עולה. יישור פער אפשר להשיג
+        בשתי דרכים — להוריד את הגבוה או להעלות את הנמוך — והשנייה מגדילה
+        את הסך, ולכן גם את התקרה של הצוות העשיר. ההחלפות הזוגיות שהיו
+        כאן לבדן אינן יכולות לעשות את זה (קלף יוצא וקלף נכנס בין שני
+        צוותים, הסך נשמר), אבל החלפה בקלף שמחוץ לסבב כן. נמדד: בלי
+        התקרה הזאת תקרת הערב של צוות עברה מ-53 ל-58 וחסם ס5 (56) נשבר.
+     ב. *הפער* של המידה השמורה אינו עולה מעל מה שהיה. זה אותו משמר
+        שמעבר ההחלפות הזוגיות של התקרה מפעיל, ולכן ≤5/≤3 בגולמי אינם
+        מתרופפים ולו בנקודה. */
+  const substitutePass = (valueOf, keepOf) => {
+    const val     = sumBy(valueOf);
+    const keep    = sumBy(keepOf);
+    const capVal  = scoreD(val,  null)[2];
+    const capKeep = scoreD(keep, null)[2];
+    const capGap  = Math.max(1, spread(keep));
+    for (let pass = 0; pass < 400; pass++){
+      const here = scoreD(val, null);
+      if (here[0] <= 1 && here[1] === 0) break;
+      let best = null, bestScore = here;
+      for (const t of turns){
+        for (let k = 0; k < unused.length; k++){
+          const u = unused[k];
+          if (!canTake(t.teamId, u.id)) continue;
+          const dv = valueOf(u.id) - valueOf(t.cardId);
+          if (dv === 0) continue;
+          const dm = {}; dm[t.teamId] = dv;
+          const s = scoreD(val, dm);
+          if (!better(s, bestScore) || s[2] > capVal) continue;
+          const km = {}; km[t.teamId] = keepOf(u.id) - keepOf(t.cardId);
+          const sk = scoreD(keep, km);
+          if (sk[0] > capGap || sk[2] > capKeep) continue;
+          best = { turn:t, idx:k, dv:dv }; bestScore = s;
+        }
+      }
+      if (!best) break;
+      const t = best.turn, u = unused[best.idx], out = cardOf[t.cardId];
+      val[t.teamId]  += best.dv;
+      keep[t.teamId] += keepOf(u.id) - keepOf(t.cardId);
+      unused[best.idx] = out;            // הקלף שיצא חוזר להיות "לא בסבב"
+      t.cardId = u.id;
+    }
   };
 
-  for (let pass = 0; pass < 200; pass++){
-    let hi = teams[0], lo = teams[0];
-    for (const t of teams){
-      if (ceilOf[t.id] > ceilOf[hi.id]) hi = t;
-      if (ceilOf[t.id] < ceilOf[lo.id]) lo = t;
-    }
-    const gap = ceilOf[hi.id] - ceilOf[lo.id];
-    if (gap <= 1) break;
-    const rawCap = Math.max(1, rawGapNow());
+  /* --- יישור שני: החלפות זוגיות בין צוותים ---------------------------
+     כאן היו שני מעברים כתובים ביד, כמעט זהים: אחד לגולמי ואחד לתקרה.
+     שניהם מחליפים קלף בין הצוות העשיר לעני — מספר התורות של אף אחד לא
+     זז (קלף יוצא וקלף נכנס), ולכן אפשר ליישר את הערך בלי לשבור 'תורות
+     מתחלקים ±1'. שניהם גם בחרו את ההחלפה לפי *הפער* לבדו, וזו בדיוק
+     החולשה שתוקנה למעלה: הפער לבדו הוא מישור שאפשר להיתקע בו.
 
-    const hiTurns = turns.filter(t => t.teamId === hi.id);
-    const loTurns = turns.filter(t => t.teamId === lo.id);
-    let bestPair = null, bestLeft = gap;
-    for (const a of hiTurns){
-      if (!canTake(lo.id, a.cardId)) continue;
-      for (const b of loTurns){
-        if (!canTake(hi.id, b.cardId)) continue;
-        // השומר על הגולמי: ההחלפה אסורה להרע את הפער הגולמי
-        const dRaw = eff(a.cardId) - eff(b.cardId);
-        if (rawGapIf(hi.id, lo.id, dRaw) > rawCap) continue;
-        const d = effC(a.cardId) - effC(b.cardId);
-        if (d <= 0) continue;
-        const left = Math.abs(gap - 2 * d);
-        if (left < bestLeft){ bestLeft = left; bestPair = [a, b]; }
+     עכשיו שניהם אותו swapPass, עם אותה פונקציית ציון של מעבר ההחלפה
+     בקלף שמחוץ לסבב — (פער, סכום-הסטיות) — ועם אותן שתי תקרות שומרות.
+     לכן ההיגיון של "מיישרים את התקרה בלי להרע את הגולמי" נשאר כלשונו,
+     והחסמים ≤5/≤3 בגולמי אינם מתרופפים ולו בנקודה. */
+  const swapPass = (valueOf, keepOf) => {
+    const val     = sumBy(valueOf);
+    const keep    = sumBy(keepOf);
+    const capVal  = scoreD(val,  null)[2];
+    const capKeep = scoreD(keep, null)[2];
+    const capGap  = Math.max(1, spread(keep));
+    for (let pass = 0; pass < 300; pass++){
+      const here = scoreD(val, null);
+      if (here[0] <= 1 && here[1] === 0) break;
+      let best = null, bestScore = here;
+      for (const a of turns){
+        for (const b of turns){
+          if (a.teamId === b.teamId) continue;
+          if (!canTake(b.teamId, a.cardId) || !canTake(a.teamId, b.cardId)) continue;
+          const dv = valueOf(a.cardId) - valueOf(b.cardId);
+          if (dv === 0) continue;
+          const dm = {}; dm[a.teamId] = -dv; dm[b.teamId] = dv;
+          const s = scoreD(val, dm);
+          if (!better(s, bestScore) || s[2] > capVal) continue;
+          const dk = keepOf(a.cardId) - keepOf(b.cardId);
+          const km = {}; km[a.teamId] = -dk; km[b.teamId] = dk;
+          const sk = scoreD(keep, km);
+          if (sk[0] > capGap || sk[2] > capKeep) continue;
+          best = { a:a, b:b, dv:dv, dk:dk }; bestScore = s;
+        }
       }
+      if (!best) break;
+      const a = best.a, b = best.b, ta = a.teamId, tb = b.teamId;
+      a.teamId = tb; b.teamId = ta;
+      val[ta]  -= best.dv; val[tb]  += best.dv;
+      keep[ta] -= best.dk; keep[tb] += best.dk;
     }
-    if (!bestPair) break;
-    const d = effC(bestPair[0].cardId) -
-              effC(bestPair[1].cardId);
-    const dRaw = eff(bestPair[0].cardId) -
-                 eff(bestPair[1].cardId);
-    bestPair[0].teamId = lo.id;
-    bestPair[1].teamId = hi.id;
-    ceilOf[hi.id] -= d;
-    ceilOf[lo.id] += d;
-    potentialOf[hi.id] -= dRaw;
-    potentialOf[lo.id] += dRaw;
-  }
+  };
+
+  /* סדר ארבעת המעברים, וזה סדר שנמדד ולא סדר שנראה הגיוני. המשמר של כל
+     מעבר הוא *מה שנמצא בפועל* ברגע שהוא מתחיל, ולכן המעבר הראשון עובד
+     בחופש והבאים כבולים למה שקדם להם. התקרה צריכה את החופש הזה יותר:
+     מאגר הקלפים שמציעים הימור דק (עשרת "קמים מהכיסא" אינם מציעים אף
+     אחד), ולכן יש לה פחות מהלכים חוקיים. הגולמי, לעומתה, מגיע לפער 1
+     גם כשהוא רץ אחרון. כשהגולמי קדם — הוא נעל את עצמו על 1 והתקרה
+     נשארה בפער 6, כלומר בשני צוותים תקרת הערב של הצוות העשיר הייתה
+     הממוצע ועוד שלוש, ו-57 נמדד מול חסם 56 של ס5. בסדר הזה שתי המידות
+     יוצאות טובות מהשתיים. */
+  substitutePass(effC, eff);
+  swapPass(effC, eff);
+  substitutePass(eff, effC);
+  swapPass(eff, effC);
 
   return KESHER.markFinalRotation(
     KESHER.rotateTurns(turns, teams, rules).slice(0, size), teams);
 }
 
 /* --- סדר התורות: סבב, לא ערבוב ------------------------------------------
-   כאן היה shuffle על כל הרצף. מספר התורות לכל צוות יצא מאוזן, אבל הסדר
-   היה אקראי — ובשני צוותים זה נראה כך: 1 1 2 1 2 2 2 1 1 2.
-   כלומר זוג אחד יושב שלושה קלפים ברצף בלי לעשות כלום, וזה בדיוק מה
-   שדווח מהשולחן. זה גם מה שאיפשר "רצף" של שלוש הצלחות רצופות — בסבב
-   אמיתי של שני צוותים אין דבר כזה.
+   כאן היה shuffle על כל רשימת התורות. מספר התורות לכל צוות יצא מאוזן,
+   אבל הסדר היה אקראי — ובשני צוותים זה נראה כך: 1 1 2 1 2 2 2 1 1 2.
+   כלומר זוג אחד יושב שלושה קלפים בזה אחר זה בלי לעשות כלום, וזה בדיוק
+   מה שדווח מהשולחן שלוש פעמים.
+
+   **וזה גם ההבטחה המרכזית של המשחק מאז שבונוס הרצף הוסר.** המקום הזה
+   הוא מה שמחליף אותו: התור עובר בין כל הזוגות בסדר, הסדר אינו תלוי
+   בהצלחה ובכישלון של אף אחד, וגנֵבה מוסיפה ניסיון *בתוך* קלף בלי
+   לגזול או להזיז תור. נעול בבדיקות ("סבב: ...").
 
    השיוך של קלף לצוות נקבע למעלה, ושם יושבת כל עבודת ההוגנות; כאן רק
    משכתבים את הסדר. כל צוות שומר בדיוק על הקלפים שקיבל. */
@@ -3875,10 +3946,11 @@ KESHER.markFinalRotation = function(seq, teams){
 };
 
 /* =======================================================================
-   חלק 4ג: סיכון — הימור, גנֵבה ורצף
+   חלק 4ג: סיכון — הימור וגנֵבה
    עד כה לא היה בקלף שום דבר להחליט, ולא היה מה להפסיד: הצוות ביצע ואסף.
-   שלושה מנגנונים משנים את זה, וכולם טהורים (אין בהם DOM) כדי שהבדיקות
-   יריצו בדיוק את מה שרץ על הטאבלט.
+   שני מנגנונים משנים את זה, ושניהם טהורים (אין בהם DOM) כדי שהבדיקות
+   יריצו בדיוק את מה שרץ על הטאבלט. (היה כאן שלישי — בונוס רצף — והוא
+   הוסר; ההנמקה יושבת במקומו למטה.)
    ======================================================================= */
 
 /* --- 1. "הולכים על זה" — ההימור --------------------------------------
@@ -4102,27 +4174,15 @@ KESHER.stealOffer = function(turn, teams, opts){
   return { cardId: turn.cardId, teamId: thief, worth: worth };
 };
 
-/* --- 3. הרצף ---------------------------------------------------------
-   שלושה קלפים מוצלחים ברצף של אותו צוות דולקים רצף ומשלמים בונוס. כישלון
-   מכבה את המונה לאפס — זה מה שהופך את הקלף השלישי למשהו שאסור להפיל.
-   הבונוס חוזר בכל כפולה של שלוש (3, 6, 9), ולכן רצף ארוך משתלם ברצף
-   ולא בהצטברות שקטה. */
-KESHER.STREAK_LEN = 3;
-KESHER.STREAK_BONUS = 3;
-
-KESHER.streakAfter = function(prev, ok){
-  const n = Math.max(0, Math.floor(Number(prev) || 0));
-  return ok ? n + 1 : 0;
-};
-
-KESHER.streakFires = function(n){
-  const k = Math.floor(Number(n) || 0);
-  return k > 0 && k % KESHER.STREAK_LEN === 0;
-};
-
-KESHER.streakBonus = function(n){
-  return KESHER.streakFires(n) ? KESHER.STREAK_BONUS : 0;
-};
+/* --- 3. במקום בונוס על הצלחות רצופות: סבב --------------------------
+   כאן ישב בונוס "שלושה ברצף". הוא הוסר, ולא בגלל איזון אלא בגלל
+   שהוא תיאר משחק שאינו קיים: התורות מסתובבות בקפדנות (ראו
+   KESHER.rotateTurns), ולכן "שלושה קלפים של אותו צוות" הם שלושה
+   תורות *שלו* שפרושים על פני תריסר קלפים — ואף אחד סביב השולחן אינו
+   חווה את זה כרצף. התכונה שבאמת מחליפה אותו היא ההבטחה המבנית:
+   התור עובר בין כל הזוגות בסדר, והגנֵבה מוסיפה ניסיון בתוך קלף בלי
+   לגזול או לשנות תור של אף אחד. זה נאכף ב-rotateTurns ונעול
+   בבדיקות ("סבב: ..."). אין כאן יותר שום מסלול שמשלם על רצף. */
 
 /* --- הערך בפועל של תור, אחרי שההימור נלקח בחשבון --------------------
    turnScore נשאר החתימה שהייתה (ובלי bet הוא זהה לחלוטין), ומוסיף שני
@@ -4154,21 +4214,18 @@ KESHER.turnCeiling = function(turn, rules){
                            KESHER.betFactor(turn.cardId)]);
 };
 
-/* הפוטנציאל המלא של סבב, לכל צוות: סכום תקרות התורות שחולקו לו ועוד
-   בונוסי הרצף שהוא יכול להדליק (קלף אחד מכל שלושה). הגנֵבה אינה כאן
-   בכוונה — היא אינה חלק ממה שחולק לצוות אלא תלויה בכישלון של אחר,
-   וזכותה מחולקת לפי זהות (ראו הערת הגנֵבה). */
+/* הפוטנציאל המלא של סבב, לכל צוות: סכום תקרות התורות שחולקו לו, וזה
+   הכול. פעם נוסף כאן גם בונוס הרצף (קלף אחד מכל שלושה) — הרצף הוסר
+   מהמשחק, ואיתו הוסר האיבר הזה. הגנֵבה אינה כאן בכוונה — היא אינה חלק
+   ממה שחולק לצוות אלא תלויה בכישלון של אחר, וזכותה מחולקת לפי זהות
+   (ראו הערת הגנֵבה). */
 KESHER.roundCeiling = function(turns, teams, rules){
-  const by = {}, cnt = {};
-  (teams || []).forEach(t => { if (t){ by[t.id] = 0; cnt[t.id] = 0; } });
+  const by = {};
+  (teams || []).forEach(t => { if (t) by[t.id] = 0; });
   (turns || []).forEach(t => {
     if (!t) return;
-    if (by[t.teamId] === undefined){ by[t.teamId] = 0; cnt[t.teamId] = 0; }
+    if (by[t.teamId] === undefined) by[t.teamId] = 0;
     by[t.teamId] += KESHER.turnCeiling(t, rules);
-    cnt[t.teamId] += 1;
-  });
-  Object.keys(by).forEach(id => {
-    by[id] += Math.floor(cnt[id] / KESHER.STREAK_LEN) * KESHER.STREAK_BONUS;
   });
   return by;
 };
@@ -4205,8 +4262,8 @@ KESHER.stealChances = function(turns, teams){
      'clear-room'       — הקלף הזה בלי קהל: אין הצבעה ואין פסק, ובן הזוג
                           מכריע. חל על התור שעליו הוצא בלבד.
      'steal-full'       — הגנבה הבאה שווה את ערך הקלף המלא ולא חצי.
-     'refuse'           — הקלף יורד מהשולחן: אפס נקודות, בלי שבירת רצף,
-                          בלי סימון כמשוחק ובלי הצעת גנבה.
+     'refuse'           — הקלף יורד מהשולחן: אפס נקודות, בלי סימון
+                          כמשוחק ובלי הצעת גנבה.
      'deck-factor'      — כלל קבע: קלפי חפיסה מסוימת שווים factor.
      'last-card-factor' — כלל קבע: הקלף האחרון של כל צוות שווה factor
                           במקום DOUBLE_FACTOR.
@@ -4432,7 +4489,7 @@ KESHER.armSteal = function(turn){
   return true;
 };
 
-/* שבת — הקלף יורד מהשולחן. אפס נקודות, בלי שבירת רצף, בלי סימון
+/* שבת — הקלף יורד מהשולחן. אפס נקודות, בלי סימון
    כמשוחק (הוא יחזור בסבב אחר) ובלי הצעת גנבה: סירוב אינו כישלון, ואין
    מה לגנוב ממי שלא ניסה. */
 KESHER.refuseTurn = function(turn){
@@ -4446,13 +4503,14 @@ KESHER.refuseTurn = function(turn){
    המשפחתי עולה בשתיים והמגילה מתקדמת בשתי שורות. זה מה שהופך ברכה
    לברכה — אב שמברך את בניו אינו מעביר להם מהחשבון שלו.
 
-   **והברכה אינה משתרשרת.** שתי הנקודות האלה אינן מדליקות רצף, אינן
-   נכפלות במכפיל של אף קלף, אינן משלמות הימור ואינן מזכות בגנבה. הן לא
-   עוברות דרך הדרך שבה קלף מנוקד *בכלל*: אין כאן תור, אין result ואין
-   scoreCard. ההוכחה היא מבנית ולא הצהרתית — המכפילים חיים ב-turnFactor
-   ונוגעים רק בתור, ההימור הוא תכונה של תור, והרצף מתעדכן אך ורק
-   ב-finishCard. פונקציה שאינה נוגעת באף אחד מהשלושה אינה יכולה להדליק
-   אותם. אסור לברך את עצמך — נותן ומקבל חייבים להיות שני צוותים. */
+   **והברכה אינה משתרשרת.** שתי הנקודות האלה אינן נכפלות במכפיל של אף
+   קלף, אינן משלמות הימור ואינן מזכות בגנבה. הן לא עוברות דרך הדרך שבה
+   קלף מנוקד *בכלל*: אין כאן תור, אין result ואין scoreCard. ההוכחה היא
+   מבנית ולא הצהרתית — המכפילים חיים ב-turnFactor ונוגעים רק בתור,
+   ההימור הוא תכונה של תור, והגנבה מוצעת אך ורק ב-finishCard. פונקציה
+   שאינה נוגעת באף אחד מהשלושה אינה יכולה להדליק אותם. וגם התור אינו
+   זז: ברכה אינה בולעת תור של אף זוג. אסור לברך את עצמך — נותן ומקבל
+   חייבים להיות שני צוותים. */
 KESHER.BLESSING_PTS = 2;
 
 KESHER.blessingPts = function(power){
@@ -4982,7 +5040,7 @@ const UI = {
   secretShown:false, sceneQueue:[], sceneOnScreen:null, painted:0, timer:null,
              timerLeft:0, timerTotal:0, timerEnd:0, timerRan:false, timerSec:-1,
              audio:null, introTimer:null, plusTimer:null, calloutTimer:null,
-             streakTimer:null, worldTimer:null, lastScorer:null,
+             worldTimer:null, lastScorer:null,
              poll:null, pollDropped:false,
              /* judge — פסק המשפחה שעל המסך (ראו KESHER.newJudge),
                 judgeDropped — המשפחה ויתרה עליו וחזרה ללחיצה אחת.
@@ -5009,9 +5067,14 @@ function save(){
   catch(e){ /* אחסון חסום (גלישה פרטית) — המשחק ממשיך, פשוט בלי שמירה */ }
 }
 
+/* הרצפה נבדקת גם כאן, ולא רק במסך ההרכב: שמירה שנפתחה לפני התיקון עשויה
+   להחזיק משתתף בגיל 3, ואם הוא ייטען הוא עלול להרכיב זוג שאין לו ולו קלף
+   אחד — בדיוק התקלה. משתתף כזה נושר בטעינה, ומכיוון ש-validTeams בודק את
+   אותם משתתפים, גם הצוותים השמורים ייבנו מחדש ולא יישאר זוג מורעב. */
 function validPlayer(p){
   return p && typeof p.name === 'string' && p.name.trim().length > 0 &&
-         typeof p.age === 'number' && p.age >= 3 && p.age <= 120;
+         typeof p.age === 'number' &&
+         p.age >= KESHER.MIN_AGE && p.age <= KESHER.MAX_AGE;
 }
 
 function validTeams(ts){
@@ -5071,18 +5134,11 @@ function load(){
   S.sound        = d.sound !== false;
   S.round        = validRound(d.round) ? d.round : null;
   if (S.round && !S.teams.length) S.round = null;
-  // מונה הרצף משמירה פגומה או ישנה — לאובייקט נקי. רצף הוא מצב של
-  // הסבב, ושמירה בלי המונה פשוט פותחת אותו באפס.
+  /* שמירה מהגרסה שהייתה בה בונוס רצף מכילה את השדה round.streak. הוא
+     *מתעלמים* ממנו ולא נוגעים בו: המנגנון הוסר, אין מי שיקרא אותו, והוא
+     נעלם מעצמו בשמירה הבאה (save כותב את האובייקט כמו שהוא, וסבב חדש
+     נבנה בלי השדה). מכאן ששמירה ישנה נטענת ככה או ככה, בלי הגירה. */
   if (S.round){
-    const st = S.round.streak;
-    const clean = {};
-    if (st && typeof st === 'object' && !Array.isArray(st)){
-      Object.keys(st).forEach(k => {
-        const n = Math.floor(Number(st[k]));
-        if (Number.isFinite(n) && n > 0) clean[k] = n;
-      });
-    }
-    S.round.streak = clean;
     /* סבב שנשמר בסדר המעורבב הישן מסתדר לסבב כאן, ביתרת התורות בלבד
        (ראו KESHER.migrateRound). שומרים מיד, אחרת התיקון היה רץ מחדש
        בכל פתיחה ומגלגל את היתרה שוב ושוב. */
@@ -5211,8 +5267,25 @@ function addPlayer(){
     errEl.textContent = '"' + name + '" כבר ברשימה. אפשר להוסיף כינוי מבדיל.';
     nameEl.focus(); return;
   }
-  if (!ageRaw || !Number.isFinite(age) || !Number.isInteger(age) || age < 3 || age > 120){
-    errEl.textContent = 'גיל במספר שלם, בין 3 ל-120.'; ageEl.focus(); return;
+  if (!ageRaw || !Number.isFinite(age) || !Number.isInteger(age)){
+    errEl.textContent = 'גיל במספר שלם, בין ' + KESHER.MIN_AGE +
+      ' ל-' + KESHER.MAX_AGE + '.';
+    ageEl.focus(); return;
+  }
+  /* הרצפה נאמרת ברגע שהגיל הוקלד, ולא נשמרת לסוף. הגרסה הקודמת קיבלה כל
+     גיל מ-3 ומעלה בשקט, וזוג שהצעיר בו היה מתחת לרצפת החפיסה פשוט לא
+     קיבל תור — אף פעם, בכל סבב. ההודעה אומרת את *הסיבה* ולא רק את הטווח,
+     כי "בין 5 ל-120" לבדו נשמע כמו גחמה. */
+  if (age < KESHER.MIN_AGE){
+    errEl.textContent = 'גיל ' + age + ' מתחת לרצפת החפיסה: הקלף הקל ביותר ' +
+      'במשחק מתאים מגיל ' + KESHER.MIN_AGE + '. זוג צעיר מזה לא היה מקבל תור ' +
+      'אף פעם, ולכן המשחק לא מרשה להוסיף אותו. אפשר שישב עם מבוגר ויצביע איתו.';
+    ageEl.focus(); return;
+  }
+  if (age > KESHER.MAX_AGE){
+    errEl.textContent = 'גיל במספר שלם, בין ' + KESHER.MIN_AGE +
+      ' ל-' + KESHER.MAX_AGE + '.';
+    ageEl.focus(); return;
   }
   if (S.players.length >= MAX_PLAYERS){
     errEl.textContent = 'עד ' + MAX_PLAYERS + ' משתתפים — יותר מזה והתור כמעט לא חוזר.';
@@ -5701,10 +5774,9 @@ function startRound(size){
     return;
   }
   S.teams.forEach(t => { t.score = 0; });
-  /* streak — מונה הרצף לכל צוות, נשמר עם הסבב כדי שרענון לא יאפס רצף חי.
-     tokens — האסימונים החד-פעמיים, מתרעננים כאן ורק כאן: כל סבב ניתן
+  /* tokens — האסימונים החד-פעמיים, מתרעננים כאן ורק כאן: כל סבב ניתן
      לשחק עם מה שהמשפחה הרוויחה, ושום צוות אינו מתחיל עם פחות. */
-  S.round = { turns: turns, idx: 0, size: size, streak: {},
+  S.round = { turns: turns, idx: 0, size: size,
               tokens: KESHER.freshTokens(myPowers(), S.teams) };
   UI.blessFrom = null; UI.blessPower = null;
   save();
@@ -5842,7 +5914,7 @@ function announceDouble(){
 }
 
 /* --- הסיכון: שכבת התצוגה ----------------------------------------------
-   כל ההיגיון יושב ב-KESHER (cardBet / betMet / stealOffer / streakAfter),
+   כל ההיגיון יושב ב-KESHER (cardBet / betMet / stealOffer / stealValue),
    וכאן רק מצייר ומחווט. שתי התחייבויות:
 
    1. ההחלטה קודמת לקלף. betPending נכון רק כל עוד turn.betAsked אינו
@@ -6015,42 +6087,6 @@ function paintGamble(){
     el('steal-pay').textContent = 'אותו קלף בדיוק, ' + ptsWord(UI.steal.worth) +
       '. אם לא תצליחו — לא קורה כלום.';
   }
-}
-
-/* --- הכרזת הרצף -------------------------------------------------------
-   שלושה ברצף זה הדבר היחיד במשחק שאפשר לאבד בלי שאיש ייקח אותו ממך,
-   ולכן הוא מוכרז בקול ולא נרשם בשקט. חולף מעצמו, אינו חוסם לחיצה. */
-function announceStreak(team, n, bonus){
-  const box = el('streak-call');
-  if (!box) return;
-  const title = el('streak-call-n'), line = el('streak-call-t');
-  if (title) title.textContent = n > KESHER.STREAK_LEN ? n + ' ברצף!' : 'רצף!';
-  if (line){
-    line.textContent = (team ? teamTitle(team) : 'הצוות') + ' · ' +
-      n + ' קלפים ברצף · ' + ptsWord(bonus) + ' בונוס';
-  }
-  if (UI.streakTimer){ clearTimeout(UI.streakTimer); UI.streakTimer = null; }
-  box.hidden = false;
-  box.classList.remove('go');
-  void box.offsetWidth;
-  box.classList.add('go');
-  playFanfare();
-  UI.streakTimer = setTimeout(() => {
-    const b = el('streak-call');
-    if (b){ b.hidden = true; b.classList.remove('go'); }
-    UI.streakTimer = null;
-  }, CALLOUT_MS);
-}
-
-function streakOf(teamId){
-  const st = S.round && S.round.streak;
-  return (st && st[teamId]) || 0;
-}
-
-// הלהבה שעל הלוחית — אותו סמל בכל מקום שבו רצף מוזכר
-function streakFlameSvg(){
-  return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c3 4 5 6 5 9a5 5 0 0 1-10 0' +
-         'c0-2 1-3 2-4 0 2 1 3 2 3 1 0 1-4-1-8z"/></svg>';
 }
 
 function rolesInfo(roles, team){
@@ -6301,8 +6337,8 @@ function spendPower(pw, teamId, extra){
     ok = KESHER.refuseTurn(turn);
     if (ok){
       announcePower(pw, 'הקלף ירד מהשולחן — בלי קנס');
-      // אפס נקודות, בלי שבירת רצף, בלי סימון כמשוחק ובלי גנבה
-      finishCard(false, 0, { streak:false });
+      // אפס נקודות, בלי סימון כמשוחק ובלי גנבה
+      finishCard(false, 0);
       return true;
     }
   } else if (type === 'swap'){
@@ -6330,7 +6366,7 @@ function spendPower(pw, teamId, extra){
       /* blessTeam כבר הכניס את הנקודות לצוות המבורך. כאן רק הניקוד
          המשפחתי, שהוא מה שמניע את המגילה — n נקודות, n שורות. בכוונה
          לא דרך awardPoints ולא דרך finishCard: אין מכפיל, אין הכרעת
-         הימור, אין מונה רצף ואין הצעת גנבה. שתי נקודות, וזה הכול. */
+         הימור ואין הצעת גנבה. שתי נקודות, וזה הכול. */
       S.familyScore += n;
       S.eveningScore += n;
       const to = S.teams.find(t => t.id === extra.toId);
@@ -6430,22 +6466,8 @@ function renderBoard(turnTeamId){
     unit.textContent = (t.score || 0) === 1 ? 'נקודה' : 'נקודות';
     tot.append(score, unit);
     chip.append(txt, tot);
-    /* הרצף על הלוחית. מופיע משני ברצף ומעלה — הקלף הראשון אינו רצף,
-       ושני כן: שם מתחיל המתח של "עוד אחד". התג ממוקם אבסולוטית ולכן
-       אינו גוזל רוחב משמות הצוות. */
-    const sN = streakOf(t.id);
-    if (sN >= 2){
-      chip.classList.add('chip--streak');
-      const flame = document.createElement('span');
-      flame.className = 'chip__streak';
-      flame.innerHTML = streakFlameSvg();
-      const lab = document.createElement('span');
-      lab.textContent = sN >= KESHER.STREAK_LEN
-        ? 'רצף ' + sN
-        : 'עוד אחד לרצף';
-      flame.append(lab);
-      chip.append(flame);
-    }
+    /* כאן ישב תג הרצף. אין לו יותר משבצת על הלוחית: הלוחית מחזיקה שם,
+       ניקוד ואסימונים, וזה הכול. */
     /* האסימונים: על כל לוחית, כדי שכל השולחן רואה מי מחזיק מה — אבל
        לחיצים רק אצל הצוות שפועל עכשיו. */
     paintChipPowers(chip, t, !blessing && actingTeamId() === t.id);
@@ -7111,7 +7133,7 @@ function finishCard(markDone, scored, opts){
      אפס, ולכן המכפיל אינו מגיע אליו בכלל. */
   const raw = Math.max(0, Math.floor(Number(scored) || 0));
   let pts = turn.refused ? 0 : raw * turnMult(turn);
-  /* ההימור מוכרע כאן, אחרי המכפיל ולפני הרצף: עמדו בתנאי — כפול;
+  /* ההימור מוכרע כאן, מיד אחרי המכפיל: עמדו בתנאי — כפול;
      לא עמדו — אפס, ולא "מה שהיה מגיע להם בלי ההימור". זה כל העניין
      בהימור, וזה מה שהצהרנו על הקלף לפני הביצוע.
 
@@ -7120,20 +7142,10 @@ function finishCard(markDone, scored, opts){
      turnBetMult — ולא מכפילה את pts שכבר כולל את מכפיל התור. */
   if (turn.bet) pts = o.betMet ? raw * turnBetMult(turn) : 0;
 
-  let earned = awardPoints(turn.teamId, pts);
-
-  /* הרצף. הצלחה = הקלף הניב נקודות לצוות שבתור; כישלון מכבה את המונה
-     לאפס. "דלגו" (skip) אינו ניסיון ולכן אינו שובר רצף — ראו cardSkip. */
-  let streakN = 0, streakPts = 0;
-  if (o.streak !== false){
-    const st = S.round.streak || (S.round.streak = {});
-    streakN = KESHER.streakAfter(st[turn.teamId], pts > 0);
-    st[turn.teamId] = streakN;
-    if (KESHER.streakFires(streakN)){
-      streakPts = awardPoints(turn.teamId, KESHER.streakBonus(streakN));
-      earned += streakPts;
-    }
-  }
+  /* וזה כל מה שהקלף משלם. אין כאן בונוס על הצלחות רצופות, ואין שום
+     נתיב שמסתכל אחורה על קלפים קודמים: מה שהצוות הרוויח על הקלף הזה
+     נגזר מהקלף הזה בלבד. */
+  const earned = awardPoints(turn.teamId, pts);
 
   // ההגנבה: הנקודות הולכות לצוות שאינו בתור, והקלף מסומן כנגנב ולא ייגנב שוב
   let stolenPts = 0, thiefId = null;
@@ -7155,9 +7167,6 @@ function finishCard(markDone, scored, opts){
   pulseChip(turn.teamId, earned);
   if (thiefId !== null) pulseChip(thiefId, stolenPts);
   flushMegilla();    // השורות נכנסות לגליל; סצנה שהושלמה עולה על המסך
-  if (streakPts){
-    announceStreak(S.teams.find(t => t.id === turn.teamId), streakN, streakPts);
-  }
 }
 
 /* --- פעימת לוחית הניקוד -----------------------------------------------
@@ -7237,9 +7246,10 @@ function cardNo(){
 function cardDone(){ cardSucceed(); }
 
 /* "דלגו" אינו מסמן את הקלף כמשוחק — הוא יוכל לחזור בסבב אחר. הוא גם
-   אינו ניסיון, ולכן אינו שובר רצף ואינו מזכה אף אחד בגנֵבה: דילוג הוא
-   "לא שיחקנו את זה", ולא "לא הצלחנו". */
-function cardSkip(){ finishCard(false, 0, { streak:false }); }
+   אינו ניסיון, ולכן אינו מזכה אף אחד בגנֵבה: דילוג הוא "לא שיחקנו את
+   זה", ולא "לא הצלחנו". התור עובר הלאה כרגיל — דילוג אינו מחזיר את
+   התור לאותו זוג. */
+function cardSkip(){ finishCard(false, 0); }
 
 /* --- "+N נקודות · N שורות נחשפו" --------------------------------------
    הדרישה היא שכל השולחן יקרא את זה ממטר, ושהקשר למגילה יהיה מפורש.
@@ -7984,6 +7994,10 @@ function bindEvents(){
   const onEnter = ev => { if (ev.key === 'Enter'){ ev.preventDefault(); addPlayer(); } };
   el('roster-name').addEventListener('keydown', onEnter);
   el('roster-age').addEventListener('keydown', onEnter);
+  /* הטווח של שדה הגיל נקבע מרצפת החפיסה ולא נכתב ב-HTML פעמיים: החצים
+     וה-stepper של הדפדפן לא יורדים מתחת לגיל שיש לו קלפים. */
+  el('roster-age').min = String(KESHER.MIN_AGE);
+  el('roster-age').max = String(KESHER.MAX_AGE);
 
   // Enter בשדה הספירה מסיים את הקלף — אותה פעולה כמו "סיימנו"
   el('tally-input').addEventListener('keydown', ev => {
