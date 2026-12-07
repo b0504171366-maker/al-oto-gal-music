@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>על אותו גל — מהדורה זוגית מורחבת (250 קלפים)</title>
+<title>על אותו גל — מהדורה זוגית מורחבת (308 קלפים)</title>
 <meta name="theme-color" content="#13070C">
 <meta name="color-scheme" content="dark">
 <!-- התקנה כאפליקציה. קבצי התמיכה נטענים רק כשהמשחק מתארח בשרת;
@@ -404,7 +404,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="logotype">
             <h1>על אותו גל</h1>
             <div id="wordmark-wave" aria-hidden="true"></div>
-            <p class="sub">250 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
+            <p class="sub">308 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
           </div>
 
           <div class="fields">
@@ -483,7 +483,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="spines" id="deck-spines"></div>
 
           <button class="btn-quiet" id="btn-favorites" onclick="startFavoritesPlay()"><u>המועדפים שלנו · <span id="fav-count">0</span> קלפים</u></button>
-          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 250 קלפים</u></button>
+          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 308 קלפים</u></button>
           <p class="statline" style="justify-content:center;opacity:.75">אפשר לעצור בכל רגע — ההתקדמות נשמרת לבד.</p>
         </div>
       </div>
@@ -1789,7 +1789,7 @@ const PRIVATE_CARDS = [
     "id": 279,
     "deck": "closeness",
     "title": "עוד מזה",
-    "text": "עוד מזה — כל אחד נזכר במגע קטן מהערב שהיה רוצה לקבל שוב. תארו אותו ותנו לשני להחזיר אותו אליכם."
+    "text": "עוד מזה — כל אחד נזכר במגע קטן מהערב שהיה רוצה לקבל שוב. תארו אותו ותנו לשני להחזיר אותו אליכם. אם רק התחלתם, בחרו מגע אהוב מערב אחר."
   },
   {
     "id": 280,
@@ -1945,7 +1945,7 @@ const PRIVATE_CARDS = [
     "id": 305,
     "deck": "closeness",
     "title": "כאן נשארים קצת",
-    "text": "כאן נשארים קצת — בחרו את החיבוק שהכי אהבתם הערב וחזרו אליו. בלי טיימר ובלי משימה נוספת — המשיכו עד שמתחשק לשניכם לעבור הלאה."
+    "text": "כאן נשארים קצת — בחרו את החיבוק שהכי אהבתם הערב וחזרו אליו. בלי טיימר ובלי משימה נוספת — המשיכו עד שמתחשק לשניכם לעבור הלאה. אם רק התחלתם, בחרו חיבוק אהוב."
   }
 ];
 ALL_CARDS.push(...PRIVATE_CARDS);
@@ -2211,7 +2211,7 @@ function bucketOf(card){
 
 /* קלפים שחייבים מקום מינימלי בסיבוב — הם מתייחסים למה שכבר שוחק.
    קלף 148 מבקש לבחור קלף מהערב, ולכן אין לו משמעות לפני שיש מה לבחור. */
-const MIN_POSITION = { 148: 12, 279: 3, 280: 3, 305: 3 };
+const MIN_POSITION = { 148: 12 };
 function minPosOf(card){ return MIN_POSITION[card.id] || 0; }
 function positionOk(card, pos1){ return pos1 >= minPosOf(card); }
 
