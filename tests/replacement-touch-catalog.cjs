@@ -24,10 +24,10 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   if(gameState.active.deckId!=='closeness'||gameState.active.queue.length!==35||new Set(gameState.active.queue).size!==35||gameState.active.target!==35)failures.push('large round migration');
   gameState.active=null;gameState.touchEnabled=true;gameState.mood='balanced';gameState.cardStatus={};gameState.roundNumber=1;
   for(let n=0;n<50;n++){
-   const cards=buildRound(20);if(cards.filter(c=>CARD_META[c.id].isTouchActivity).length!==14||cards.some(c=>LEGACY_TOUCH_IDS.has(c.id)))failures.push('mixed');
+   const cards=buildRound(20);if(cards.filter(c=>CARD_META[c.id].isTouchActivity).length!==10||cards.some(c=>LEGACY_TOUCH_IDS.has(c.id)))failures.push('mixed');
   }
   gameState.touchEnabled=false;if(buildRound(20).some(c=>CARD_META[c.id].isTouchActivity))failures.push('no-touch');
   return{failures,levels:[1,2,3,4].map(level=>touch.filter(c=>c.intimacyLevel===level).length),total:ALL_CARDS.length};
  });
- assert.deepEqual(result,{failures:[],levels:[7,8,9,11],total:177});assert.deepEqual(errors,[]);await browser.close();console.log('PASS: replacement-only catalog, all 35 texts/continuations, levels, saved favorites/round migration, idempotence and unchanged mix.');
+ assert.deepEqual(result,{failures:[],levels:[7,8,9,11],total:189});assert.deepEqual(errors,[]);await browser.close();console.log('PASS: replacement-only catalog, all 35 texts/continuations, levels, saved favorites/round migration, idempotence and unchanged mix.');
 })().catch(e=>{console.error(e);process.exit(1)});

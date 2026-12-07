@@ -7,9 +7,9 @@ const assert=require('node:assert/strict');
  await page.goto('http://127.0.0.1:3000');
  await page.evaluate(()=>{ gameState.partner1='דוד';gameState.partner2='שרה';goHome(); });
  assert.equal(await page.evaluate(()=>validateCardMetadata()),true);
- assert.equal(await page.evaluate(()=>ALL_CARDS.length),177);
+ assert.equal(await page.evaluate(()=>ALL_CARDS.length),189);
  // All original IDs and new content remain unique; full sweeps catch narrow layout errors.
- assert.equal(await page.evaluate(()=>new Set(ALL_CARDS.map(c=>c.id)).size),177);
+ assert.equal(await page.evaluate(()=>new Set(ALL_CARDS.map(c=>c.id)).size),189);
  for(const viewport of [{width:390,height:844},{width:1024,height:768}]){
   await page.setViewportSize(viewport);
   for(let id=329;id<=363;id++){
@@ -54,5 +54,5 @@ const assert=require('node:assert/strict');
  // Existing v3 saves retain names, favorites and statuses with the same IDs.
  assert.equal(await page.evaluate(()=>{const old={partner1:'א',partner2:'ב',favoriteCardIds:[1,250],cardStatus:{1:{state:'done',timesPlayed:2,lastRound:1}},roundNumber:2,active:null};applySaved(old);return gameState.favoriteCardIds.has(LEGACY_TOUCH_REPLACEMENTS.get(250))&&gameState.cardStatus[1].timesPlayed===2&&gameState.touchEnabled;}),true);
  assert.deepEqual(errors,[]);
- await browser.close(); console.log('PASS: 177 cards, 35 replacement layouts, no-touch rounds, linked choices, reload, safe notes and old saves');
+ await browser.close(); console.log('PASS: 189 cards, 35 replacement layouts, no-touch rounds, linked choices, reload, safe notes and old saves');
 })().catch(e=>{console.error(e);process.exit(1);});

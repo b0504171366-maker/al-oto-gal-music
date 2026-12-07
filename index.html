@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>על אותו גל — מהדורה זוגית מורחבת (177 קלפים)</title>
+<title>על אותו גל — מהדורה זוגית מורחבת (189 קלפים)</title>
 <meta name="theme-color" content="#13070C">
 <meta name="color-scheme" content="dark">
 <!-- התקנה כאפליקציה. קבצי התמיכה נטענים רק כשהמשחק מתארח בשרת;
@@ -406,7 +406,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="logotype">
             <h1>על אותו גל</h1>
             <div id="wordmark-wave" aria-hidden="true"></div>
-            <p class="sub">177 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
+            <p class="sub">189 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
           </div>
 
           <div class="fields">
@@ -458,7 +458,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
             <p id="evening-rhythm"></p>
             <select id="evening-mood" onchange="readEveningSettings()">
               <option value="balanced">ערב של קרבה</option><option value="play">לצחוק</option>
-              <option value="talk">לדבר</option><option value="close">להתקרב</option>
+              <option value="talk">לדבר</option><option value="close">יותר מגע</option>
             </select>
             <label><input id="evening-touch" type="checkbox" checked onchange="readEveningSettings()"> לשלב קלפי מגע</label>
             <p>לכל קלף יש המשך משלו. המגע מתקדם בהדרגה ובאופן טבעי לאורך הסבב, בזמן פרטי וכשמגע מותר ומתאים לשניכם. אפשר לדלג בכל רגע.</p>
@@ -486,7 +486,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="spines" id="deck-spines"></div>
 
           <button class="btn-quiet" id="btn-favorites" onclick="startFavoritesPlay()"><u>המועדפים שלנו · <span id="fav-count">0</span> קלפים</u></button>
-          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 177 קלפים</u></button>
+          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 189 קלפים</u></button>
           <p class="statline" style="justify-content:center;opacity:.75">אפשר לעצור בכל רגע — ההתקדמות נשמרת לבד.</p>
         </div>
       </div>
@@ -1972,10 +1972,10 @@ PRIVATE_CARDS.forEach(c => {
 
 /* בחירת האווירה משפיעה על השליפה, ולא על קלפים שכבר הושלמו. */
 const MOOD_MIX = {
-  balanced:{talk:.15,play:.10,care:.05,touch:.70},
+  balanced:{talk:.30,play:.05,care:.15,touch:.50},
   talk:{talk:.7,play:.1,care:.1,touch:.1},
   play:{talk:.2,play:.6,care:.1,touch:.1},
-  close:{talk:.10,play:.05,care:.05,touch:.80}
+  close:{talk:.25,play:.05,care:.10,touch:.60}
 };
 function currentMix(){
   const mix = {...(MOOD_MIX[gameState.mood] || MOOD_MIX.balanced)};
@@ -1995,7 +1995,7 @@ function readEveningSettings(){
 function paintEveningRhythm(){
   const line=document.getElementById('evening-rhythm');
   if(gameState.touchEnabled===false){line.textContent='שיחה, צחוק ומחוות — ללא קלפי מגע.';return;}
-  line.textContent=gameState.mood==='close'?'פתיחה קצרה ורצף קרבה — עד 16 קלפי מגע בסבב של 20.':(gameState.mood||'balanced')==='balanced'?'פתיחה קלילה ואז זמן לקרבה — עד 14 קלפי מגע בסבב של 20.':'שיחה או צחוק, עם נגיעות של קרבה לאורך הערב.';
+  line.textContent=gameState.mood==='close'?'יותר מגע, עם מקום למילים ולמחוות — 12 קלפי מגע בסבב של 20.':(gameState.mood||'balanced')==='balanced'?'10 קלפי מגע, 6 שיחה והיכרות, 3 מחוות וקלף הומור אחד בסבב מלא.':'שיחה או צחוק, עם נגיעות של קרבה לאורך הערב.';
 }
 function paintEveningSettings(){
   document.getElementById('evening-mood').value = gameState.mood || 'balanced';
@@ -2004,7 +2004,7 @@ function paintEveningSettings(){
 }
 function changeEveningMood(){
   askChoice('מה מתאים עכשיו?', 'הבחירה תשנה את הקלפים שנותרו בסבב. הרגעים שכבר עברתם נשמרים.',
-    [['balanced','ערב של קרבה'],['talk','לדבר'],['play','לצחוק'],['close','להתקרב']].map(([key,label]) => ({label,action:()=>{
+    [['balanced','ערב של קרבה'],['talk','לדבר'],['play','לצחוק'],['close','יותר מגע']].map(([key,label]) => ({label,action:()=>{
       const a = gameState.active;
       if (!a) return;
       gameState.mood = key;
@@ -2930,6 +2930,116 @@ function migrateTouchCatalog(){
   if(currentChanged)resetCardState();
 }
 
+/* Positive verbal connection, anchored in ordinary shared life rather than conflict. */
+const VERBAL_CONNECTION_CARDS = [
+  {
+    "id": 364,
+    "deck": "memories",
+    "title": "דבר טוב מהיום",
+    "text": "דבר טוב מהיום — כל אחד מספר על דבר קטן שהשני עשה היום או השבוע ושימח אותו.",
+    "followup": "תארו פרט מדויק ברגע הזה, ותנו למקבל ליהנות מהמילים בלי צורך להחזיר מחמאה מיד.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 365,
+    "deck": "memories",
+    "title": "אותו זיכרון, שני צדדים",
+    "text": "אותו זיכרון, שני צדדים — בחרו רגע משותף נעים. כל אחד מספר פרט קטן שהוא זוכר ממנו.",
+    "followup": "השני מוסיף פרט משלו שעוד לא הוזכר. תנו לזיכרון מקום לפני שעוברים הלאה.",
+    "connectionGroup": "memory"
+  },
+  {
+    "id": 366,
+    "deck": "memories",
+    "title": "משהו שעוד משמח אותי בך",
+    "text": "משהו שעוד משמח אותי בך — אמרו דבר אחד בשני שעדיין משמח אתכם אחרי כל השנים.",
+    "followup": "תנו דוגמה פשוטה מהזמן האחרון שממחישה למה בחרתם בו.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 367,
+    "deck": "memories",
+    "title": "בדיוק כמו שאני אוהב",
+    "text": "בדיוק כמו שאני אוהב — כל אחד מספר על מחווה קטנה שהשני יודע לעשות בדיוק לטעמו.",
+    "followup": "ספרו מהו הפרט הקטן שהופך אותה למיוחדת בעיניכם, בלי לבקש לשנות דבר.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 368,
+    "deck": "memories",
+    "title": "רגע ביתי משלנו",
+    "text": "רגע ביתי משלנו — תארו רגע פשוט בבית שאתם נהנים להיות בו יחד.",
+    "followup": "כל אחד מוסיף פרט שהיה רוצה לשמור ברגע הזה גם בשנים הבאות.",
+    "connectionGroup": "memory"
+  },
+  {
+    "id": 369,
+    "deck": "memories",
+    "title": "משפט טוב בשבילך",
+    "text": "משפט טוב בשבילך — אמרו לשני משפט קצר שהייתם שמחים שיישאר איתו מהערב הזה.",
+    "followup": "המקבל אומר איזו מילה במשפט הייתה נעימה לו במיוחד.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 370,
+    "deck": "memories",
+    "title": "דבר שאני אוהב אצלנו",
+    "text": "דבר שאני אוהב אצלנו — כל אחד מציין דבר קטן שהוא אוהב בדרך שבה אתם עושים משהו יחד.",
+    "followup": "היזכרו בפעם האחרונה שזה קרה וספרו מה כל אחד מכם נהנה בה.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 371,
+    "deck": "memories",
+    "title": "בילוי קטן, בלי הפקה",
+    "text": "בילוי קטן, בלי הפקה — תארו בילוי זוגי פשוט שהיה משמח אתכם עכשיו, בלי צורך לנסוע או להכין הרבה.",
+    "followup": "שלבו פרט אחד מכל תשובה ברעיון משותף. אפשר רק לדמיין, בלי לקבוע דבר.",
+    "connectionGroup": "plans"
+  },
+  {
+    "id": 372,
+    "deck": "memories",
+    "title": "תמונה שעושה טוב",
+    "text": "תמונה שעושה טוב — תארו תמונה משותפת שאתם אוהבים, או הביטו בה אם היא זמינה.",
+    "followup": "כל אחד אומר מה הוא אוהב לראות בשני בתמונה הזאת.",
+    "connectionGroup": "memory"
+  },
+  {
+    "id": 373,
+    "deck": "memories",
+    "title": "כישרון קטן שלך",
+    "text": "כישרון קטן שלך — ציינו כישרון יומיומי של השני שאתם נהנים ממנו, גם אם הוא נראה לו מובן מאליו.",
+    "followup": "תארו מתי שמתם לב אליו לאחרונה ומה הוא הוסיף לרגע שלכם.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 374,
+    "deck": "memories",
+    "title": "דקה להקשיב",
+    "text": "דקה להקשיב — כל אחד מספר על משהו נעים ששימח או סקרן אותו לאחרונה.",
+    "followup": "השני שואל שאלה אחת מתוך סקרנות ונותן לסיפור להמשיך, בלי למהר לתורו.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 375,
+    "deck": "memories",
+    "title": "מהערב הזה למחר",
+    "text": "מהערב הזה למחר — כל אחד בוחר מילה טובה או רגע נעים מהערב שהיה רוצה לזכור.",
+    "followup": "ספרו מה אהבתם בו. אין צורך להפוך אותו להחלטה או למשימה.",
+    "connectionGroup": "daily"
+  }
+];
+VERBAL_CONNECTION_CARDS.forEach(c=>{
+  ALL_CARDS.push(c);CARD_FOLLOWUPS[c.id]=c.followup;
+  CARD_META[c.id]={type:'conversation',interaction:'both',isPhysical:false,isTouchActivity:false,
+    similarityGroup:`connection_${c.connectionGroup}`,statedDurationSec:null,needsReview:false,replayPolicy:'evergreen'};
+});
+const CONNECTION_CARD_IDS=new Set([8,16,20,22,24,27,35,37,38,43,44,47,49,50,51,52,57,62,66,67,68,71,72,74,
+  112,113,114,118,120,124,125,129,131,132,136,137,139,141,148,...VERBAL_CONNECTION_CARDS.map(c=>c.id)]);
+function prefersVerbalConnection(){return ['balanced','close','talk'].includes(gameState.mood||'balanced');}
+function isConnectionCard(card){return CONNECTION_CARD_IDS.has(card.id);}
+function mixedCardPriority(card){return priorityOf(card)+(prefersVerbalConnection()&&isConnectionCard(card)?10000:0);}
+
 function touchLevel(){ return Math.max(1,Math.min(4,Number(gameState.active?.touchLevel)||1)); }
 function intimacyOf(card){ return CARD_META[card.id].intimacyLevel || 0; }
 function prepareTouchCard(){
@@ -3202,7 +3312,7 @@ function buildRound(size, pool){
     .filter(c => minPosOf(c) <= size);        // סיבוב קצר מדי — הקלף לא נכנס בכלל
   const byBucket = { talk:[], play:[], care:[], touch:[] };
   src.forEach(c => byBucket[bucketOf(c)].push(c));
-  Object.keys(byBucket).forEach(k => byBucket[k].sort((a,b)=> priorityOf(b)-priorityOf(a)));
+  Object.keys(byBucket).forEach(k => byBucket[k].sort((a,b)=> mixedCardPriority(b)-mixedCardPriority(a)));
 
   const picked = [], used = new Set(), groupCount = {};
   const maxPerGroup = Math.max(2, Math.round(size / 7));   // אחרת אי אפשר לפזר אותן
@@ -3213,7 +3323,7 @@ function buildRound(size, pool){
       const c = list.shift();
       if (used.has(c.id)) continue;
       const k = grp(c);
-      if (!relaxGroups && k && (groupCount[k]||0) >= maxPerGroup){ skipped.push(c); continue; }
+      if (!relaxGroups && !(prefersVerbalConnection()&&isConnectionCard(c)) && k && (groupCount[k]||0) >= maxPerGroup){ skipped.push(c); continue; }
       if (k) groupCount[k] = (groupCount[k]||0) + 1;
       used.add(c.id); picked.push(c); n--;
     }
@@ -3242,7 +3352,7 @@ function buildRound(size, pool){
     if (!used.has(c.id)){ used.add(c.id); picked.push(c); }
   }
   const selected=picked.slice(0,size);
-  return selected.filter(c=>bucketOf(c)==='touch').length >= selected.length/2
+  return selected.some(c=>bucketOf(c)==='touch') && (prefersVerbalConnection() || selected.filter(c=>bucketOf(c)==='touch').length >= selected.length/2)
     ? arrangeClosenessRound(selected) : arrangeRound(selected);
 }
 
@@ -3268,7 +3378,11 @@ function arrangeClosenessRound(cards){
     let diverse=eligible.filter(c=>!recent.includes(group(c)));
     if(diverse.length)eligible=diverse;
     // The opening stays light; touch cards follow the intimacy already reached during play.
-    if(pos===1){const light=eligible.filter(c=>['talk','play'].includes(bucketOf(c)));if(light.length)eligible=light;}
+    if(pos===1){
+      const warm=eligible.filter(c=>isConnectionCard(c)&&bucketOf(c)==='talk');
+      const light=eligible.filter(c=>['talk','play'].includes(bucketOf(c)));
+      if(prefersVerbalConnection()&&warm.length)eligible=warm;else if(light.length)eligible=light;
+    }
     const chosen=eligible[0];list.splice(list.indexOf(chosen),1);return chosen;
   }
   for(let i=0;i<cards.length;i++){

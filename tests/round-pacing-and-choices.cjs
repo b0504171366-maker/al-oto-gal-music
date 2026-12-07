@@ -5,7 +5,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://localhost:3000');
  const stats=await p.evaluate(()=>{
   const issues=[],counts={};gameState.partner1='א';gameState.partner2='ב';gameState.cardStatus={};gameState.touchEnabled=true;
-  for(const [mood,size,expected] of [['balanced',20,14],['close',20,16],['balanced',10,7],['close',10,8]]){
+  for(const [mood,size,expected] of [['balanced',20,10],['close',20,12],['balanced',10,5],['close',10,6]]){
    gameState.mood=mood;const seen=[];
    for(let i=0;i<100;i++){
     const cards=buildRound(size),count=cards.filter(c=>bucketOf(c)==='touch').length;seen.push(count);
@@ -36,7 +36,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   }
   return levels;
  });
- assert.deepEqual(arc,[1,1,2,2,2,3,3,3,3,4,4,4,4,4]);
+ assert.deepEqual(arc,[1,2,2,2,3,3,3,4,4,4]);
 
  // Existing card 9 uses choices for both the private guess and the actual answer.
  await p.evaluate(()=>{gameState.active={queue:[9,306],pos:0,target:2,completed:0,turnIndex:0};persist();renderCard();showScreen('game-screen');});
