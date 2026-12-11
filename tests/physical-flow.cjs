@@ -12,7 +12,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   fixture([345,364,359,363],3,'seated');primaryAction();if(currentCard().id!==364||roundPhysicalState().posture!=='lying')issues.push('carry into talk');primaryAction();if(roundPhysicalState().posture!=='lying')issues.push('carry after talk');
   const before=JSON.stringify(gameState.active.physicalState);deferCard();if(JSON.stringify(gameState.active.physicalState)!==before)issues.push('skip changed posture');
   persist();return{issues};
- });assert.deepEqual(cases,{issues:[]});await p.reload();assert.equal(await p.evaluate(()=>roundPhysicalState().posture),'lying');
+ });assert.deepEqual(cases,{issues:[]});await p.reload();assert.equal(await p.evaluate(()=>roundPhysicalState().posture),'lying');assert.equal(await p.evaluate(()=>completedPhysicalStages().lying),true);
  await p.evaluate(()=>{gameState.active={queue:[345,364,359],pos:2,target:3,completed:2};});assert.equal(await p.evaluate(()=>roundPhysicalState().posture),'lying');
  await p.evaluate(()=>{startRound(25,'mixed','all');});assert.equal(await p.evaluate(()=>roundPhysicalState().posture),'seated');
  const old=await b.newPage({serviceWorkers:'block'});await old.route('**/before.html',r=>r.fulfill({contentType:'text/html',body:execFileSync('git',['show','8e08f53:index.html'],{encoding:'utf8'})}));await old.goto('http://localhost:3000/before.html');
@@ -28,6 +28,8 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   for(const {queue,played}of rounds){
    gameState.cardStatus={};gameState.active={mode:'mixed',deckId:'all',queue:[...queue],pos:0,target:25,completed:0,turnIndex:0};const now=[];
    while(gameState.active){renderCard();now.push(currentCard().id);completeCard();}
+   if(!now.some(id=>matchesPhysicalGoal(cardById(id),'behind')))issues.push('no behind stage');
+   if(!now.some(id=>matchesPhysicalGoal(cardById(id),'lying')))issues.push('no lying stage');
    if(now.length!==25||new Set(now).size!==25||now.filter(id=>cardById(id).deck==='massage').length<2)issues.push('quota');
    for(const [key,ids]of [['before',played],['after',now]]){const c=cost(ids);total[key].changes+=c.changes;total[key].up+=c.up;}
   }return{total,issues};

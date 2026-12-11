@@ -3768,7 +3768,54 @@ function physicalFlowScore(card,state){
   if(state.orientation&&profile.orientation&&state.orientation!==profile.orientation)score-=8;
   return score;
 }
-function rememberPhysicalState(card,a=gameState.active){if(a)a.physicalState=physicalAfter(card,roundPhysicalState(a));}
+function completedPhysicalStages(a=gameState.active){
+  const stages={behind:false,lying:false,...a?.physicalStages};
+  for(const id of (a?.queue||[]).slice(0,a?.pos||0)){
+    const c=cardById(id),profile=physicalProfile(c);
+    if(CARD_META[id]?.isTouchActivity&&c?.deck!=='massage'&&profile.orientation==='behind')stages.behind=true;
+    if(profile.positions?.length===1&&profile.positions[0]==='lying')stages.lying=true;
+  }
+  return stages;
+}
+function plannedPhysicalGoal(a=gameState.active){
+  if(a?.mode!=='mixed'||roundPhysicalState(a).posture==='lying')return null;
+  const total=a.queue.filter(id=>CARD_META[id]?.isTouchActivity).length;
+  if(total<5)return null;
+  const done=Number(a.completedTouchCards)||a.queue.slice(0,a.pos).filter(id=>CARD_META[id]?.isTouchActivity).length;
+  const stages=completedPhysicalStages(a);
+  // Planned changes give the evening an arc; continuity then sustains each position.
+  if(done>=Math.floor(total*.55)&&!stages.lying)return 'lying';
+  if(done>=Math.max(1,Math.floor(total*.25))&&!stages.behind&&!stages.lying)return 'behind';
+  return null;
+}
+function matchesPhysicalGoal(card,goal){
+  if(!goal||card.deck==='massage')return false;
+  const profile=physicalProfile(card);
+  return goal==='behind'?profile.orientation==='behind':profile.positions?.length===1&&profile.positions[0]==='lying';
+}
+function rememberPhysicalState(card,a=gameState.active){
+  if(!a)return;
+  const stages=completedPhysicalStages(a);
+  if(matchesPhysicalGoal(card,'behind'))stages.behind=true;
+  if(matchesPhysicalGoal(card,'lying'))stages.lying=true;
+  a.physicalStages=stages;a.physicalState=physicalAfter(card,roundPhysicalState(a));
+}
+
+function prepareNonTouchPhysicalCard(){
+  const a=gameState.active,card=currentCard();
+  if(a?.mode!=='mixed'||!card||CARD_META[card.id]?.isTouchActivity)return;
+  const state=roundPhysicalState(a);
+  if(state.posture!=='lying'||physicalAfter(card,state).posture==='lying')return;
+  const blocked=new Set(a.queue.concat(a.deferredThisRound||[]));
+  let candidates=roundPool(a).filter(c=>!blocked.has(c.id)&&bucketOf(c)===bucketOf(card)
+    &&isEligible(c)&&!isRoundCooling(c,a)&&positionOk(c,a.pos+1)&&physicalAfter(c,state).posture==='lying'&&!needsSetup(c));
+  if(bucketOf(card)==='care'){
+    const used=new Set(a.queue.map(cardById).filter(c=>c&&c.id!==card.id&&bucketOf(c)==='care').map(careActionOf));
+    const varied=candidates.filter(c=>!used.has(careActionOf(c)));if(varied.length)candidates=varied;
+  }
+  candidates.sort((x,y)=>mixedCardPriority(y)-mixedCardPriority(x));
+  if(candidates.length){a.queue[a.pos]=candidates[0].id;persist();}
+}
 
 function prepareTouchCard(){
   const a=gameState.active, card=currentCard();
@@ -3798,13 +3845,16 @@ function prepareTouchCard(){
   if(target){
     const sameLevel=permitted.filter(c=>intimacyOf(c)===intimacyOf(target));
     const state=roundPhysicalState(a),previous=cardById(a.queue[a.pos-1]);
-    // Prefer keeping the body settled; topic matching is a secondary tie breaker.
-    const score=c=>physicalFlowScore(c,state)*10+bridgeScore(c,previous);
+    const goal=card.deck==='massage'?null:plannedPhysicalGoal(a);
+    const advanceStage=goal&&sameLevel.some(c=>matchesPhysicalGoal(c,goal));
+    // A due, available stage outranks staying still, within the permitted level.
+    const score=c=>(advanceStage&&matchesPhysicalGoal(c,goal)?1500:0)+physicalFlowScore(c,state)*10+bridgeScore(c,previous);
     const requiresLevelChange=intimacyOf(card)>level||intimacyOf(card)<intimacyOf(target);
     // When the level already fits, reorder the chosen cards rather than replacing
     // all standing/lying activities with flexible cards from the whole catalogue.
     const queued=sameLevel.filter(c=>c.id===card.id||a.queue.indexOf(c.id,a.pos+1)!==-1);
-    const candidates=requiresLevelChange?sameLevel:queued;
+    const avoidGettingUp=state.posture==='lying'&&physicalAfter(card,state).posture!=='lying';
+    const candidates=requiresLevelChange||advanceStage||avoidGettingUp?sameLevel:queued;
     const best=Math.max(...candidates.map(score));
     const preferred=candidates.filter(c=>score(c)===best);
     const improvesFlow=score(card)<best;
@@ -4767,6 +4817,7 @@ function syncTouchAction(){
 function renderCard(){
   prepareRoundCard();
   prepareTouchCard();
+  prepareNonTouchPhysicalCard();
   const a = gameState.active;
   if (!a || a.pos >= a.queue.length){ finishSession(); return; }
   const card = currentCard();
