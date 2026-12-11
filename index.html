@@ -3733,6 +3733,43 @@ function bridgeScore(card,previous){
   return 0;
 }
 
+/* Physical continuity is a preference, not a new instruction or a posture selector. */
+const PHYSICAL_PROFILES={
+  337:{positions:['seated'],orientation:'behind'},338:{orientation:'behind'},341:{orientation:'behind'},
+  345:{positions:['lying']},348:{positions:['standing'],orientation:'facing'},349:{orientation:'facing'},
+  351:{positions:['lying'],orientation:'behind'},355:{positions:['lying'],orientation:'behind'},
+  357:{orientation:'behind'},359:{positions:['lying'],orientation:'facing'},363:{positions:['lying']},
+  384:{positions:['seated'],orientation:'beside'},386:{positions:['seated'],orientation:'facing'},
+  396:{positions:['seated']},397:{positions:['seated','standing'],orientation:'facing'},
+  398:{positions:['seated'],orientation:'beside'},403:{positions:['seated','lying']},
+  437:{positions:['seated'],orientation:'behind'},96:{positions:['seated']},425:{positions:['seated']},
+  432:{positions:['seated']},87:{positions:['seated']},127:{positions:['seated']}
+};
+function physicalProfile(card){return PHYSICAL_PROFILES[card?.id]||{};}
+function physicalAfter(card,state){
+  const profile=physicalProfile(card),positions=profile.positions;
+  const posture=!positions||positions.includes(state.posture)?state.posture:positions[0];
+  return {posture,orientation:profile.orientation||(posture===state.posture?state.orientation:null)};
+}
+function roundPhysicalState(a=gameState.active){
+  const valid=['seated','standing','lying'];
+  if(a?.physicalState&&valid.includes(a.physicalState.posture))return {...a.physicalState};
+  let state={posture:'seated',orientation:null};
+  // Legacy saves infer only from the completed prefix, never from skipped/future cards.
+  for(const id of (a?.queue||[]).slice(0,a?.pos||0))state=physicalAfter(cardById(id),state);
+  return state;
+}
+function physicalFlowScore(card,state){
+  const profile=physicalProfile(card),next=physicalAfter(card,state);
+  let score=0;
+  if(next.posture!==state.posture){
+    score-=state.posture==='lying'?100:next.posture==='lying'?35:25;
+  }else if(profile.positions?.length===1)score+=8;
+  if(state.orientation&&profile.orientation&&state.orientation!==profile.orientation)score-=8;
+  return score;
+}
+function rememberPhysicalState(card,a=gameState.active){if(a)a.physicalState=physicalAfter(card,roundPhysicalState(a));}
+
 function prepareTouchCard(){
   const a=gameState.active, card=currentCard();
   if (!a || !card || !intimacyOf(card) || a.followupActive || a.touchPreparedId===card.id) return;
@@ -3758,16 +3795,25 @@ function prepareTouchCard(){
   // Prefer the intimacy reached through completed touch cards, then the nearest lower level.
   permitted.sort((x,y)=>intimacyOf(y)-intimacyOf(x));
   const target=permitted[0];
-  if (target && (intimacyOf(card)>level || intimacyOf(card)<intimacyOf(target))){
+  if(target){
     const sameLevel=permitted.filter(c=>intimacyOf(c)===intimacyOf(target));
-    const previous=cardById(a.queue[a.pos-1]);
-    sameLevel.sort((x,y)=>bridgeScore(y,previous)-bridgeScore(x,previous));
-    const best=bridgeScore(sameLevel[0],previous);
-    const preferred=sameLevel.filter(c=>bridgeScore(c,previous)===best);
-    const replacement=preferred.find(c=>a.queue.indexOf(c.id,a.pos+1)!==-1)||preferred[0];
-    const idx=a.queue.indexOf(replacement.id,a.pos+1);
-    if (idx!==-1) [a.queue[a.pos],a.queue[idx]]=[a.queue[idx],a.queue[a.pos]];
-    else a.queue[a.pos]=replacement.id;
+    const state=roundPhysicalState(a),previous=cardById(a.queue[a.pos-1]);
+    // Prefer keeping the body settled; topic matching is a secondary tie breaker.
+    const score=c=>physicalFlowScore(c,state)*10+bridgeScore(c,previous);
+    const requiresLevelChange=intimacyOf(card)>level||intimacyOf(card)<intimacyOf(target);
+    // When the level already fits, reorder the chosen cards rather than replacing
+    // all standing/lying activities with flexible cards from the whole catalogue.
+    const queued=sameLevel.filter(c=>c.id===card.id||a.queue.indexOf(c.id,a.pos+1)!==-1);
+    const candidates=requiresLevelChange?sameLevel:queued;
+    const best=Math.max(...candidates.map(score));
+    const preferred=candidates.filter(c=>score(c)===best);
+    const improvesFlow=score(card)<best;
+    if(requiresLevelChange||improvesFlow){
+      const replacement=preferred.find(c=>a.queue.indexOf(c.id,a.pos+1)!==-1)||preferred[0];
+      const idx=a.queue.indexOf(replacement.id,a.pos+1);
+      if(idx!==-1)[a.queue[a.pos],a.queue[idx]]=[a.queue[idx],a.queue[a.pos]];
+      else a.queue[a.pos]=replacement.id;
+    }
   }
   a.touchPreparedId=currentCard().id;
   persist();
@@ -4084,6 +4130,7 @@ function arrangeClosenessRound(cards){
   }
   if(last)ordered.push(last);
   const plan=ordered.flatMap(u=>u.kinds),out=[];
+  let physical={posture:'seated',orientation:null};
   for(let i=0;i<plan.length;i++){
     const previous=out[out.length-1];
     const recent=out.slice(-2).map(roundSimilarity);
@@ -4095,7 +4142,7 @@ function arrangeClosenessRound(cards){
     if(!eligible.length)continue;
     eligible.sort((a,b)=>scoreCard(b)-scoreCard(a));
     function scoreCard(c){
-      let score=bridgeScore(c,previous)-(recent.includes(roundSimilarity(c))?6:0);
+      let score=bridgeScore(c,previous)-(recent.includes(roundSimilarity(c))?6:0)+physicalFlowScore(c,physical);
       if(c.deck==='massage'&&out.slice(-4).some(x=>x.deck==='massage'))score-=200;
       if(needsSetup(c) && i>1 && i<plan.length-3)score-=500;
       if(i===0 && isConnectionCard(c)&&bucketOf(c)==='talk')score+=100;
@@ -4107,7 +4154,7 @@ function arrangeClosenessRound(cards){
       }
       return score;
     }
-    const chosen=eligible[0],bucket=buckets[bucketOf(chosen)];bucket.splice(bucket.indexOf(chosen),1);out.push(chosen);
+    const chosen=eligible[0],bucket=buckets[bucketOf(chosen)];bucket.splice(bucket.indexOf(chosen),1);out.push(chosen);physical=physicalAfter(chosen,physical);
   }
   return out;
 }
@@ -4294,8 +4341,11 @@ function findReplacement(options={}){
   if(current?.deck==='massage'){const massages=cands.filter(c=>c.deck==='massage');if(massages.length)cands=massages;}
   if(a.mode==='mixed' && a.pos>1 && a.pos<a.queue.length-3){const seated=cands.filter(c=>!needsSetup(c));if(seated.length)cands=seated;}
   const same=cands.filter(c=>bucketOf(c)===bucketOf(current));if(same.length)cands=same;
-  cands.sort((x,y)=> mixedCardPriority(y)-mixedCardPriority(x));
-  const top = cands.slice(0, Math.min(8, cands.length));
+  const state=roundPhysicalState(a);
+  cands.sort((x,y)=>physicalFlowScore(y,state)-physicalFlowScore(x,state)||mixedCardPriority(y)-mixedCardPriority(x));
+  const bestFlow=physicalFlowScore(cands[0],state);
+  const matching=cands.filter(c=>physicalFlowScore(c,state)===bestFlow);
+  const top = matching.slice(0,Math.min(8,matching.length));
   return top[Math.floor(Math.random()*top.length)];
 }
 
@@ -4317,6 +4367,7 @@ function completeCard(){
       a.completedTouchCards=(Number(a.completedTouchCards)||0)+1;
     }
   }
+  rememberPhysicalState(card,a);
   advanceSelectionStep(a);
   setStatus(card.id, 'done', true);           // timesPlayed עולה רק כאן
   a.completed += 1;
