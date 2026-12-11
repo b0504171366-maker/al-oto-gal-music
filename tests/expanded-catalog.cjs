@@ -33,7 +33,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
    if(new Set(round.map(c=>c.id)).size!==20)issues.push('repeat in round');
   }
   if(EXPANSION_CARDS.some(c=>!seen.has(c.id)))issues.push('unreachable expansion');
-  const kisses=EXPANSION_CARDS.filter(c=>c.touchActivityGroup==='kiss_guess');
+  const kisses=EXPANSION_CARDS.filter(c=>c.touchActivityGroup==='kiss_choice');
   if(kisses.length!==4||new Set(kisses.map(roundSimilarity)).size!==1)issues.push('kiss family');
   gameState.active={queue:[376,377,393,402,364],pos:0,target:5,completed:0,turnIndex:0,touchLevel:1};
   rememberRoundSkip(cardById(376));if(!kisses.every(c=>isRoundCooling(c)))issues.push('kiss cooldown');
