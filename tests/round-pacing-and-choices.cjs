@@ -28,15 +28,16 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   gameState.cardStatus={};gameState.mood='balanced';gameState.roundNumber=1;
   gameState.active={mode:'mixed',deckId:'all',queue:buildRound(20).map(c=>c.id),pos:0,target:20,completed:0,turnIndex:0};
   flyCard=(cls,done)=>{gameState.isAnimatingCard=false;done();};
-  const levels=[];
+  const levels=[],targets=[],massages=[];
   while(gameState.active){
     renderCard();const a=gameState.active,c=currentCard();
-    if(CARD_META[c.id].isTouchActivity)levels.push(intimacyOf(c));
+    if(CARD_META[c.id].isTouchActivity){levels.push(intimacyOf(c));targets.push(touchLevel());massages.push(c.deck==='massage');}
     a.followupActive=true;completeCard();
   }
-  return levels;
+  return{levels,targets,massages};
  });
- assert.deepEqual(arc,[1,2,2,2,3,3,3,4,4,4]);
+ assert.deepEqual(arc.targets,[1,2,2,2,3,3,3,4,4,4]);
+ assert.equal(arc.levels.every((level,i)=>arc.massages[i]?level<=arc.targets[i]:level===arc.targets[i]),true);
 
  // Existing card 9 uses choices for both the private guess and the actual answer.
  await p.evaluate(()=>{gameState.active={queue:[9,306],pos:0,target:2,completed:0,turnIndex:0};persist();renderCard();showScreen('game-screen');});

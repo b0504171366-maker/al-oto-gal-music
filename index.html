@@ -467,8 +467,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
             <p>המשימה וההמשך מופיעים יחד, כדי שאפשר יהיה להניח את המכשיר. המגע מתקדם בהדרגה ובאופן טבעי לאורך הסבב, בזמן פרטי וכשמגע מותר ומתאים לשניכם. אפשר לדלג בכל רגע.</p>
             <button class="btn btn-ghost" onclick="startDiscoveryEvening()">מנחשים · מגלים · עושים</button>
           </div>
-          <button class="primary-card" onclick="startMixedEvening(20)">
-            <span class="t"><b>מתחילים את הערב</b><span>20 קלפים · כ-40 דקות</span></span>
+          <button class="primary-card" onclick="startMixedEvening(25)">
+            <span class="t"><b>מתחילים את הערב</b><span>25 קלפים · בקצב שלכם</span></span>
             <span id="chev-primary" aria-hidden="true"></span>
           </button>
 
@@ -533,7 +533,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
                 </div>
 
                 <div id="actual-answer-box" hidden>
-                  <label class="followup-label" for="actual-answer">התשובה האמיתית, אם תרצו לקחת אותה להמשך (לא חובה)</label>
+                  <label class="followup-label" for="actual-answer">אפשר לומר את התשובה בקול. ההקלדה כאן היא רשות.</label>
                   <div id="actual-answer-options" class="answer-options" hidden></div>
                   <textarea id="actual-answer" class="guess-input" rows="1" maxlength="140" oninput="gameState.active.actualAnswer=this.value;persist()"></textarea>
                 </div>
@@ -604,7 +604,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
               <textarea class="guess-input" id="discovery-input" maxlength="240" rows="2"></textarea>
               <button class="btn btn-ghost" onclick="saveDiscovery()">שמירת הרגע באלבום</button>
               <div id="discoveries" class="keepsakes"></div>
-              <button class="btn btn-ghost" id="btn-more" onclick="continueUnseenRound(20)">סבב נוסף · 20 קלפים</button>
+              <button class="btn btn-ghost" id="btn-more" onclick="continueUnseenRound(25)">סבב נוסף · 25 קלפים</button>
               <button class="btn btn-ghost" id="btn-more-10" onclick="continueUnseenRound(10)">סבב קצר נוסף · 10 קלפים</button>
               <button class="btn btn-quiet" id="btn-remember" onclick="saveCoupleMemory()">שמירת ההתקדמות</button>
               <button class="btn btn-quiet" onclick="copySummary()">העתקת סיכום הערב</button>
@@ -1198,7 +1198,7 @@ const ALL_CARDS = [
   { id: 76, deck: 'humor', text: 'תחרות מבטים (45 שניות): הביטו זה בעיניים של זו בלי למצמץ ובלי לצחוק — הראשון שמחייך נותן נשיקה!' },
   { id: 77, deck: 'humor', text: 'המציאו יחד שם של סרט הוליוודי על החיים הזוגיים שלנו ותארו את הפוסטר.' },
   { id: 78, deck: 'humor', text: 'כל אחד מעניק לשני מחמאה באמצעות דימוי מעולם אחר לגמרי. אסור להשתמש במילים ״טוב״, ״מדהים״ או ״מקסים״.' },
-  { id: 79, deck: 'humor', text: 'תארו את בן/בת הזוג כמו פרשן ספורט נלהב בשידור חי בזמן שהם מכינים קפה.' },
+  { id: 79, deck: 'humor', text: 'דמיינו את בן/בת הזוג מכינים קפה ותארו זאת כמו פרשן ספורט נלהב. אין צורך לקום או להכין דבר.' },
   { id: 80, deck: 'humor', text: "לא אותה בחירה מאותה סיבה — בחרו העדפה ותיקה ומשותפת שלכם. האם כל אחד עדיין אוהב אותה מאותה סיבה שאהב בעבר?" },
   { id: 81, deck: 'humor', text: 'ספרו את הסיפור של הפגישה הראשונה שלנו ב-20 שניות בלבד בסגנון דרמטי במיוחד!' },
   { id: 82, deck: 'humor', text: 'הציגו בפנטומימה סיטואציה משפחתית מצחיקה ששניכם זוכרים. מותר להשתמש בחפצים שנמצאים סביבכם, אבל לא לדבר.' },
@@ -2001,7 +2001,7 @@ function readEveningSettings(){
 function paintEveningRhythm(){
   const line=document.getElementById('evening-rhythm');
   if(gameState.touchEnabled===false){line.textContent='שיחה, צחוק ומחוות — ללא קלפי מגע.';return;}
-  line.textContent=gameState.mood==='close'?'יותר מגע, עם מקום למילים ולמחוות — 12 קלפי מגע בסבב של 20.':(gameState.mood||'balanced')==='balanced'?'10 קלפי מגע, 6 שיחה והיכרות, 3 מחוות וקלף הומור אחד בסבב מלא.':'שיחה או צחוק, עם נגיעות של קרבה לאורך הערב.';
+  line.textContent=gameState.mood==='close'?'15 מגע, 6 שיחה, 3 מחוות והומור אחד — לפחות 2 מקלפי המגע הם מסג׳.':(gameState.mood||'balanced')==='balanced'?'13 מגע, 7 שיחה, 4 מחוות והומור אחד — לפחות 2 מקלפי המגע הם מסג׳.':'שיחה או צחוק, עם לפחות 2 קלפי מסג׳ כשמגע משולב.';
 }
 function paintEveningSettings(){
   document.getElementById('evening-mood').value = gameState.mood || 'balanced';
@@ -2233,7 +2233,7 @@ const CARD_FOLLOWUPS = {
   "129": "כל אחד מציין רגע קטן מהבית שבניתם שהיה רוצה שיהיה גם בשנים הבאות.",
   "130": "בחרו מנה אחת מהתפריט והסבירו איזה זיכרון זוגי מסתתר בשם שנתתם לה.",
   "131": "אם חזרתם למכשיר, ספרו רק אם מתחשק מה היה נעים בהפסקה. אפשר גם להניח אותו שוב בלי לענות.",
-  "132": "מקבל התודה מספר מה עוזר לו לעשות את הדבר היומיומי הזה, ומה היה מקל עליו.",
+  "132": "מקבל התודה אומר מה היה נעים לו לשמוע, בלי לעבור לבקשות או למטלות חדשות.",
   "133": "המספר מדייק איזה חלק נקרא נכון, ומוסיף את מה שעוד היה רוצה שיבינו.",
   "134": "המקבל בוחר אם להחזיר נשיקה באותו מקום או לבחור מחווה אחרת שמתאימה לו עכשיו.",
   "135": "ספרו מה השתנה בכם שפותח לה מקום. אפשר להשאיר זאת כרעיון בלבד.",
@@ -3508,9 +3508,9 @@ const EXPANSION_CARDS = [
   {
     "id": 430,
     "deck": "gesture",
-    "title": "מותר לא לדעת",
-    "text": "מותר לא לדעת — כל אחד נותן לשני רשות מילולית לא לדעת כרגע תשובה למשהו קטן, בלי לציין בעיה או משימה מסוימת.",
-    "followup": "השני מוזמן לומר מה היה נעים במשפט, או פשוט לקבל אותו בשקט.",
+    "title": "רגע בלי לפתור",
+    "text": "רגע בלי לפתור — אמרו לשני: ״בדקה הקרובה לא צריך להחליט או לפתור דבר. אני כאן איתך.״ הניחו את המכשיר ושבו יחד בנחת.",
+    "followup": "בסיום הדקה כל אחד יכול לומר מה היה נעים ברגע הזה. אפשר גם להמשיך בשקט.",
     "connectionGroup": "daily"
   },
   {
@@ -3738,6 +3738,17 @@ function prepareTouchCard(){
   if (!permitted.length && available.length){
     const lowest=Math.min(...available.map(intimacyOf));
     permitted=available.filter(c=>intimacyOf(c)===lowest);
+  }
+  if(card.deck==='massage'){
+    const legalMassages=permitted.filter(c=>c.deck==='massage');
+    if(legalMassages.length)permitted=legalMassages;
+    else{
+      // Let an ordinary touch card warm up first, retaining the massage later in the queue.
+      const later=a.queue.findIndex((id,i)=>i>a.pos&&CARD_META[id]?.isTouchActivity&&cardById(id)?.deck!=='massage'&&!isRoundCooling(cardById(id),a));
+      if(later!==-1){[a.queue[a.pos],a.queue[later]]=[a.queue[later],a.queue[a.pos]];a.touchPreparedId=null;prepareTouchCard();return;}
+      const remainingMassages=available.filter(c=>c.deck==='massage');
+      if(remainingMassages.length){const lowest=Math.min(...remainingMassages.map(intimacyOf));permitted=remainingMassages.filter(c=>intimacyOf(c)===lowest);}
+    }
   }
   // Prefer the intimacy reached through completed touch cards, then the nearest lower level.
   permitted.sort((x,y)=>intimacyOf(y)-intimacyOf(x));
@@ -3976,7 +3987,7 @@ function buildRound(size, pool){
   src.forEach(c => byBucket[bucketOf(c)].push(c));
   Object.keys(byBucket).forEach(k => byBucket[k].sort((a,b)=> mixedCardPriority(b)-mixedCardPriority(a)));
 
-  const picked = [], used = new Set(), groupCount = {};
+  const picked = [], used = new Set(), groupCount = {}, talkIntentCount = {};
   const maxPerGroup = Math.max(2, Math.round(size / 7));   // אחרת אי אפשר לפזר אותן
   const grp = c => (CARD_META[c.id]||{}).similarityGroup;
   const take = (bucket, n, relaxGroups=false) => {
@@ -3984,9 +3995,11 @@ function buildRound(size, pool){
     while (n > 0 && list.length){
       const c = list.shift();
       if (used.has(c.id)) continue;
-      const k = grp(c);
+      const k = grp(c),intent=bucket==='talk'?connectionIntent(c):null;
+      if(!relaxGroups&&intent&&(talkIntentCount[intent]||0)>=2){skipped.push(c);continue;}
       if (!relaxGroups && !(prefersVerbalConnection()&&isConnectionCard(c)) && k && (groupCount[k]||0) >= maxPerGroup){ skipped.push(c); continue; }
       if (k) groupCount[k] = (groupCount[k]||0) + 1;
+      if(intent)talkIntentCount[intent]=(talkIntentCount[intent]||0)+1;
       used.add(c.id); picked.push(c); n--;
     }
     byBucket[bucket] = skipped.concat(list);               // מוחזרים לסוף התור
@@ -4000,13 +4013,25 @@ function buildRound(size, pool){
   const want = raw.map(Math.floor);
   let left = size - want.reduce((a,b)=>a+b,0);
   keys.map((k,i)=>({i,frac:raw[i]-want[i]}))
-      .sort((a,b)=>b.frac-a.frac)
+      .sort((a,b)=>b.frac-a.frac || (keys[b.i]==='touch')-(keys[a.i]==='touch'))
       .forEach(o=>{ if (left > 0){ want[o.i]++; left--; } });
   if (size >= 12) keys.forEach((k,i)=>{ // In a full round, keep variety without forcing touch when disabled.
     if (want[i] === 0 && currentMix()[k]>0){ const m = want.indexOf(Math.max(...want)); want[m]--; want[i] = 1; }
   });
+  // Reserve massage inside the touch quota, never as extra cards or outside the selected pool.
+  const touchIndex=keys.indexOf('touch');
+  const massageCards=byBucket.touch.filter(c=>c.deck==='massage').slice(0,Math.min(2,size));
+  while(want[touchIndex]<massageCards.length){
+    const donor=keys.map((k,i)=>i).filter(i=>i!==touchIndex&&want[i]>0).sort((a,b)=>want[b]-want[a])[0];
+    if(donor===undefined)break;
+    want[donor]--;want[touchIndex]++;
+  }
+  massageCards.forEach(c=>{
+    used.add(c.id);picked.push(c);const k=grp(c);if(k)groupCount[k]=(groupCount[k]||0)+1;
+    byBucket.touch=byBucket.touch.filter(x=>x.id!==c.id);
+  });
   // Keep the requested mix even when a similarity group has reached its soft limit.
-  keys.forEach((k,i)=>{ const missing=take(k,want[i]); if (missing) take(k,missing,true); });
+  keys.forEach((k,i)=>{ const missing=take(k,want[i]-(k==='touch'?massageCards.length:0)); if (missing) take(k,missing,true); });
   // השלמה לגודל המבוקש מכל מה שנותר, בלי כפילויות
   const rest = shuffleArray(src.filter(c => !used.has(c.id)));
   while (picked.length < size && rest.length){
@@ -4063,6 +4088,7 @@ function arrangeClosenessRound(cards){
     eligible.sort((a,b)=>scoreCard(b)-scoreCard(a));
     function scoreCard(c){
       let score=bridgeScore(c,previous)-(recent.includes(roundSimilarity(c))?6:0);
+      if(c.deck==='massage'&&out.slice(-4).some(x=>x.deck==='massage'))score-=200;
       if(needsSetup(c) && i>1 && i<plan.length-3)score-=500;
       if(i===0 && isConnectionCard(c)&&bucketOf(c)==='talk')score+=100;
       if(bucketOf(c)==='talk'){
@@ -4257,6 +4283,7 @@ function findReplacement(options={}){
     && !isRoundCooling(c,a) && (!options.avoidGroup||roundSimilarity(c)!==options.avoidGroup));
   if (!cands.length) return null;
   const current=currentCard();
+  if(current?.deck==='massage'){const massages=cands.filter(c=>c.deck==='massage');if(massages.length)cands=massages;}
   if(a.mode==='mixed' && a.pos>1 && a.pos<a.queue.length-3){const seated=cands.filter(c=>!needsSetup(c));if(seated.length)cands=seated;}
   const same=cands.filter(c=>bucketOf(c)===bucketOf(current));if(same.length)cands=same;
   cands.sort((x,y)=> mixedCardPriority(y)-mixedCardPriority(x));
@@ -4690,7 +4717,7 @@ function renderCard(){
   renderProgress();
   document.getElementById('card-deck-icon').innerHTML = ICON_SM(deck.icon);
   document.getElementById('card-deck-name').textContent = card.sourceNumber?`${deck.name} · רמה ${card.intimacyLevel}`:deck.name;
-  document.getElementById('card-no').textContent = card.sourceNumber?`${card.sourceNumber} / ${REPLACEMENT_TOUCH_CARDS.length}`:`#${card.id}`;
+  document.getElementById('card-no').textContent = `#${card.id}`;
 
   const txt = document.getElementById('card-text');
   txt.textContent = card.text;
