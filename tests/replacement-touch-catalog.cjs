@@ -3,7 +3,8 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
  const p=await browser.newPage({serviceWorkers:'block'});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://localhost:3000');
  const result=await p.evaluate(()=>{
-  const touch=ALL_CARDS.filter(c=>CARD_META[c.id].isTouchActivity);
+  const touch=ALL_CARDS.filter(c=>c.sourceNumber);
+  if(ALL_CARDS.filter(c=>CARD_META[c.id].isTouchActivity).length!==66)throw Error("Expected 66 touch cards");
   const failures=[];
   if(touch.length!==35||touch.some(c=>!c.sourceNumber)||ALL_CARDS.some(c=>LEGACY_TOUCH_IDS.has(c.id)))failures.push('catalog');
   for(const c of touch){
@@ -27,5 +28,5 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   gameState.touchEnabled=false;if(buildRound(20).some(c=>CARD_META[c.id].isTouchActivity))failures.push('no-touch');
   return{failures,levels:[1,2,3,4].map(level=>touch.filter(c=>c.intimacyLevel===level).length),total:ALL_CARDS.length};
  });
- assert.deepEqual(result,{failures:[],levels:[7,8,9,11],total:189});assert.deepEqual(errors,[]);await browser.close();console.log('PASS: replacement-only catalog, all 35 texts/continuations, levels, saved favorites/round migration, idempotence and unchanged mix.');
+ assert.deepEqual(result,{failures:[],levels:[7,8,9,11],total:250});assert.deepEqual(errors,[]);await browser.close();console.log('PASS: replacement-only catalog, all 35 texts/continuations, levels, saved favorites/round migration, idempotence and unchanged mix.');
 })().catch(e=>{console.error(e);process.exit(1)});

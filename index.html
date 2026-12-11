@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>על אותו גל — מהדורה זוגית מורחבת (189 קלפים)</title>
+<title>על אותו גל — מהדורה זוגית מורחבת (250 קלפים)</title>
 <meta name="theme-color" content="#13070C">
 <meta name="color-scheme" content="dark">
 <!-- התקנה כאפליקציה. קבצי התמיכה נטענים רק כשהמשחק מתארח בשרת;
@@ -407,7 +407,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="logotype">
             <h1>על אותו גל</h1>
             <div id="wordmark-wave" aria-hidden="true"></div>
-            <p class="sub">189 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
+            <p class="sub">250 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
           </div>
 
           <div class="fields">
@@ -487,7 +487,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="spines" id="deck-spines"></div>
 
           <button class="btn-quiet" id="btn-favorites" onclick="startFavoritesPlay()"><u>המועדפים שלנו · <span id="fav-count">0</span> קלפים</u></button>
-          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 189 קלפים</u></button>
+          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 250 קלפים</u></button>
           <p class="statline" style="justify-content:center;opacity:.75">אפשר לעצור בכל רגע — ההתקדמות נשמרת לבד.</p>
         </div>
       </div>
@@ -3037,8 +3037,536 @@ VERBAL_CONNECTION_CARDS.forEach(c=>{
   CARD_META[c.id]={type:'conversation',interaction:'both',isPhysical:false,isTouchActivity:false,
     similarityGroup:`connection_${c.connectionGroup}`,statedDurationSec:null,needsReview:false,replayPolicy:'evergreen'};
 });
+/* Expansion: 61 distinct activities; mixed-round quotas remain unchanged. */
+const EXPANSION_CARDS = [
+  {
+    "id": 376,
+    "deck": "closeness",
+    "title": "מה הוגש לנשיקה",
+    "text": "מה הוגש לנשיקה — אחד עוצם עיניים. השני בוחר מקום בגופו שנעים ומוסכם לשניכם לנשק, ומקרב אותו בעדינות אל בן/בת הזוג. אחרי נשיקה אחת, המנשק מנחש מה הוגש לו.",
+    "followup": "מגלים ומחליפים תפקידים. בוחרים בעצמכם, בלי רשימת מקומות ובלי צורך לפגוע בניחוש.",
+    "intimacyLevel": 1,
+    "touchActivityGroup": "kiss_guess"
+  },
+  {
+    "id": 377,
+    "deck": "closeness",
+    "title": "איפה בחרת לנשק",
+    "text": "איפה בחרת לנשק — אחד עוצם עיניים ונשאר בנוחות. השני בוחר בעצמו מקום שנעים ומוסכם לשניכם ומעניק שם נשיקה. המקבל מנחש היכן בחרו לנשק אותו.",
+    "followup": "פקחו עיניים וגלו, ואז החליפו תפקידים. אפשר להגיד בכל רגע לעצור או לבחור מקום אחר.",
+    "intimacyLevel": 1,
+    "touchActivityGroup": "kiss_guess"
+  },
+  {
+    "id": 378,
+    "deck": "closeness",
+    "title": "קצב שחוזר הביתה",
+    "text": "קצב שחוזר הביתה — אחד מקיש בעדינות מקצב קצר בכף היד של השני. השני משיב באותו מקצב ביד הראשונה, בלי להסתכל.",
+    "followup": "חברו את שני המקצבים למקצב זוגי אחד וחזרו עליו יחד.",
+    "intimacyLevel": 1,
+    "touchActivityGroup": "rhythm"
+  },
+  {
+    "id": 379,
+    "deck": "closeness",
+    "title": "פסל קטן בשתי ידיים",
+    "text": "פסל קטן בשתי ידיים — אחד יוצר תנוחה פשוטה באצבעות ידו. השני עוצם עיניים, מגלה אותה במישוש עדין ומנסה ליצור אותה ביד שלו.",
+    "followup": "פתחו עיניים והשוו את הצורות, ואז תנו לשני להמציא צורה חדשה.",
+    "intimacyLevel": 1,
+    "touchActivityGroup": "tactile_shape"
+  },
+  {
+    "id": 380,
+    "deck": "closeness",
+    "title": "מי התחיל את התנועה",
+    "text": "מי התחיל את התנועה — הניחו את קצות האצבעות זה מול זה. התחילו להזיז אותן יחד באוויר, בלי לקבוע מראש מי מוביל.",
+    "followup": "עצרו וספרו מתי הרגשתם שאתם מובילים ומתי שאתם מצטרפים.",
+    "intimacyLevel": 1,
+    "touchActivityGroup": "mirror"
+  },
+  {
+    "id": 381,
+    "deck": "closeness",
+    "title": "המסלול שחוזר",
+    "text": "המסלול שחוזר — אחד עוצם עיניים. השני מצייר באצבע מסלול קצר בכף ידו, בלי אותיות או מילים. המקבל מנסה לחזור על המסלול בכף ידו של השני.",
+    "followup": "השוו היכן המסלול השתנה והמציאו לו יחד שם.",
+    "intimacyLevel": 1,
+    "touchActivityGroup": "tactile_memory"
+  },
+  {
+    "id": 382,
+    "deck": "closeness",
+    "title": "מגע בהפתעה קטנה",
+    "text": "מגע בהפתעה קטנה — אחד עוצם עיניים. השני נוגע בעדינות בידו פעם באצבע אחת ופעם בשתיים, בסדר שהוא בוחר. המקבל מנחש כמה אצבעות נגעו בכל פעם.",
+    "followup": "אחרי שלושה ניחושים החליפו. לא צוברים נקודות; תנו לעצמכם זמן להרגיש.",
+    "intimacyLevel": 1,
+    "touchActivityGroup": "touch_count"
+  },
+  {
+    "id": 383,
+    "deck": "closeness",
+    "title": "היד מציגה",
+    "text": "היד מציגה — כל אחד בתורו נותן לבן/בת הזוג להחזיק את ידו ומספר על דבר משמעותי שעשה בה בחייו.",
+    "followup": "השני אומר מה חדש לו בסיפור, ומשאיר את היד בידו רגע נוסף.",
+    "intimacyLevel": 1,
+    "touchActivityGroup": "hands"
+  },
+  {
+    "id": 384,
+    "deck": "closeness",
+    "title": "הד משתי כתפיים",
+    "text": "הד משתי כתפיים — שבו זה לצד זה. אחד מניח יד בעדינות על כתף השני, והשני משיב על הכתף הראשונה באותו מגע.",
+    "followup": "חזרו פעם אחת בשינוי קטן שהמקבל מבקש; שימו לב איך אותו מגע מרגיש משני הצדדים.",
+    "intimacyLevel": 2,
+    "touchActivityGroup": "mirror"
+  },
+  {
+    "id": 385,
+    "deck": "closeness",
+    "title": "אות לסיום היום",
+    "text": "אות לסיום היום — המציאו יחד מחוות מגע קטנה ביד או בכתף שמשמעותה: סיימנו את העומס, עכשיו אנחנו כאן. נסו אותה זה על זו.",
+    "followup": "המקבל מתאר מה הפך אותה לברורה ונעימה, ותנו למחווה גרסה סופית משלכם.",
+    "intimacyLevel": 2,
+    "touchActivityGroup": "touch_signal"
+  },
+  {
+    "id": 386,
+    "deck": "closeness",
+    "title": "נקודת מפגש",
+    "text": "נקודת מפגש — כל אחד מניח כף יד פתוחה מול השני. עצמו עיניים ונסו להפגיש אותן באוויר בעזרת הכוונה מילולית קצרה.",
+    "followup": "כשהידיים נפגשות, הניחו להן להישאר יחד והחליפו מי נותן את ההכוונה.",
+    "intimacyLevel": 2,
+    "touchActivityGroup": "coordination"
+  },
+  {
+    "id": 387,
+    "deck": "closeness",
+    "title": "האם זה אותו סדר",
+    "text": "האם זה אותו סדר — אחד עוצם עיניים. השני מניח יד בעדינות על שלוש נקודות מוסכמות ביד ובכתף, ואז חוזר על הסדר או משנה אותו. המקבל מנחש אם הסדר נשאר.",
+    "followup": "גלו מה היה, והחליפו תפקידים. שני סבבים קטנים מספיקים.",
+    "intimacyLevel": 2,
+    "touchActivityGroup": "tactile_sequence"
+  },
+  {
+    "id": 388,
+    "deck": "closeness",
+    "title": "רשות לנוח כאן",
+    "text": "רשות לנוח כאן — אחד מציע לשני להניח את ראשו על כתפו, ומתאים יחד איתו תנוחה נוחה בישיבה.",
+    "followup": "מי שנח אומר דבר אחד שאפשר להניח בצד לערב הזה. המארח רק מקשיב ונשאר לידו.",
+    "intimacyLevel": 2,
+    "touchActivityGroup": "resting"
+  },
+  {
+    "id": 389,
+    "deck": "closeness",
+    "title": "ההברה שביד",
+    "text": "ההברה שביד — אחד בוחר מילה פשוטה ולא אומר אותה. הוא מקיש בכף היד של השני הקשה אחת לכל הברה; השני מציע ניחוש.",
+    "followup": "גלו את המילה וספרו למה דווקא היא עלתה עכשיו, ואז החליפו.",
+    "intimacyLevel": 2,
+    "touchActivityGroup": "rhythm"
+  },
+  {
+    "id": 390,
+    "deck": "closeness",
+    "title": "שאלה בלי למשוך",
+    "text": "שאלה בלי למשוך — הניחו שתי כפות ידיים זו מול זו, בלי להפעיל כוח. אחד מתחיל תנועה קטנה, והשני משלים אותה לתנועה משותפת.",
+    "followup": "נסו פעם נוספת כשהשני מתחיל; תנו לתנועה להגיע מעצמה למנוחה.",
+    "intimacyLevel": 2,
+    "touchActivityGroup": "cooperation"
+  },
+  {
+    "id": 391,
+    "deck": "closeness",
+    "title": "יד אחת, שתי תשובות",
+    "text": "יד אחת, שתי תשובות — החזיקו ידיים. כל אחד בתורו אומר מה היד המוחזקת מזכירה לו על בן/בת הזוג, מעבר למראה שלה.",
+    "followup": "מי שמקשיב מוסיף דבר שהיה רוצה שהיד הזאת תעשה איתו בעתיד, כמו יצירה או טיול משותף.",
+    "intimacyLevel": 2,
+    "touchActivityGroup": "hands"
+  },
+  {
+    "id": 392,
+    "deck": "closeness",
+    "title": "מסר שנמסר בחיבוק",
+    "text": "מסר שנמסר בחיבוק — לפני חיבוק, אחד בוחר בשקט מילה טובה שהיה רוצה להעביר. מתחבקים בנוחות ואז השני אומר איזו תחושה הגיעה אליו.",
+    "followup": "גלו את המילה בלי לבדוק מי צדק. החליפו מי בוחר את המסר.",
+    "intimacyLevel": 3,
+    "touchActivityGroup": "close_embrace"
+  },
+  {
+    "id": 393,
+    "deck": "closeness",
+    "title": "זוג נשיקות וזיכרון",
+    "text": "זוג נשיקות וזיכרון — אחד עוצם עיניים. השני מגיש, בזה אחר זה, שני מקומות שבחר לקבל בהם נשיקה ושנעימים ומוסכמים לשניכם. אחרי כל נשיקה, המנשק מנחש מה הוגש לו.",
+    "followup": "מגלים אם נשמר הסדר שהמנשק זכר, ואז מחליפים. הבחירה במקומות חופשית.",
+    "intimacyLevel": 3,
+    "touchActivityGroup": "kiss_guess"
+  },
+  {
+    "id": 394,
+    "deck": "closeness",
+    "title": "לפני ואחרי",
+    "text": "לפני ואחרי — עמדו או שבו זה מול זו בנוחות. אמרו כל אחד מילה שמתארת איך הגעתם לערב, ואז התחבקו מעט.",
+    "followup": "אחרי החיבוק בחרו מילה שמתארת איך אתם עכשיו. היא יכולה גם להישאר אותה מילה.",
+    "intimacyLevel": 3,
+    "touchActivityGroup": "close_embrace"
+  },
+  {
+    "id": 395,
+    "deck": "closeness",
+    "title": "ניגון בין הכתפיים",
+    "text": "ניגון בין הכתפיים — בחיבוק נוח, אחד מזמזם מנגינה קצרה והשני מקשיב גם דרך הקרבה, בלי לנסות לזהות את השיר.",
+    "followup": "החליפו מי מזמזם, וספרו מה היה שונה בהקשבה הזאת.",
+    "intimacyLevel": 3,
+    "touchActivityGroup": "hummed_embrace"
+  },
+  {
+    "id": 396,
+    "deck": "closeness",
+    "title": "קצה התנועה",
+    "text": "קצה התנועה — שבו כשכתפיכם נוגעות. אחד מניע את כתפו תנועה קטנה ונוחה, והשני עונה בתנועה משלו.",
+    "followup": "בנו יחד תנועה שלישית משותפת וסיימו במנוחה זה לצד זו.",
+    "intimacyLevel": 3,
+    "touchActivityGroup": "mirror"
+  },
+  {
+    "id": 397,
+    "deck": "closeness",
+    "title": "שתי ידיים וזיכרון",
+    "text": "שתי ידיים וזיכרון — אחד אוחז בעדינות את שתי ידיו של השני, פנים אל פנים. כל אחד אומר בתורו דבר שעברתם יחד ושאתם שמחים שהפך לחלק מהסיפור שלכם.",
+    "followup": "בסוף המשפט הניחו לידיים לנוח יחד, בלי לחפש את הסיפור הבא.",
+    "intimacyLevel": 3,
+    "touchActivityGroup": "hands"
+  },
+  {
+    "id": 398,
+    "deck": "closeness",
+    "title": "למצוא מקום לשניים",
+    "text": "למצוא מקום לשניים — מצאו תנוחת ישיבה קרובה שבה כל אחד מרגיש שיש מקום גם לו. כל אחד מציע התאמה קטנה אחת לנוחות.",
+    "followup": "אחרי ההתאמות, הישארו רגע וספרו מה עזר לכם להרגיש בנוח יחד.",
+    "intimacyLevel": 3,
+    "touchActivityGroup": "shared_space"
+  },
+  {
+    "id": 399,
+    "deck": "closeness",
+    "title": "שלוש נשימות של תודה",
+    "text": "שלוש נשימות של תודה — בחיבוק נוח, אחד אומר תודה קצרה. נשארים יחד לשלוש נשימות רגילות לפני שהשני משיב בתודה משלו.",
+    "followup": "המשיכו בלי לספור, או שחררו את החיבוק יחד כשמתחשק.",
+    "intimacyLevel": 3,
+    "touchActivityGroup": "close_embrace"
+  },
+  {
+    "id": 400,
+    "deck": "closeness",
+    "title": "להישען בתורות",
+    "text": "להישען בתורות — שבו קרובים. אחד נשען קלות על כתף השני בתנוחה יציבה ונוחה, ואומר: עכשיו התור שלי לנוח.",
+    "followup": "החליפו תפקידים כשמתאים. ספרו איך הרגיש לתת מנוחה ואיך הרגיש לקבל אותה.",
+    "intimacyLevel": 4,
+    "touchActivityGroup": "resting"
+  },
+  {
+    "id": 401,
+    "deck": "closeness",
+    "title": "להעביר את המילה",
+    "text": "להעביר את המילה — כשאתם קרובים ומחזיקים ידיים, אחד מתחיל משפט טוב עליכם ועוצר באמצע. השני משלים אותו בקול.",
+    "followup": "החליפו מי מתחיל, ואמרו יחד בקול את המשפט שהפתיע אתכם יותר.",
+    "intimacyLevel": 4,
+    "touchActivityGroup": "shared_words"
+  },
+  {
+    "id": 402,
+    "deck": "closeness",
+    "title": "חוזרים לנשיקה שנבחרה",
+    "text": "חוזרים לנשיקה שנבחרה — אחד עוצם עיניים. השני בוחר היכן לקבל נשיקה, במקום שנעים ומוסכם לשניכם, ומגיש אותו. אחרי הנשיקה עוברים לרגע למקום אחר, ואז מגישים שוב את הראשון.",
+    "followup": "המנשק מנחש אם חזרתם לאותו מקום. מגלים ומחליפים, בלי לבחור מתוך רשימה.",
+    "intimacyLevel": 4,
+    "touchActivityGroup": "kiss_guess"
+  },
+  {
+    "id": 403,
+    "deck": "closeness",
+    "title": "הפסקה בין שני משפטים",
+    "text": "הפסקה בין שני משפטים — שבו קרובים עם ידיים מונחות זו בזו. אחד אומר משפט שמתחיל ב״טוב לי שאתה כאן כי…״; נשארים רגע בשקט לפני התשובה.",
+    "followup": "השני משיב בדרך שלו, במילים או באחיזת יד נעימה. אין צורך לענות באותו נוסח.",
+    "intimacyLevel": 4,
+    "touchActivityGroup": "shared_words"
+  },
+  {
+    "id": 404,
+    "deck": "closeness",
+    "title": "מקום לראש ולסיפור",
+    "text": "מקום לראש ולסיפור — בחרו תנוחה קרובה ונוחה שבה אחד יכול להניח ראש על כתף השני. מי שמניח ראש מספר סיפור קטן שעדיין לא יצא לו לספר הערב.",
+    "followup": "המקשיב שואל רק מה היה החלק האהוב בסיפור, ואחר כך מחליפים אם מתחשק.",
+    "intimacyLevel": 4,
+    "touchActivityGroup": "resting"
+  },
+  {
+    "id": 405,
+    "deck": "closeness",
+    "title": "לתת שם לשקט",
+    "text": "לתת שם לשקט — הישארו בחיבוק שקט למשך הזמן שמתאים לשניכם. אחרי שמשתחררים, כל אחד בוחר שם לתחושה שהייתה שם.",
+    "followup": "בחרו יחד אחת מהמילים, וחזרו לחיבוק קצר שמזכיר לכם אותה.",
+    "intimacyLevel": 4,
+    "touchActivityGroup": "close_embrace"
+  },
+  {
+    "id": 406,
+    "deck": "closeness",
+    "title": "לשמור את הדרך חזרה",
+    "text": "לשמור את הדרך חזרה — שבו קרובים והחזיקו ידיים. כל אחד בוחר פרט קטן מהקרבה הזאת שהיה רוצה לזכור ביום עמוס: מיקום הידיים, המבט או מילה שנאמרה.",
+    "followup": "הראו זה לזו את הפרט שבחרתם, ותנו לו רגע משותף לפני הקלף הבא.",
+    "intimacyLevel": 4,
+    "touchActivityGroup": "touch_signal"
+  },
+  {
+    "id": 407,
+    "deck": "memories",
+    "title": "עולם קטן שגיליתי",
+    "text": "עולם קטן שגיליתי — ספרו על נושא שלא עניין אתכם פעם והפך למסקרן בשנים האחרונות.",
+    "followup": "השני שואל שאלה אחת שהיה שואל אילו גילה את הנושא בפעם הראשונה.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 408,
+    "deck": "memories",
+    "title": "הגרסה שלא הכרת",
+    "text": "הגרסה שלא הכרת — בחרו דבר שנהגתם לחשוב עליו אחרת לפני שהכרתם. ספרו מה שינה את דעתכם, בלי לבחור בנושא שמעורר ביניכם ויכוח.",
+    "followup": "השני מספר איזה פרט בסיפור לא הכיר.",
+    "connectionGroup": "memory"
+  },
+  {
+    "id": 409,
+    "deck": "memories",
+    "title": "מי שמכיר אותי מבחוץ",
+    "text": "מי שמכיר אותי מבחוץ — ספרו על צד שלכם שאנשים מחוץ לבית מכירים היטב ושכמעט לא יוצא לכם להראות בבית.",
+    "followup": "תארו איך הצד הזה נראה ביום טוב, והשני מוזמן להסתקרן לגביו.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 410,
+    "deck": "memories",
+    "title": "מחברת בלי ציונים",
+    "text": "מחברת בלי ציונים — איזה דבר הייתם רוצים לעשות רק בשביל ההנאה, בלי להיות טובים בו ובלי להציג תוצאה לאיש?",
+    "followup": "ספרו מה הייתם נהנים בו גם אם לעולם לא תשתפרו.",
+    "connectionGroup": "plans"
+  },
+  {
+    "id": 411,
+    "deck": "memories",
+    "title": "מה השם שלי מזכיר לי",
+    "text": "מה השם שלי מזכיר לי — כל אחד מספר על הקשר שלו לשמו: מי בחר אותו, איך קראו לו בילדות או מתי אהב לשמוע אותו.",
+    "followup": "השני אומר באיזה אופן הוא אוהב לפנות אליו היום.",
+    "connectionGroup": "memory"
+  },
+  {
+    "id": 412,
+    "deck": "memories",
+    "title": "אורח לרגע ביום שלך",
+    "text": "אורח לרגע ביום שלך — אילו יכולתם להצטרף לבן/בת הזוג לחצי שעה מתוך יום רגיל, באיזה רגע הייתם סקרנים להיות נוכחים?",
+    "followup": "מי שזה היום שלו מתאר מה באמת הייתם רואים באותה חצי שעה.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 413,
+    "deck": "memories",
+    "title": "הצלחה שאינה הישג",
+    "text": "הצלחה שאינה הישג — תארו רגע שבו נהניתם ממשהו גם בלי להספיק, לנצח או להגיע לתוצאה.",
+    "followup": "ספרו מה אפשר לכם ליהנות ממנו כך, והשני רק מקשיב.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 414,
+    "deck": "memories",
+    "title": "מה למדתי לקבל בשמחה",
+    "text": "מה למדתי לקבל בשמחה — ספרו על דבר טוב שפעם התקשיתם לקבל מאחרים והיום קל לכם יותר ליהנות ממנו.",
+    "followup": "תארו איך נראה לקבל אותו בנחת, בלי להפוך את התשובה לבקשה מהשני.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 415,
+    "deck": "memories",
+    "title": "מבט של מבקר ראשון",
+    "text": "מבט של מבקר ראשון — דמיינו שאתם נכנסים בפעם הראשונה לבית שלכם. מה הייתם לומדים עליכם מפרט אחד שרואים שם?",
+    "followup": "השני מוסיף פרט אחר שמספר עליו משהו שהראשון לא בחר.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 416,
+    "deck": "memories",
+    "title": "סקרנות שעוד נשארה",
+    "text": "סקרנות שעוד נשארה — כל אחד שואל שאלה קטנה שתמיד הסתקרן לגביה בסיפור הילדות של השני. בוחרים זיכרון שנעים להיזכר בו.",
+    "followup": "המספר מוסיף פרט שלא היה מופיע בתשובה קצרה של שורה.",
+    "connectionGroup": "memory"
+  },
+  {
+    "id": 417,
+    "deck": "memories",
+    "title": "היום שבו הרגשתי שייך",
+    "text": "היום שבו הרגשתי שייך — ספרו על רגע נעים שבו הרגשתם שייכים למקום או לחבורה, מעבר לזוגיות.",
+    "followup": "השני שואל מה באותו רגע יצר את תחושת השייכות.",
+    "connectionGroup": "memory"
+  },
+  {
+    "id": 418,
+    "deck": "memories",
+    "title": "משהו שמגיע לי לחגוג",
+    "text": "משהו שמגיע לי לחגוג — ספרו על התקדמות אישית קטנה שעוד לא עצרתם לציין, גם אם איש אחר לא היה מבחין בה.",
+    "followup": "השני שואל מה דרש מכם הצעד הזה ונותן לו מקום.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 419,
+    "deck": "memories",
+    "title": "מה עושה לי סדר בראש",
+    "text": "מה עושה לי סדר בראש — תארו איך רעיון חדש מתבהר אצלכם: בדיבור, בשקט, בתנועה או בדרך אחרת שלכם.",
+    "followup": "ספרו על פעם שזה עזר לכם לאחרונה. אין צורך לבחור מתוך האפשרויות שהוזכרו.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 420,
+    "deck": "memories",
+    "title": "סיפור שמישהו השאיר בי",
+    "text": "סיפור שמישהו השאיר בי — ספרו על עצה טובה מאדם אחר שאתם עדיין משתמשים בה לפעמים.",
+    "followup": "השני שואל מתי היא הפכה מעצה יפה לדבר שבאמת עובד בשבילכם.",
+    "connectionGroup": "memory"
+  },
+  {
+    "id": 421,
+    "deck": "memories",
+    "title": "מה רואים רק מקרוב",
+    "text": "מה רואים רק מקרוב — כל אחד מספר על פרט קטן שהוא מבחין בו אצל השני כשטוב לו: דרך הדיבור, מבט או התלהבות.",
+    "followup": "המקבל מספר אם הוא מזהה את הסימן הזה בעצמו.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 422,
+    "deck": "memories",
+    "title": "דבר פשוט שהפך למותרות",
+    "text": "דבר פשוט שהפך למותרות — איזו הנאה פשוטה אתם מעריכים היום יותר מבעבר, ואיך גיליתם את הערך שלה?",
+    "followup": "השוו בין התשובות בלי לתכנן לקנות או להספיק דבר.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 423,
+    "deck": "memories",
+    "title": "השאלה הטובה",
+    "text": "השאלה הטובה — אחד מספר על משהו שמעניין אותו כעת. השני שואל: מה עוד היית רוצה שאשאל על זה?",
+    "followup": "המספר מציע שאלה ועונה עליה; אחר כך מחליפים.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 424,
+    "deck": "memories",
+    "title": "להבין דרך דוגמה",
+    "text": "להבין דרך דוגמה — כל אחד משלים: משהו שאני יודע עליך היום, ויכולתי להבין רק אחרי הרבה זמן יחד. בוחרים גילוי משמח.",
+    "followup": "תנו דוגמה אחת שממחישה את הגילוי, בלי להפוך אותה למחמאה כללית.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 425,
+    "deck": "gesture",
+    "title": "מקום של כבוד",
+    "text": "מקום של כבוד — אחד מזמין את השני לספר על משהו שחשוב לו כעת, ומציג אותו במשפט כאילו הוא אורח אהוב שהגיע במיוחד.",
+    "followup": "האורח אומר איך היה רוצה לפתוח, ומקבל את מלוא תשומת הלב.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 426,
+    "deck": "gesture",
+    "title": "המילים שלך אצלי",
+    "text": "המילים שלך אצלי — כל אחד חוזר במילים שלו על דבר טוב ששמע מהשני הערב, בלי להוסיף פרשנות.",
+    "followup": "מי שאמר אותו יכול לדייק פרט אחד; השני חוזר גם על הדיוק.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 427,
+    "deck": "gesture",
+    "title": "להניח החלטה קטנה",
+    "text": "להניח החלטה קטנה — אחד נותן לשני לבחור איך ייראה הרגע הבא: שקט, סיפור או עוד קלף. זו הזמנה, לא מבחן לניחוש.",
+    "followup": "קבלו את הבחירה כפי שהיא ובצעו אותה, בלי לשכנע לבחור אחרת.",
+    "connectionGroup": "plans"
+  },
+  {
+    "id": 428,
+    "deck": "gesture",
+    "title": "לספר אותך יפה",
+    "text": "לספר אותך יפה — אחד מציג לשני את עצמו כפי שהיה מספר עליו לאדם שאוהב אותו: בחום ועם פרט אמיתי.",
+    "followup": "המקבל אומר איזה חלק היה נעים במיוחד לשמוע, ואז מחליפים.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 429,
+    "deck": "gesture",
+    "title": "הסיפור מקבל במה",
+    "text": "הסיפור מקבל במה — בקשו מהשני לספר שוב סיפור שהוא אוהב לספר, ובחרו להקשיב לו הפעם כאילו טרם שמעתם אותו.",
+    "followup": "שאלו על פרט שבדרך כלל עוברים מעליו מהר, ותנו לו להרחיב.",
+    "connectionGroup": "memory"
+  },
+  {
+    "id": 430,
+    "deck": "gesture",
+    "title": "מותר לא לדעת",
+    "text": "מותר לא לדעת — כל אחד נותן לשני רשות מילולית לא לדעת כרגע תשובה למשהו קטן, בלי לציין בעיה או משימה מסוימת.",
+    "followup": "השני מוזמן לומר מה היה נעים במשפט, או פשוט לקבל אותו בשקט.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 431,
+    "deck": "gesture",
+    "title": "להחזיר את הקרדיט",
+    "text": "להחזיר את הקרדיט — אחד מספר על דבר טוב שאנשים נוטים לייחס לו, אבל לבן/בת הזוג היה בו חלק. תנו עכשיו את הקרדיט במפורש.",
+    "followup": "המקבל מוסיף מה היה החלק האהוב עליו בעשייה הזאת, ואז מחליפים.",
+    "connectionGroup": "appreciation"
+  },
+  {
+    "id": 432,
+    "deck": "gesture",
+    "title": "פינה בדמיון בשבילך",
+    "text": "פינה בדמיון בשבילך — תארו לשני פינה דמיונית נעימה שעיצבתם במיוחד בשבילו: האור, הצליל ומה יש בה.",
+    "followup": "המקבל מוסיף פרט אחד שהופך אותה לשלו. נשארים לדמיין רגע יחד, בלי להכין דבר.",
+    "connectionGroup": "plans"
+  },
+  {
+    "id": 433,
+    "deck": "gesture",
+    "title": "לשמור סקרנות למחר",
+    "text": "לשמור סקרנות למחר — כל אחד מזמין את השני לחזור ולספר לו בעתיד על נושא שעלה הערב ומסקרן אותו באמת.",
+    "followup": "אמרו מה הייתם שמחים לשמוע עליו עוד. אין צורך לקבוע תאריך או לכתוב תזכורת.",
+    "connectionGroup": "daily"
+  },
+  {
+    "id": 434,
+    "deck": "humor",
+    "title": "מילון בתרגום זוגי",
+    "text": "מילון בתרגום זוגי — בחרו מילה יומיומית תמימה והמציאו לה הגדרה שמשמעותה מובנת רק אצלכם בבית.",
+    "followup": "השני משתמש במילה במשפט לפי ההגדרה החדשה, בלי לצחוק על חולשה של אף אחד."
+  },
+  {
+    "id": 435,
+    "deck": "humor",
+    "title": "הוראות הפעלה לענן",
+    "text": "הוראות הפעלה לענן — אחד מסביר לשני ברצינות גמורה איך מפעילים ענן דמיוני קטן מעל החדר. השני שואל שאלת שירות לקוחות אחת.",
+    "followup": "המציאו לענן תקלה חביבה ופתרון מפתיע שאפשר לומר במשפט אחד."
+  },
+  {
+    "id": 436,
+    "deck": "humor",
+    "title": "שלוש תשובות ושאלה",
+    "text": "שלוש תשובות ושאלה — אחד אומר שלוש תשובות לא קשורות, כמו ״ביום שלישי״, ״עם כפית״ ו״רק אם יורד גשם״. השני ממציא שאלה אחת שתתאים לשלושתן.",
+    "followup": "החליפו תפקידים עם שלוש תשובות חדשות משלכם."
+  }
+];
+EXPANSION_CARDS.forEach(c=>{
+  const touch=c.deck==='closeness',care=c.deck==='gesture',play=c.deck==='humor';
+  ALL_CARDS.push(c);CARD_FOLLOWUPS[c.id]=c.followup;
+  CARD_META[c.id]={type:touch?'activity':care?'gesture':play?'humor':'conversation',
+    interaction:'both',isPhysical:touch,isTouchActivity:touch,intimacyLevel:c.intimacyLevel||0,
+    similarityGroup:touch?`touch_activity_${c.touchActivityGroup}`:c.connectionGroup?`connection_${c.connectionGroup}`:`expansion_humor_${c.id}`,
+    statedDurationSec:null,needsReview:false,replayPolicy:'evergreen'};
+});
+
 const CONNECTION_CARD_IDS=new Set([8,16,20,22,24,27,35,37,38,43,44,47,49,50,51,52,57,62,66,67,68,71,72,74,
-  112,113,114,118,120,124,125,129,131,132,136,137,139,141,148,...VERBAL_CONNECTION_CARDS.map(c=>c.id)]);
+  112,113,114,118,120,124,125,129,131,132,136,137,139,141,148,...VERBAL_CONNECTION_CARDS.map(c=>c.id),...EXPANSION_CARDS.filter(c=>c.connectionGroup).map(c=>c.id)]);
 function prefersVerbalConnection(){return ['balanced','close','talk'].includes(gameState.mood||'balanced');}
 function isConnectionCard(card){return CONNECTION_CARD_IDS.has(card.id);}
 const SETUP_CARD_IDS=new Set([96,107,111,112,113,114,118,124,125,136]);
@@ -3054,9 +3582,12 @@ const TOUCH_ACTIVITY_GROUPS = [
  'side_touch','side_embrace','close_embrace','kiss_route','guided_touch','close_embrace','guided_touch','side_embrace','side_touch',
  'neck','guided_touch','side_embrace','whisper','back_embrace','guided_touch','face_embrace','guided_touch','whisper','leg_touch','close_embrace'
 ];
+function touchActivityGroup(card){
+  return card.touchActivityGroup || TOUCH_ACTIVITY_GROUPS[card.sourceNumber-1];
+}
 function roundSimilarity(card){
   if(!card)return null;
-  if(card.sourceNumber)return `touch_activity_${TOUCH_ACTIVITY_GROUPS[card.sourceNumber-1]}`;
+  if(CARD_META[card.id]?.isTouchActivity)return `touch_activity_${touchActivityGroup(card)}`;
   const intent=connectionIntent(card);
   return intent?`connection_${intent}`:CARD_META[card.id]?.similarityGroup;
 }
@@ -3109,7 +3640,7 @@ function bridgeScore(card,previous){
   if(!intent)return 0;
   if(bucketOf(card)==='care' && connectionIntent(card)===intent)return 50;
   if(bucketOf(card)==='touch'){
-    const group=TOUCH_ACTIVITY_GROUPS[card.sourceNumber-1];
+    const group=touchActivityGroup(card);
     const matches={appreciation:['close_embrace','upper_touch'],memory:['hands','back_waist','tracing'],time:['back_embrace','side_embrace'],attention:['hands','guided_touch']};
     if((matches[intent]||[]).includes(group))return 20;
   }

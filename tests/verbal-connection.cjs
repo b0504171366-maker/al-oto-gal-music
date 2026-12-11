@@ -21,5 +21,5 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   }
   return{issues,total:ALL_CARDS.length,verbal:VERBAL_CONNECTION_CARDS.length,touch:REPLACEMENT_TOUCH_CARDS.length};
  });
- assert.deepEqual(result,{issues:[],total:189,verbal:12,touch:35});assert.deepEqual(errors,[]);await b.close();console.log('PASS: balanced 10/6/3/1; warm talk/care; replayable conversation; no typing; 12 continuations; touch corpus unchanged.');
+ assert.deepEqual(result,{issues:[],total:250,verbal:12,touch:35});assert.deepEqual(errors,[]);await b.close();console.log('PASS: balanced 10/6/3/1; warm talk/care; replayable conversation; no typing; 12 continuations; touch corpus unchanged.');
 })().catch(e=>{console.error(e);process.exit(1)});
