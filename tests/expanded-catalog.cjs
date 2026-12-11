@@ -15,7 +15,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   if(!validateCardMetadata())issues.push('metadata');
   const counts={talk:0,play:0,care:0,touch:0};EXPANSION_CARDS.forEach(c=>counts[bucketOf(c)]++);
   const normal=s=>s.normalize('NFKC').replace(/[\s\p{P}]/gu,'');
-  if(new Set(ALL_CARDS.map(c=>normal(c.text))).size!==250)issues.push('duplicate text');
+  if(new Set(ALL_CARDS.map(c=>normal(c.text))).size!==256)issues.push('duplicate text');
   if(new Set(EXPANSION_CARDS.map(c=>c.title)).size!==61)issues.push('duplicate title');
   for(const c of EXPANSION_CARDS){
    gameState.active={mode:'deck',deckId:c.deck,queue:[c.id,364],pos:0,target:2,completed:0,turnIndex:0,touchLevel:intimacyOf(c)||1,touchPreparedId:c.id};
@@ -41,11 +41,11 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   if(buildRound(20).some(c=>bucketOf(c)==='touch'))issues.push('no touch');
   return{issues,total:ALL_CARDS.length,counts,touch:ALL_CARDS.filter(c=>bucketOf(c)==='touch').length};
  });
- assert.deepEqual(result,{issues:[],total:250,counts:{talk:18,play:3,care:9,touch:31},touch:66});
+ assert.deepEqual(result,{issues:[],total:256,counts:{talk:18,play:3,care:9,touch:31},touch:72});
  await p.evaluate(()=>{gameState.touchEnabled=true;gameState.active={mode:'deck',deckId:'closeness',queue:[376,364],pos:0,target:2,completed:0,turnIndex:0,touchLevel:1,touchPreparedId:376};renderCard();showScreen('game-screen');});
  await p.waitForTimeout(500);
  assert.equal(await p.locator('#card-text').isVisible(),true);
  assert.equal(await p.locator('#btn-primary').isVisible(),true);
  await p.screenshot({path:'/workspace/kiss-guess-card-390.png'});
- assert.deepEqual(errors,[]);await b.close();console.log('PASS: 250 unique cards; original non-conversation cards preserved; 61 rendered/completed; 66 touch; 200 rounds with 10/6/3/1; no repeats; all new cards reachable; shared kiss skip cooldown; no-touch mode.');
+ assert.deepEqual(errors,[]);await b.close();console.log('PASS: 256 unique cards; original non-conversation cards preserved; 61 rendered/completed; 72 touch; 200 rounds with 10/6/3/1; no repeats; all new cards reachable; shared kiss skip cooldown; no-touch mode.');
 })().catch(e=>{console.error(e);process.exit(1)});

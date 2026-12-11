@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>על אותו גל — מהדורה זוגית מורחבת (250 קלפים)</title>
+<title>על אותו גל — מהדורה זוגית מורחבת (256 קלפים)</title>
 <meta name="theme-color" content="#13070C">
 <meta name="color-scheme" content="dark">
 <!-- התקנה כאפליקציה. קבצי התמיכה נטענים רק כשהמשחק מתארח בשרת;
@@ -194,7 +194,9 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
 .diagram svg{flex:none;width:calc(var(--deck-px,258) * .287px * var(--fit,1));
   height:calc(var(--deck-px,258) * .202px * var(--fit,1))}
 .diagram figcaption{font-size:11px;color:var(--muted);line-height:1.5}
-.timer{display:flex;align-items:center;gap:11px}
+.timer{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
+.timer-caption{flex-basis:100%;font-size:12px;line-height:1.5;color:var(--gold)}
+.timer-status{display:block;color:var(--muted)}
 .timer-ring{flex:none;width:38px;height:38px}
 .timer-ring circle{fill:none;stroke-width:2;stroke-linecap:round}
 .timer-ring .trk{stroke:rgba(198,164,91,.2)}
@@ -407,7 +409,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="logotype">
             <h1>על אותו גל</h1>
             <div id="wordmark-wave" aria-hidden="true"></div>
-            <p class="sub">250 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
+            <p class="sub">256 קלפים לערב אחד של צחוק,<br>שיחה וקרבה.</p>
           </div>
 
           <div class="fields">
@@ -487,7 +489,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
           <div class="spines" id="deck-spines"></div>
 
           <button class="btn-quiet" id="btn-favorites" onclick="startFavoritesPlay()"><u>המועדפים שלנו · <span id="fav-count">0</span> קלפים</u></button>
-          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 250 קלפים</u></button>
+          <button class="btn-quiet" onclick="startDeckPlay('all')"><u>כל החפיסה · 256 קלפים</u></button>
           <p class="statline" style="justify-content:center;opacity:.75">אפשר לעצור בכל רגע — ההתקדמות נשמרת לבד.</p>
         </div>
       </div>
@@ -544,6 +546,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
                 </figure>
 
                 <div class="timer" id="timer" hidden>
+                  <div class="timer-caption"><span id="timer-duration"></span><span class="timer-status" id="timer-status" role="status" aria-live="polite"></span></div>
                   <svg class="timer-ring" viewBox="0 0 38 38" aria-hidden="true">
                     <circle class="trk" cx="19" cy="19" r="16"></circle>
                     <circle class="arc" id="timer-arc" cx="19" cy="19" r="16" stroke-dasharray="100.53" stroke-dashoffset="0" transform="rotate(-90 19 19)"></circle>
@@ -737,7 +740,7 @@ const DIAGRAM_OVERRIDE = {
 
 function getMassageDiagram(card){
   const meta = CARD_META[card.id] || {};
-  const key = DIAGRAM_OVERRIDE[card.id] || DIAGRAM_BY_GROUP[meta.similarityGroup] || 'shoulders';
+  const key = card.massageDiagram || DIAGRAM_OVERRIDE[card.id] || DIAGRAM_BY_GROUP[meta.similarityGroup] || 'shoulders';
   return MASSAGE_DIAGRAMS[key] || MASSAGE_DIAGRAMS.shoulders;
 }
 
@@ -2917,7 +2920,7 @@ function migrateTouchCatalog(){
   gameState.favoriteCardIds=new Set([...gameState.favoriteCardIds].map(id=>LEGACY_TOUCH_REPLACEMENTS.get(id)||id));
   const a=gameState.active;
   if(!a || !Array.isArray(a.queue))return;
-  if(a.mode==='deck' && a.deckId==='massage')a.deckId='closeness';
+  if(a.mode==='deck' && a.deckId==='massage' && a.queue.some(id=>LEGACY_TOUCH_IDS.has(id)))a.deckId='closeness';
   const prefix=a.queue.slice(0,a.pos),used=new Set(prefix),tail=[];
   const currentChanged=LEGACY_TOUCH_IDS.has(a.queue[a.pos]);
   for(const id of a.queue.slice(a.pos)){
@@ -3260,7 +3263,7 @@ const EXPANSION_CARDS = [
     "deck": "closeness",
     "title": "התור שלי להישען",
     "text": "התור שלי להישען — אחד נשען בנוחות על השני. מי שתומך מחבק ומלטף, ומי שנשען מרשה לעצמו רק לקבל.",
-    "followup": "מחליפים כשמתאים, בלי למדוד זמן שווה.",
+    "followup": "מחליפים כשהטיימר מסמן; אפשר להישאר יותר אם נעים לשניכם.",
     "intimacyLevel": 4,
     "touchActivityGroup": "resting"
   },
@@ -3304,7 +3307,7 @@ const EXPANSION_CARDS = [
     "id": 405,
     "deck": "closeness",
     "title": "חיבוק שלא ממהר",
-    "text": "חיבוק שלא ממהר — התחבקו בלי לקבוע מראש כמה זמן. תנו לחיבוק להשתנות מעט מעצמו: האחיזה, מיקום הראש או מידת ההישענות.",
+    "text": "חיבוק שלא ממהר — התחבקו למשך דקה. תנו לחיבוק להשתנות מעט מעצמו: האחיזה, מיקום הראש או מידת ההישענות.",
     "followup": "כשמתחשק להשתחרר, עשו זאת לאט והישארו קרובים עוד רגע.",
     "intimacyLevel": 4,
     "touchActivityGroup": "close_embrace"
@@ -3563,6 +3566,84 @@ EXPANSION_CARDS.forEach(c=>{
     interaction:'both',isPhysical:touch,isTouchActivity:touch,intimacyLevel:c.intimacyLevel||0,
     similarityGroup:touch?`touch_activity_${c.touchActivityGroup}`:c.connectionGroup?`connection_${c.connectionGroup}`:`expansion_humor_${c.id}`,
     statedDurationSec:null,needsReview:false,replayPolicy:'evergreen'};
+});
+
+/* Short massage cards share the touch quota and automatic progression. */
+const MASSAGE_CARDS = [
+  {
+    "id": 437,
+    "deck": "massage",
+    "title": "כתפיים ועורף",
+    "text": "כתפיים ועורף — אחד יושב בנוחות. השני מעסה בעדינות את שרירי הכתפיים והעורף, בתנועות איטיות ובלחץ שהמקבל מכוון.",
+    "followup": "בסיום התור הניחו את הידיים לרגע על הכתפיים, ואז החליפו תפקידים.",
+    "intimacyLevel": 2,
+    "massageDiagram": "shoulders",
+    "touchActivityGroup": "massage_shoulders"
+  },
+  {
+    "id": 438,
+    "deck": "massage",
+    "title": "מסג׳ לאורך הגב",
+    "text": "מסג׳ לאורך הגב — המקבל בוחר תנוחה נוחה. השני מעסה את שרירי הגב בתנועות רחבות, משני צידי עמוד השדרה, בלחץ נעים.",
+    "followup": "בסיום התור עברו לליטוף ארוך לאורך הגב, ואז החליפו תפקידים.",
+    "intimacyLevel": 2,
+    "massageDiagram": "back",
+    "touchActivityGroup": "massage_back"
+  },
+  {
+    "id": 439,
+    "deck": "massage",
+    "title": "כפות ידיים ואמות",
+    "text": "כפות ידיים ואמות — אחד נותן את ידיו בנחת. השני מעסה את כפות הידיים והאמות, ועובר ביניהן בקצב שהמקבל אוהב.",
+    "followup": "סיימו באחיזה שקטה של שתי הידיים, ואז החליפו תפקידים.",
+    "intimacyLevel": 1,
+    "massageDiagram": "hand",
+    "touchActivityGroup": "massage_hand"
+  },
+  {
+    "id": 440,
+    "deck": "massage",
+    "title": "רגליים וירכיים",
+    "text": "רגליים וירכיים — המקבל בוחר היכן ירצה מסג׳: כפות הרגליים, השוקיים או שרירי הירכיים. השני מעסה את האזור שנבחר בלחץ שהמקבל מכוון.",
+    "followup": "אפשר להישאר באותו אזור לכל אורך התור. בסיומו החליפו תפקידים, והמקבל החדש בוחר בעצמו.",
+    "intimacyLevel": 3,
+    "massageDiagram": "frontthigh",
+    "touchActivityGroup": "massage_frontthigh"
+  },
+  {
+    "id": 441,
+    "deck": "massage",
+    "title": "גב תחתון ומנוחה",
+    "text": "גב תחתון ומנוחה — המקבל בוחר מסג׳ בגב התחתון, ומכוון אם להישאר שם, לעלות מעט או לרדת מעט. השני מעסה בעדינות, בתנועות רחבות ובלחץ שהמקבל מכוון.",
+    "followup": "אחרי 60 שניות השאירו יד במנוחה במקום שנבחר, ואז החליפו תפקידים.",
+    "intimacyLevel": 3,
+    "massageDiagram": "pelvis",
+    "touchActivityGroup": "massage_pelvis"
+  },
+  {
+    "id": 442,
+    "deck": "massage",
+    "title": "פלג גוף עליון",
+    "text": "פלג גוף עליון — המקבל בוחר אזור בפלג הגוף העליון שבו נעים לו לקבל מסג׳. השני משתמש במגע רחב ורך, בלי לחץ עמוק, לפי ההכוונה של המקבל.",
+    "followup": "האטו לקראת סיום התור, תנו למגע לנוח, ואז החליפו תפקידים.",
+    "intimacyLevel": 3,
+    "massageDiagram": "front",
+    "touchActivityGroup": "massage_front"
+  }
+];
+MASSAGE_CARDS.forEach(c=>{
+  ALL_CARDS.push(c);CARD_FOLLOWUPS[c.id]=c.followup;
+  CARD_META[c.id]={type:'activity',interaction:'both',isPhysical:true,isTouchActivity:true,
+    intimacyLevel:c.intimacyLevel,similarityGroup:c.touchActivityGroup,statedDurationSec:120,
+    needsReview:false,replayPolicy:'evergreen'};
+});
+/* Timings are explicit; the text of the activity is not parsed to infer a clock. */
+const TWO_TURN_TOUCH_IDS=new Set([376,377,378,379,381,382,384,393,396,398,400,401,402]);
+ALL_CARDS.filter(c=>CARD_META[c.id].isTouchActivity).forEach(c=>{
+  const meta=CARD_META[c.id];
+  meta.timerTurns=(c.deck==='massage'||TWO_TURN_TOUCH_IDS.has(c.id))?2:1;
+  const turnSeconds=c.deck==='massage'?60:meta.timerTurns===2?30:({1:30,2:45,3:60,4:60}[c.intimacyLevel]||30);
+  meta.statedDurationSec=Math.max(meta.statedDurationSec||0,turnSeconds*meta.timerTurns);
 });
 
 const CONNECTION_CARD_IDS=new Set([8,16,20,22,24,27,35,37,38,43,44,47,49,50,51,52,57,62,66,67,68,71,72,74,
@@ -4296,50 +4377,67 @@ function updateFavoritesBadge(){
 }
 
 /* --- טיימר: מקור יחיד הוא statedDurationSec --------------------------- */
-let cardTimer = { intervalId:null, initialSeconds:0, remainingSeconds:0, running:false };
+let cardTimer = { intervalId:null, initialSeconds:0, remainingSeconds:0, running:false, turns:1, phase:0, deadline:0 };
 const RING_LEN = 100.53;
 
 function formatSeconds(sec){
   const m = Math.floor(sec/60), s = sec % 60;
-  return m > 0 ? `${m}:${String(s).padStart(2,'0')}` : `0:${String(s).padStart(2,'0')}`;
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+function timerPhase(){
+  const each=cardTimer.initialSeconds/cardTimer.turns;
+  return each>0?Math.min(cardTimer.turns-1,Math.floor((cardTimer.initialSeconds-cardTimer.remainingSeconds)/each)):0;
 }
 function paintRing(){
-  const frac = cardTimer.initialSeconds > 0 ? cardTimer.remainingSeconds / cardTimer.initialSeconds : 0;
-  document.getElementById('timer-arc').setAttribute('stroke-dashoffset', String(RING_LEN * (1 - frac)));
-  document.getElementById('timer-text').textContent = formatSeconds(cardTimer.remainingSeconds);
+  const each=cardTimer.initialSeconds/cardTimer.turns;
+  const phase=timerPhase();
+  const left=Math.max(0,cardTimer.remainingSeconds-(cardTimer.turns-1-phase)*each);
+  const frac=each>0?left/each:0;
+  document.getElementById('timer-arc').setAttribute('stroke-dashoffset', String(RING_LEN*(1-frac)));
+  document.getElementById('timer-text').textContent=formatSeconds(left);
 }
+function timerStatus(text){document.getElementById('timer-status').textContent=text;}
 function stopTimerInterval(){
-  if (cardTimer.intervalId){ clearInterval(cardTimer.intervalId); cardTimer.intervalId = null; }
-  cardTimer.running = false;
-  const b = document.getElementById('timer-btn');
-  if (b && cardTimer.initialSeconds && cardTimer.remainingSeconds > 0 && b.textContent === 'השהיה') b.textContent = 'המשך';
+  if(cardTimer.intervalId){clearInterval(cardTimer.intervalId);cardTimer.intervalId=null;}
+  cardTimer.running=false;
+  const b=document.getElementById('timer-btn');
+  if(b&&cardTimer.initialSeconds&&cardTimer.remainingSeconds>0&&b.textContent==='השהיה')b.textContent='המשך';
 }
-function setupCardTimer(seconds){
+function setupCardTimer(seconds,turns=1){
   stopTimerInterval();
-  const box = document.getElementById('timer');
-  if (!seconds || seconds <= 0){ box.hidden = true; cardTimer.initialSeconds = 0; return; }
-  cardTimer.initialSeconds = seconds; cardTimer.remainingSeconds = seconds;
-  box.hidden = false;
-  document.getElementById('timer-btn').textContent = 'הפעלת הטיימר';
+  cardTimer.initialSeconds=seconds||0;cardTimer.remainingSeconds=seconds||0;
+  cardTimer.turns=turns;cardTimer.phase=0;cardTimer.deadline=0;
+  const box=document.getElementById('timer');box.hidden=!seconds;
+  if(!seconds)return;
+  const each=seconds/turns;
+  document.getElementById('timer-duration').textContent=turns===2
+    ?`${each} שניות לכל אחד · ${seconds} שניות בסך הכול`
+    :`${seconds} שניות יחד`;
+  timerStatus(turns===2?'תור ראשון · ההחלפה תסומן אוטומטית':'מתחילים אחרי שקוראים ומתמקמים');
+  document.getElementById('timer-btn').textContent='הפעלת הטיימר';paintRing();
+}
+function tickCardTimer(){
+  if(!cardTimer.running)return;
+  cardTimer.remainingSeconds=Math.max(0,Math.ceil((cardTimer.deadline-Date.now())/1000));
+  const phase=timerPhase();
+  if(cardTimer.remainingSeconds<=0){
+    stopTimerInterval();timerStatus('הזמן הסתיים · אפשר להישאר עוד');
+    document.getElementById('timer-btn').textContent='הפעלה שוב';playTimerBell();
+  }else if(phase!==cardTimer.phase){
+    cardTimer.phase=phase;timerStatus('מחליפים תפקידים · תור שני');playTimerBell();
+  }
   paintRing();
 }
 function toggleCardTimer(){
-  if (cardTimer.running){ stopTimerInterval(); document.getElementById('timer-btn').textContent = 'המשך'; return; }
-  if (cardTimer.remainingSeconds <= 0) cardTimer.remainingSeconds = cardTimer.initialSeconds;
-  cardTimer.running = true;
-  document.getElementById('timer-btn').textContent = 'השהיה';
-  paintRing();
-  cardTimer.intervalId = setInterval(()=>{
-    cardTimer.remainingSeconds -= 1;
-    paintRing();
-    if (cardTimer.remainingSeconds <= 0){
-      stopTimerInterval();
-      document.getElementById('timer-btn').textContent = 'הפעלה שוב';
-      playTimerBell();                        // רק מצלצל; לא מעביר קלף
-    }
-  }, 1000);
+  if(cardTimer.running){tickCardTimer();stopTimerInterval();return;}
+  if(!cardTimer.initialSeconds)return;
+  if(cardTimer.remainingSeconds<=0)setupCardTimer(cardTimer.initialSeconds,cardTimer.turns);
+  cardTimer.running=true;cardTimer.deadline=Date.now()+cardTimer.remainingSeconds*1000;
+  document.getElementById('timer-btn').textContent='השהיה';
+  timerStatus(cardTimer.turns===2?(timerPhase()===0?'תור ראשון':'תור שני'):'זמן למגע');
+  paintRing();cardTimer.intervalId=setInterval(tickCardTimer,250);
 }
-function resetCardTimer(){ setupCardTimer(cardTimer.initialSeconds); }
+function resetCardTimer(){setupCardTimer(cardTimer.initialSeconds,cardTimer.turns);}
 
 /* --- שמירה ושחזור ------------------------------------------------------ */
 function persist(){
@@ -4629,7 +4727,7 @@ function renderCard(){
     dgBox.hidden = false;
   } else dgBox.hidden = true;
 
-  setupCardTimer(meta.statedDurationSec || 0);   // מקור יחיד — בלי ניתוח טקסט
+  setupCardTimer(meta.statedDurationSec || 0,meta.timerTurns || 1);   // מקור יחיד — בלי ניתוח טקסט
 
   renderCardContinuation(card);
   const el = document.getElementById('card');

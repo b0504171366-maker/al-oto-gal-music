@@ -18,7 +18,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
    if(meta.interaction==='guess_reveal' && !gameState.cardStatus[card.id])problems.push('guess lost');
   }
   return{problems,count:ALL_CARDS.filter(c=>!c.journey).length};
- });assert.deepEqual(coverage,{problems:[],count:248});
+ });assert.deepEqual(coverage,{problems:[],count:254});
  const sequence=await page.evaluate(()=>{
   gameState.cardStatus={};gameState.active={mode:'deck',deckId:'closeness',queue:[353,344,336,329,306],pos:0,target:5,completed:0,turnIndex:0,touchLevel:1};
   const levels=[];for(let i=0;i<4;i++){renderCard();levels.push(intimacyOf(currentCard()));primaryAction();}
@@ -47,5 +47,5 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   assert.equal(await page.locator('#continuation-panel').isVisible(),false);
   assert.equal(await page.locator('#card-text').textContent(),await page.evaluate(()=>combinedCardText(currentCard())));
  }
- assert.deepEqual(errors,[]);await b.close();console.log('PASS: 248 combined cards; one-click completion; turns and touch progression; legacy resume; skip without advancement; secret reveal; phone/tablet.');
+ assert.deepEqual(errors,[]);await b.close();console.log('PASS: 254 combined cards; one-click completion; turns and touch progression; legacy resume; skip without advancement; secret reveal; phone/tablet.');
 })().catch(e=>{console.error(e);process.exit(1)});
