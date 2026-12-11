@@ -2,11 +2,11 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
 (async()=>{
  const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
  const p=await b.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});const errors=[];p.on('pageerror',e=>errors.push(e.message));
- // The expansion must preserve every previously active card and its continuation verbatim.
+ // Later editorial revisions may change conversation cards; other original cards stay verbatim.
  const base=await b.newPage({serviceWorkers:'block'});
  await base.route('**/baseline.html',route=>route.fulfill({contentType:'text/html',body:execFileSync('git',['show','0c25563:index.html'],{encoding:'utf8'})}));
  await base.goto('http://localhost:3000/baseline.html');
- const original=await base.evaluate(()=>ALL_CARDS.map(c=>({id:c.id,text:c.text,followup:CARD_FOLLOWUPS[c.id]})));await base.close();
+ const original=await base.evaluate(()=>ALL_CARDS.filter(c=>bucketOf(c)!=="talk").map(c=>({id:c.id,text:c.text,followup:CARD_FOLLOWUPS[c.id]})));await base.close();
  await p.goto('http://localhost:3000');
  assert.deepEqual(await p.evaluate(ids=>ids.map(id=>{const c=cardById(id);return{id,text:c.text,followup:CARD_FOLLOWUPS[id]};}),original.map(c=>c.id)),original);
  const result=await p.evaluate(()=>{
@@ -47,5 +47,5 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  assert.equal(await p.locator('#card-text').isVisible(),true);
  assert.equal(await p.locator('#btn-primary').isVisible(),true);
  await p.screenshot({path:'/workspace/kiss-guess-card-390.png'});
- assert.deepEqual(errors,[]);await b.close();console.log('PASS: 250 unique cards; 189 preserved; 61 rendered/completed; 66 touch; 200 rounds with 10/6/3/1; no repeats; all new cards reachable; shared kiss skip cooldown; no-touch mode.');
+ assert.deepEqual(errors,[]);await b.close();console.log('PASS: 250 unique cards; original non-conversation cards preserved; 61 rendered/completed; 66 touch; 200 rounds with 10/6/3/1; no repeats; all new cards reachable; shared kiss skip cooldown; no-touch mode.');
 })().catch(e=>{console.error(e);process.exit(1)});
