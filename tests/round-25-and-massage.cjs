@@ -12,7 +12,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
     const counts=['touch','talk','care','play'].map(k=>cards.filter(c=>bucketOf(c)===k).length);
     if(JSON.stringify(counts)!==JSON.stringify(expected)||new Set(cards.map(c=>c.id)).size!==size)issues.push('quota '+mood+'/'+size);
     if(cards.filter(c=>c.deck==='massage').length<2)issues.push('reservation');
-    if(mood==='balanced'&&size===25){const topics={};cards.filter(c=>bucketOf(c)==='talk').forEach(c=>{const k=connectionIntent(c);if(k)topics[k]=(topics[k]||0)+1;});if(Object.values(topics).some(n=>n>2))issues.push('repeated topic');}
+    if(mood==='balanced'&&size===25){const topics={};cards.filter(c=>bucketOf(c)==='talk').forEach(c=>{const k=connectionIntent(c);if(k)topics[k]=(topics[k]||0)+1;});if(Object.values(topics).some(n=>n>2))issues.push('repeated topic');const actions=cards.filter(c=>bucketOf(c)==='care').map(careActionOf);if(new Set(actions).size!==4)issues.push('repeated gesture action');}
     gameState.active={mode:'mixed',deckId:'all',queue:cards.map(c=>c.id),pos:0,target:size,completed:0,turnIndex:0};
     let massages=0,steps=0;
     while(gameState.active&&steps++<size+1){renderCard();if(currentCard().deck==='massage')massages++;completeCard();}

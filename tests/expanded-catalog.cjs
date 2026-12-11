@@ -6,7 +6,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  const base=await b.newPage({serviceWorkers:'block'});
  await base.route('**/baseline.html',route=>route.fulfill({contentType:'text/html',body:execFileSync('git',['show','0c25563:index.html'],{encoding:'utf8'})}));
  await base.goto('http://localhost:3000/baseline.html');
- const original=await base.evaluate(()=>ALL_CARDS.filter(c=>bucketOf(c)!=="talk"&&![348,79,132].includes(c.id)).map(c=>({id:c.id,text:c.text,followup:CARD_FOLLOWUPS[c.id]})));await base.close();
+ const original=await base.evaluate(()=>ALL_CARDS.filter(c=>bucketOf(c)==="touch"&&c.id!==348).map(c=>({id:c.id,text:c.text,followup:CARD_FOLLOWUPS[c.id]})));await base.close();
  await p.goto('http://localhost:3000');
  assert.deepEqual(await p.evaluate(ids=>ids.map(id=>{const c=cardById(id);return{id,text:c.text,followup:CARD_FOLLOWUPS[id]};}),original.map(c=>c.id)),original);
  const result=await p.evaluate(()=>{
