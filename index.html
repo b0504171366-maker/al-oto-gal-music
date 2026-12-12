@@ -3885,7 +3885,9 @@ function renderPairFlow(card){
     document.getElementById('turn-line').textContent='מתמקמים לפני המשך המגע';
     stopTimerInterval();document.getElementById('timer').hidden=true;
     document.getElementById('diagram').hidden=true;
-    document.getElementById('card-text').textContent=(pending.switchRoles?'הגיע הזמן להחליף מקומות ותפקידים.':'עוברים יחד לתנוחה הבאה, באותם תפקידים.')+'\n\n'+pairPlaces(pending.position,pending.giver)+'\n\n'+'נתינת המגע: '+pairName(pending.giver)+'.\nקבלת המגע והכוונה: '+pairName(1-pending.giver)+'. לחצו אחרי שהתמקמתם.';
+    const samePlaces=pairCompatible(card,f.position)&&f.position.orientation!=='behind'&&pending.position.orientation!=='behind';
+    const transition=pending.switchRoles?(samePlaces?'מחליפים תפקידי נתינה וקבלה, בלי להחליף מקומות.':'הגיע הזמן להחליף מקומות ותפקידים.'):'עוברים יחד לתנוחה הבאה, באותם תפקידים.';
+    document.getElementById('card-text').textContent=transition+'\n\n'+pairPlaces(pending.position,pending.giver)+'\n\n'+'נתינת המגע: '+pairName(pending.giver)+'.\nקבלת המגע והכוונה: '+pairName(1-pending.giver)+'. לחצו אחרי שהתמקמתם.';
     document.getElementById('btn-primary').textContent='התמקמנו, מתחילים';
     document.getElementById('badge-right').textContent='מתמקמים';document.getElementById('btn-defer').textContent='לא עכשיו · קלף אחר';
   }
