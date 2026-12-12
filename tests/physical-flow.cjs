@@ -27,7 +27,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   const total={before:{changes:0,up:0},after:{changes:0,up:0}},issues=[];
   for(const {queue,played}of rounds){
    gameState.cardStatus={};gameState.active={mode:'mixed',deckId:'all',queue:[...queue],pos:0,target:25,completed:0,turnIndex:0};const now=[];
-   while(gameState.active){renderCard();now.push(currentCard().id);completeCard();}
+   while(gameState.active){renderCard();if(gameState.active.pairFlow?.pending){acceptPairTransition();continue;}now.push(currentCard().id);completeCard();}
    if(!now.some(id=>matchesPhysicalGoal(cardById(id),'behind')))issues.push('no behind stage');
    if(!now.some(id=>matchesPhysicalGoal(cardById(id),'lying')))issues.push('no lying stage');
    if(now.length!==25||new Set(now).size!==25||now.filter(id=>cardById(id).deck==='massage').length<2)issues.push('quota');

@@ -15,7 +15,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
     if(mood==='balanced'&&size===25){const topics={};cards.filter(c=>bucketOf(c)==='talk').forEach(c=>{const k=connectionIntent(c);if(k)topics[k]=(topics[k]||0)+1;});if(Object.values(topics).some(n=>n>2))issues.push('repeated topic');const actions=cards.filter(c=>bucketOf(c)==='care').map(careActionOf);if(new Set(actions).size!==4)issues.push('repeated gesture action');}
     gameState.active={mode:'mixed',deckId:'all',queue:cards.map(c=>c.id),pos:0,target:size,completed:0,turnIndex:0};
     let massages=0,steps=0;
-    while(gameState.active&&steps++<size+1){renderCard();if(currentCard().deck==='massage')massages++;completeCard();}
+    let interactions=0;while(gameState.active&&interactions++<size*3){renderCard();if(gameState.active.pairFlow?.pending){acceptPairTransition();continue;}steps++;if(currentCard().deck==='massage')massages++;completeCard();}
     if(massages<2||steps!==size)issues.push('runtime massage loss '+mood+'/'+size);
    }
   }

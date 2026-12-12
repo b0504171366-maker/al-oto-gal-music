@@ -30,7 +30,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   flyCard=(cls,done)=>{gameState.isAnimatingCard=false;done();};
   const levels=[],targets=[],massages=[];
   while(gameState.active){
-    renderCard();const a=gameState.active,c=currentCard();
+    renderCard();if(gameState.active.pairFlow?.pending){acceptPairTransition();continue;}const a=gameState.active,c=currentCard();
     if(CARD_META[c.id].isTouchActivity){levels.push(intimacyOf(c));targets.push(touchLevel());massages.push(c.deck==='massage');}
     a.followupActive=true;completeCard();
   }

@@ -27,7 +27,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  assert.equal(await p.evaluate(()=>gameState.active.skippedGroups.touch_activity_upper_touch),expiry);
  const distance=await p.evaluate(()=>{
   flyCard=(cls,done)=>{gameState.isAnimatingCard=false;done();};const groups=[];
-  for(let i=0;i<3;i++){renderCard();groups.push(roundSimilarity(currentCard()));gameState.active.followupActive=true;completeCard();}
+  for(let i=0;i<3;i++){renderCard();if(gameState.active.pairFlow?.pending)acceptPairTransition();groups.push(roundSimilarity(currentCard()));gameState.active.followupActive=true;completeCard();}
   return{groups,cooling:isRoundCooling(cardById(334)),step:selectionStep()};
  });assert.equal(distance.groups.includes('touch_activity_upper_touch'),false);assert.equal(distance.cooling,false);assert.equal(distance.step,4);
  // A cooled card already in a tiny queue gets replaced from the pool when possible.

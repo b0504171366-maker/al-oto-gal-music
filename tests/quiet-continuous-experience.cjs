@@ -8,10 +8,11 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   return true;
  });assert.equal(onsite,true);
  await p.evaluate(()=>{let seed=20261208;Math.random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};startRound(20,'mixed','all');});
- let primaryClicks=0,guessActions=0;
+ let primaryClicks=0,guessActions=0,transitionClicks=0;
  while(await p.locator('#game-screen').evaluate(e=>e.classList.contains('active'))){
   await p.waitForFunction(()=>!gameState.isAnimatingCard);
   if(!await p.evaluate(()=>!!gameState.active))break;
+  if(await p.evaluate(()=>!!gameState.active.pairFlow?.pending)){await p.locator('#btn-primary').click();transitionClicks++;continue;}
   if(await p.locator('#guess-options').isVisible()){await p.locator('#guess-options button').first().click();guessActions++;continue;}
   if(await p.locator('#guess-input').isVisible())await p.locator('#guess-input').fill('ניחוש');
   if(await p.locator('#guess-btn').isVisible()){await p.locator('#guess-btn').click();guessActions++;continue;}

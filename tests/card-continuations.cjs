@@ -21,7 +21,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  });assert.deepEqual(coverage,{problems:[],count:254});
  const sequence=await page.evaluate(()=>{
   gameState.cardStatus={};gameState.active={mode:'deck',deckId:'closeness',queue:[353,344,336,329,306],pos:0,target:5,completed:0,turnIndex:0,touchLevel:1};
-  const levels=[];for(let i=0;i<4;i++){renderCard();levels.push(intimacyOf(currentCard()));primaryAction();}
+  const levels=[];for(let i=0;i<4;i++){renderCard();if(gameState.active.pairFlow?.pending)primaryAction();levels.push(intimacyOf(currentCard()));primaryAction();}
   return{levels,level:touchLevel(),completed:gameState.active.completed};
  });assert.deepEqual(sequence,{levels:[1,2,3,4],level:4,completed:4});
  // Legacy saves on a former follow-up screen resume as one complete card, without counting twice.

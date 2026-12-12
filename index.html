@@ -194,6 +194,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
 .diagram svg{flex:none;width:calc(var(--deck-px,258) * .287px * var(--fit,1));
   height:calc(var(--deck-px,258) * .202px * var(--fit,1))}
 .diagram figcaption{font-size:11px;color:var(--muted);line-height:1.5}
+.pair-flow{white-space:pre-line;font-size:12px;line-height:1.6;color:var(--gold);border-top:1px solid var(--hair);padding-top:8px}
 .timer{display:flex;align-items:center;gap:11px;flex-wrap:wrap}
 .timer-caption{flex-basis:100%;font-size:12px;line-height:1.5;color:var(--gold)}
 .timer-status{display:block;color:var(--muted)}
@@ -537,6 +538,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;line-height:1.2;text-
                   <div id="actual-answer-options" class="answer-options" hidden></div>
                   <textarea id="actual-answer" class="guess-input" rows="1" maxlength="140" oninput="gameState.active.actualAnswer=this.value;persist()"></textarea>
                 </div>
+                <div id="pair-flow" class="pair-flow" hidden></div>
                 <div id="continuation-panel" hidden></div>
                 <div id="touch-progression" hidden></div>
                 <div id="journey-choices" class="journey-choices" hidden></div>
@@ -2623,7 +2625,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 329,
     "sourceNumber": 1,
     "deck": "closeness",
-    "text": "עצמו עיניים. בן/בת הזוג מעביר מגע איטי וחם על כף היד, הצוואר והכתף.",
+    "text": "מקבל המגע עוצם עיניים. נותן המגע מעביר מגע איטי וחם על כף היד, הצוואר והכתף.",
     "followup": "נשאר בכל מקום שהנשימה שלכם משתנה.",
     "intimacyLevel": 1
   },
@@ -2631,7 +2633,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 330,
     "sourceNumber": 2,
     "deck": "closeness",
-    "text": "החליקו יד לאט מאוד לאורך הזרוע הפנימית, מהכתף עד פרק כף היד ובחזרה.",
+    "text": "נותן המגע: החליקו יד לאט מאוד לאורך הזרוע הפנימית, מהכתף עד פרק כף היד ובחזרה.",
     "followup": "בלחץ שמתאים לנשימה שלהם.",
     "intimacyLevel": 1
   },
@@ -2639,7 +2641,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 331,
     "sourceNumber": 3,
     "deck": "closeness",
-    "text": "נשקו את החלק הפנימי של פרק כף היד ועלו לאט לאורך האמה.",
+    "text": "נותן המגע: נשקו את החלק הפנימי של פרק כף היד ועלו לאט לאורך האמה.",
     "followup": "עם נשיקות ארוכות יותר בכל נקודה.",
     "intimacyLevel": 1
   },
@@ -2647,7 +2649,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 332,
     "sourceNumber": 4,
     "deck": "closeness",
-    "text": "קרבו את השפתיים ממש קרוב לצוואר או לכתף, תנו לחום הנשימה לגעת.",
+    "text": "נותן המגע: קרבו את השפתיים ממש קרוב לצוואר או לכתף, תנו לחום הנשימה לגעת.",
     "followup": "ואז עברו למגע איטי של השפתיים והאצבעות.",
     "intimacyLevel": 1
   },
@@ -2663,7 +2665,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 334,
     "sourceNumber": 6,
     "deck": "closeness",
-    "text": "העבירו יד מלטפת ארוכה על הכתף, העורף וצד הצוואר.",
+    "text": "נותן המגע: העבירו יד מלטפת ארוכה על הכתף, העורף וצד הצוואר.",
     "followup": "בלי להפסיק.",
     "intimacyLevel": 1
   },
@@ -2671,7 +2673,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 335,
     "sourceNumber": 7,
     "deck": "closeness",
-    "text": "עצמו עיניים ותנו לבן/בת הזוג להוביל מגע חם ואיטי על הידיים, הזרועות והכתפיים.",
+    "text": "מקבל המגע עוצם עיניים. נותן המגע מוביל מגע חם ואיטי על הידיים, הזרועות והכתפיים.",
     "followup": "איך שהוא רוצה.",
     "intimacyLevel": 1
   },
@@ -2679,7 +2681,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 336,
     "sourceNumber": 8,
     "deck": "closeness",
-    "text": "עצמו עיניים. בן/בת הזוג מניח יד על המותן ומחליק אותה לאט על הגב התחתון וצד הגוף.",
+    "text": "מקבל המגע עוצם עיניים. נותן המגע מניח יד על המותן ומחליק אותה לאט על הגב התחתון וצד הגוף.",
     "followup": "בלחץ חם.",
     "intimacyLevel": 2
   },
@@ -2687,7 +2689,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 337,
     "sourceNumber": 9,
     "deck": "closeness",
-    "text": "שבו אחד מאחורי השני. מי שמאחור מלטף לאט וברציפות מהכתף לאורך צד הגוף עד המותן.",
+    "text": "נותן המגע: שבו אחד מאחורי השני. מי שמאחור מלטף לאט וברציפות מהכתף לאורך צד הגוף עד המותן.",
     "followup": "והשני לוחש «עוד» או «עצור».",
     "intimacyLevel": 2
   },
@@ -2695,7 +2697,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 338,
     "sourceNumber": 10,
     "deck": "closeness",
-    "text": "עטפו מאחור, הצמידו גוף אל גוף חזק, לחשו באוזן מה הכי מושך אתכם עכשיו.",
+    "text": "נותן המגע: עטפו מאחור, הצמידו גוף אל גוף חזק, לחשו באוזן מה הכי מושך אתכם עכשיו.",
     "followup": "והמשיכו ללטף את המותן וצד הגוף.",
     "intimacyLevel": 2
   },
@@ -2703,7 +2705,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 339,
     "sourceNumber": 11,
     "deck": "closeness",
-    "text": "העבירו יד מלטפת ארוכה ואיטית לאורך כל הגב.",
+    "text": "נותן המגע: העבירו יד מלטפת ארוכה ואיטית לאורך כל הגב.",
     "followup": "מהכתפיים עד המותן התחתון.",
     "intimacyLevel": 2
   },
@@ -2711,7 +2713,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 340,
     "sourceNumber": 12,
     "deck": "closeness",
-    "text": "משכו את בן/בת הזוג אליכם מהמותניים, הצמידו גוף אל גוף.",
+    "text": "נותן המגע: משכו את בן/בת הזוג אליכם מהמותניים, הצמידו גוף אל גוף.",
     "followup": "והישארו ככה עם נשיקות איטיות על הצוואר והאוזן.",
     "intimacyLevel": 2
   },
@@ -2719,7 +2721,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 341,
     "sourceNumber": 13,
     "deck": "closeness",
-    "text": "גב אל חזה: מי שמאחור מלטף לאט את הזרועות, הכתפיים, צד הצוואר והמותן.",
+    "text": "נותן המגע: גב אל חזה: מי שמאחור מלטף לאט את הזרועות, הכתפיים, צד הצוואר והמותן.",
     "followup": "בזמן שאתם נושמים יחד.",
     "intimacyLevel": 2
   },
@@ -2727,7 +2729,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 342,
     "sourceNumber": 14,
     "deck": "closeness",
-    "text": "עצמו עיניים. בן/בת הזוג מוביל את היד שלכם למקום שהוא רוצה שייגעו בו.",
+    "text": "עצמו עיניים. מקבל המגע מוביל את ידו של נותן המגע למקום שבו הוא רוצה לקבל מגע.",
     "followup": "ונשארים שם עם מגע חם.",
     "intimacyLevel": 2
   },
@@ -2735,7 +2737,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 343,
     "sourceNumber": 15,
     "deck": "closeness",
-    "text": "כתבו עם האצבע מילה של תשוקה על הגב או העורף, לאט מאוד.",
+    "text": "נותן המגע: כתבו עם האצבע מילה של תשוקה על הגב או העורף, לאט מאוד.",
     "followup": "ואז חזרו על אותה מילה עם הנשיקות.",
     "intimacyLevel": 2
   },
@@ -2743,7 +2745,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 344,
     "sourceNumber": 16,
     "deck": "closeness",
-    "text": "עצמו עיניים. בן/בת הזוג מחליק יד מהמותן לאט כלפי מטה על הירך.",
+    "text": "מקבל המגע עוצם עיניים. נותן המגע מחליק יד מהמותן לאט כלפי מטה על הירך.",
     "followup": "בזמן שהוא נושק לצוואר ולאוזן.",
     "intimacyLevel": 3
   },
@@ -2751,7 +2753,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 345,
     "sourceNumber": 17,
     "deck": "closeness",
-    "text": "שכבו על הצד צמודים. העבירו יד מהירך העליונה לאט מעלה.",
+    "text": "נותן המגע: שכבו על הצד צמודים. העבירו יד מהירך העליונה לאט מעלה.",
     "followup": "והמשיכו כל עוד הגוף שלהם נצמד אליכם.",
     "intimacyLevel": 3
   },
@@ -2759,7 +2761,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 346,
     "sourceNumber": 18,
     "deck": "closeness",
-    "text": "הצמידו גוף אל גוף חזק. מי שמוביל מלטף לאט וברציפות.",
+    "text": "הצמידו גוף אל גוף חזק. נותן המגע מלטף לאט וברציפות.",
     "followup": "והשני סוגר עיניים ולוחש «יותר לאט» או «עוד».",
     "intimacyLevel": 3
   },
@@ -2767,7 +2769,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 347,
     "sourceNumber": 19,
     "deck": "closeness",
-    "text": "נשיקות איטיות וארוכות שמתחילות בפרק כף היד.",
+    "text": "נותן המגע: נשיקות איטיות וארוכות שמתחילות בפרק כף היד.",
     "followup": "עולות לכתף, לצוואר ולאוזן.",
     "intimacyLevel": 3
   },
@@ -2775,7 +2777,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 348,
     "sourceNumber": 20,
     "deck": "closeness",
-    "text": "עמדו קרובים, הניחו יד בעדינות על העורף ויד על המותן, והתנועעו יחד לאט במשך דקה.",
+    "text": "נותן המגע: עמדו קרובים, הניחו יד בעדינות על העורף ויד על המותן, והתנועעו יחד לאט במשך דקה.",
     "followup": "אחד מוביל והשני מצטרף, בלי למשוך או להפעיל לחץ.",
     "intimacyLevel": 3
   },
@@ -2791,7 +2793,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 350,
     "sourceNumber": 22,
     "deck": "closeness",
-    "text": "עצמו עיניים. בן/בת הזוג חוקר במגע איטי וחם איפה הגוף שלכם מגיב הכי חזק — כתף, מותן, ירך.",
+    "text": "מקבל המגע עוצם עיניים. נותן המגע חוקר במגע איטי וחם איפה הגוף שלכם מגיב הכי חזק — כתף, מותן, ירך.",
     "followup": "ונשאר שם.",
     "intimacyLevel": 3
   },
@@ -2799,7 +2801,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 351,
     "sourceNumber": 23,
     "deck": "closeness",
-    "text": "שכבו אחד מאחורי השני צמודים. יד על המותן והירך, נשיקות על הצוואר.",
+    "text": "נותן המגע: שכבו אחד מאחורי השני צמודים. יד על המותן והירך, נשיקות על הצוואר.",
     "followup": "והשני לוחש «עוד» או «עצור».",
     "intimacyLevel": 3
   },
@@ -2807,7 +2809,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 352,
     "sourceNumber": 24,
     "deck": "closeness",
-    "text": "העבירו יד מלטפת ארוכה לאורך צד הגוף מהכתף עד המותן ומטה על הירך.",
+    "text": "נותן המגע: העבירו יד מלטפת ארוכה לאורך צד הגוף מהכתף עד המותן ומטה על הירך.",
     "followup": "לאט וברציפות.",
     "intimacyLevel": 3
   },
@@ -2815,7 +2817,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 353,
     "sourceNumber": 25,
     "deck": "closeness",
-    "text": "עצמו עיניים. בן/בת הזוג מעביר יד חמה ואיטית על העור בזמן שהוא נושק לצוואר ולאוזן.",
+    "text": "מקבל המגע עוצם עיניים. נותן המגע מעביר יד חמה ואיטית על העור בזמן שהוא נושק לצוואר ולאוזן.",
     "followup": "ונשאר במקומות שהגוף מגיב.",
     "intimacyLevel": 4
   },
@@ -2823,7 +2825,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 354,
     "sourceNumber": 26,
     "deck": "closeness",
-    "text": "שאלו בקול רך ונמוך: «מה אתה רוצה שאעשה עכשיו?»",
+    "text": "נותן המגע: שאלו בקול רך ונמוך: «מה אתה רוצה שאעשה עכשיו?»",
     "followup": "ואז בצעו את זה לאט וקרוב.",
     "intimacyLevel": 4
   },
@@ -2831,7 +2833,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 355,
     "sourceNumber": 27,
     "deck": "closeness",
-    "text": "שכבו אחד מאחורי השני צמודים מאוד. יד אחת על המותן, השנייה מלטפת את הירך לאט.",
+    "text": "נותן המגע: שכבו אחד מאחורי השני צמודים מאוד. יד אחת על המותן, השנייה מלטפת את הירך לאט.",
     "followup": "השני סוגר עיניים ולוחש «עוד» או «עצור».",
     "intimacyLevel": 4
   },
@@ -2839,7 +2841,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 356,
     "sourceNumber": 28,
     "deck": "closeness",
-    "text": "לחשו משפט אחד של תשוקה באוזן.",
+    "text": "נותן המגע: לחשו משפט אחד של תשוקה באוזן.",
     "followup": "ואז תנו לבן/בת הזוג להחליט איך להמשיך את המגע.",
     "intimacyLevel": 4
   },
@@ -2847,7 +2849,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 357,
     "sourceNumber": 29,
     "deck": "closeness",
-    "text": "הצמידו את הגוף מאחור חזק. לטפו לאט את המותן והירך, תנו לנשימה החמה שלכם לגעת בצוואר.",
+    "text": "נותן המגע: הצמידו את הגוף מאחור חזק. לטפו לאט את המותן והירך, תנו לנשימה החמה שלכם לגעת בצוואר.",
     "followup": "והישארו ככה.",
     "intimacyLevel": 4
   },
@@ -2855,7 +2857,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 358,
     "sourceNumber": 30,
     "deck": "closeness",
-    "text": "ספרו מה המגע שהכי ממיס אתכם עכשיו.",
+    "text": "מקבל המגע: ספרו מה המגע שהכי ממיס אתכם עכשיו.",
     "followup": "ואז תנו לבן/בת הזוג לבצע אותו לאט, עם עיניים עצומות, בלי למהר.",
     "intimacyLevel": 4
   },
@@ -2863,7 +2865,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 359,
     "sourceNumber": 31,
     "deck": "closeness",
-    "text": "שכבו פנים אל פנים צמודים. העבירו יד מהירך מעלה לאט עד שהגוף מגיב חזק.",
+    "text": "נותן המגע: שכבו פנים אל פנים צמודים. העבירו יד מהירך מעלה לאט עד שהגוף מגיב חזק.",
     "followup": "ואז תנו להם להוביל את ההמשך.",
     "intimacyLevel": 4
   },
@@ -2871,7 +2873,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 360,
     "sourceNumber": 32,
     "deck": "closeness",
-    "text": "עצמו עיניים למשך דקה שלמה. בן/בת הזוג חוקר במגע איטי וחם איפה הגוף שלכם מגיב הכי חזק.",
+    "text": "מקבל המגע עוצם עיניים למשך דקה שלמה. נותן המגע חוקר במגע איטי וחם איפה הגוף שלכם מגיב הכי חזק.",
     "followup": "וממשיך רק שם עם נשיקות.",
     "intimacyLevel": 4
   },
@@ -2879,7 +2881,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 361,
     "sourceNumber": 33,
     "deck": "closeness",
-    "text": "שאלו בלחישה: «אם היינו ממשיכים עוד כמה דקות, מה היית רוצה שיקרה?»",
+    "text": "נותן המגע: שאלו בלחישה: «אם היינו ממשיכים עוד כמה דקות, מה היית רוצה שיקרה?»",
     "followup": "ואז תתחילו את הצעד הראשון לאט ומאוד קרוב.",
     "intimacyLevel": 4
   },
@@ -2887,7 +2889,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 362,
     "sourceNumber": 34,
     "deck": "closeness",
-    "text": "הניחו יד על הירך הפנימית והחליקו אותה לאט מעלה.",
+    "text": "נותן המגע: הניחו יד על הירך הפנימית והחליקו אותה לאט מעלה.",
     "followup": "המשיכו רק כל עוד הם נצמדים אליכם או מושכים אתכם קרוב יותר.",
     "intimacyLevel": 4
   },
@@ -2895,7 +2897,7 @@ const REPLACEMENT_TOUCH_CARDS = [
     "id": 363,
     "sourceNumber": 35,
     "deck": "closeness",
-    "text": "שכבו צמודים לגמרי. מי שמוביל מלטף לאט וחם, והשני סוגר עיניים ולוחש מה הוא רוצה שיקרה אחר כך.",
+    "text": "שכבו צמודים לגמרי. נותן המגע מלטף לאט וחם, והשני סוגר עיניים ולוחש מה הוא רוצה שיקרה אחר כך.",
     "followup": "ואז ממשיכים בדיוק לשם.",
     "intimacyLevel": 4
   }
@@ -3046,8 +3048,8 @@ const EXPANSION_CARDS = [
     "id": 376,
     "deck": "closeness",
     "title": "מה הגשת לנשיקה",
-    "text": "מה הגשת לנשיקה — אחד עוצם עיניים. השני בוחר מקום בגופו לקבלת נשיקה ומקרב אותו בעדינות. מי שעיניו עצומות מנשק ומנחש מה הוגש לו.",
-    "followup": "מגלים ומחליפים תפקידים.",
+    "text": "מה הגשת לנשיקה — מקבל המגע בוחר מקום בגופו שאפשר להגיש לקבלת נשיקה בתנוחה הנוכחית, ומקרב אותו בעדינות. נותן המגע עוצם עיניים, מנשק ומנחש מה הוגש לו.",
+    "followup": "מגלים ונשארים באותם תפקידים. המקבל יכול לבחור מקום נוסף.",
     "intimacyLevel": 1,
     "touchActivityGroup": "kiss_choice"
   },
@@ -3055,8 +3057,8 @@ const EXPANSION_CARDS = [
     "id": 377,
     "deck": "closeness",
     "title": "איפה הנשיקה",
-    "text": "איפה הנשיקה — אחד עוצם עיניים. השני בוחר היכן להעניק נשיקה, והמקבל מנחש היכן היא תנחת רגע לפני המגע.",
-    "followup": "המקבל פוקח עיניים ובוחר היכן להעניק נשיקה בחזרה.",
+    "text": "איפה הנשיקה — מקבל המגע עוצם עיניים. נותן המגע בוחר היכן להעניק נשיקה, והמקבל מנחש היכן היא תנחת רגע לפני המגע.",
+    "followup": "המקבל פוקח עיניים ויכול לכוון לנשיקה נוספת, באותם תפקידים.",
     "intimacyLevel": 1,
     "touchActivityGroup": "kiss_choice"
   },
@@ -3065,7 +3067,7 @@ const EXPANSION_CARDS = [
     "deck": "closeness",
     "title": "מקצב וליטוף",
     "text": "מקצב וליטוף — אחד מקיש מקצב עדין בכף היד של השני, ואז הופך את ההקשות לליטוף רציף.",
-    "followup": "השני משיב במקצב ובמגע משלו.",
+    "followup": "המקבל מכוון אם נעים להמשיך במקצב או בליטוף; אותו נותן ממשיך.",
     "intimacyLevel": 1,
     "touchActivityGroup": "rhythm"
   },
@@ -3073,8 +3075,8 @@ const EXPANSION_CARDS = [
     "id": 379,
     "deck": "closeness",
     "title": "להכיר את היד מחדש",
-    "text": "להכיר את היד מחדש — אחד עוצם עיניים ומחזיק את ידו של השני בשתי ידיו. עוקבים בעדינות אחרי צורת האצבעות וכף היד.",
-    "followup": "מחליפים, ומשאירים את הידיים יחד בסיום.",
+    "text": "להכיר את היד מחדש — מקבל המגע נותן את ידו בנחת. נותן המגע מחזיק אותה בשתי ידיו ועוקב בעדינות אחרי צורת האצבעות וכף היד.",
+    "followup": "נשארים באותה אחיזה, בלי להחליף מקומות.",
     "intimacyLevel": 1,
     "touchActivityGroup": "hands"
   },
@@ -3092,7 +3094,7 @@ const EXPANSION_CARDS = [
     "deck": "closeness",
     "title": "לחזור באותה הדרך",
     "text": "לחזור באותה הדרך — אחד מעביר אצבע במסלול קצר בכף היד של השני. המקבל חוזר באותו מסלול בידו של הראשון.",
-    "followup": "החליפו את האצבע בכף יד מלטפת, והמשיכו לאורך היד.",
+    "followup": "אותו נותן ממשיך בכף יד מלטפת לאורך היד; המקבל מכוון את הקצב.",
     "intimacyLevel": 1,
     "touchActivityGroup": "hands"
   },
@@ -3101,7 +3103,7 @@ const EXPANSION_CARDS = [
     "deck": "closeness",
     "title": "יד אחת מקבלת",
     "text": "יד אחת מקבלת — אחד מניח את ידו בנוחות. השני מלטף אותה בשתי ידיו, בלי שהמקבל צריך להחזיר מגע מיד.",
-    "followup": "המקבל אומר מתי מתאים להחליף.",
+    "followup": "המקבל מכוון אם להישאר באותה יד או לעבור ליד השנייה. התפקידים נשמרים.",
     "intimacyLevel": 1,
     "touchActivityGroup": "hands"
   },
@@ -3119,7 +3121,7 @@ const EXPANSION_CARDS = [
     "deck": "closeness",
     "title": "כתף ליד כתף",
     "text": "כתף ליד כתף — שבו כשכתפיכם נוגעות. אחד מלטף את הכתף והזרוע של השני, בזמן שהמקבל נשען אליו מעט.",
-    "followup": "מחליפים בלי להתרחק.",
+    "followup": "אותו נותן ממשיך, והמקבל מכוון את מידת ההישענות שנוחה לו.",
     "intimacyLevel": 2,
     "touchActivityGroup": "upper_touch"
   },
@@ -3136,8 +3138,8 @@ const EXPANSION_CARDS = [
     "id": 386,
     "deck": "closeness",
     "title": "להיפגש בעיניים עצומות",
-    "text": "להיפגש בעיניים עצומות — שבו זה מול זו, קרובים. אחד עוצם עיניים, והשני אוחז בידיו ומקרב אותן אליו.",
-    "followup": "פקחו עיניים כשהידיים עדיין יחד, והישארו רגע במבט.",
+    "text": "להיפגש בעיניים עצומות — שבו זה מול זו, קרובים. מקבל המגע עוצם עיניים, ונותן המגע אוחז בידיו ומקרב אותן אליו.",
+    "followup": "המקבל פוקח עיניים כשהידיים עדיין יחד, ונשארים רגע במבט.",
     "intimacyLevel": 2,
     "touchActivityGroup": "hands"
   },
@@ -3154,7 +3156,7 @@ const EXPANSION_CARDS = [
     "id": 388,
     "deck": "closeness",
     "title": "ראש על חזה",
-    "text": "ראש על חזה — אחד מניח ראש על החזה או הכתף של השני. השני תומך בו בנוחות ומלטף את הגב או השיער.",
+    "text": "ראש על חזה — מקבל המגע מניח ראש על החזה או הכתף של נותן המגע. הנותן תומך בו בנוחות ומלטף את הגב או השיער.",
     "followup": "מי שנשען מכוון מה יעזור לו לנוח עוד קצת.",
     "intimacyLevel": 2,
     "touchActivityGroup": "resting"
@@ -3199,8 +3201,8 @@ const EXPANSION_CARDS = [
     "id": 393,
     "deck": "closeness",
     "title": "שתי נשיקות שונות",
-    "text": "שתי נשיקות שונות — אחד מגיש מקום שבחר לקבל בו נשיקה. אחרי הנשיקה הוא מגיש מקום נוסף, בלי להתרחק לגמרי.",
-    "followup": "מחליפים תפקידים; הפעם השני בוחר מה להגיש.",
+    "text": "שתי נשיקות שונות — מקבל המגע מגיש מקום שבחר לקבל בו נשיקה, בלי לשנות את מקומו. אחרי הנשיקה הוא יכול להגיש מקום נוסף.",
+    "followup": "המקבל יכול להגיש מקום נוסף. אותו נותן ממשיך, בלי להחליף מקומות.",
     "intimacyLevel": 3,
     "touchActivityGroup": "kiss_choice"
   },
@@ -3226,8 +3228,8 @@ const EXPANSION_CARDS = [
     "id": 396,
     "deck": "closeness",
     "title": "כתפיים שנחות",
-    "text": "כתפיים שנחות — אחד יושב בנוחות. השני מניח ידיים על כתפיו ומעסה אותן בעדינות, בעוצמה שהמקבל מכוון.",
-    "followup": "עברו מהעיסוי לידיים שנחות על הכתפיים, ורק אז החליפו.",
+    "text": "כתפיים שנחות — מקבל המגע יושב בנוחות. נותן המגע מניח ידיים על כתפיו ומעסה אותן בעדינות, בעוצמה שהמקבל מכוון.",
+    "followup": "עברו מהעיסוי לידיים שנחות על הכתפיים. נשארים באותם תפקידים.",
     "intimacyLevel": 3,
     "touchActivityGroup": "upper_touch"
   },
@@ -3245,7 +3247,7 @@ const EXPANSION_CARDS = [
     "deck": "closeness",
     "title": "ישיבה צמודה",
     "text": "ישיבה צמודה — שבו צמודים בתנוחה שנוחה לשניכם. אחד מלטף את הגב או הזרוע של השני בתנועה ארוכה ורציפה.",
-    "followup": "החליפו תפקידים תוך שמירה על אותה קרבה.",
+    "followup": "אותו נותן ממשיך, והמקבל מכוון היכן נעים לו להישאר.",
     "intimacyLevel": 3,
     "touchActivityGroup": "side_embrace"
   },
@@ -3262,8 +3264,8 @@ const EXPANSION_CARDS = [
     "id": 400,
     "deck": "closeness",
     "title": "התור שלי להישען",
-    "text": "התור שלי להישען — אחד נשען בנוחות על השני. מי שתומך מחבק ומלטף, ומי שנשען מרשה לעצמו רק לקבל.",
-    "followup": "מחליפים כשהטיימר מסמן; אפשר להישאר יותר אם נעים לשניכם.",
+    "text": "התור שלי להישען — מקבל המגע נשען בנוחות על נותן המגע. הנותן תומך, מחבק ומלטף, והמקבל מרשה לעצמו רק לקבל.",
+    "followup": "נשארים בתנוחה הזאת; המקבל יכול לכוון התאמה קטנה לנוחות.",
     "intimacyLevel": 4,
     "touchActivityGroup": "resting"
   },
@@ -3280,8 +3282,8 @@ const EXPANSION_CARDS = [
     "id": 402,
     "deck": "closeness",
     "title": "נשיקה שנשארת במגע",
-    "text": "נשיקה שנשארת במגע — אחד בוחר מקום לקבלת נשיקה. השני מעניק נשיקה, ואחריה מניח שם יד או מוסיף ליטוף עדין.",
-    "followup": "המקבל בוחר אם להישאר באותו מגע או להחליף תפקידים.",
+    "text": "נשיקה שנשארת במגע — מקבל המגע בוחר מקום נגיש בתנוחה הנוכחית לקבלת נשיקה. נותן המגע מעניק נשיקה, ואחריה מניח שם יד או מוסיף ליטוף עדין.",
+    "followup": "המקבל בוחר אם להישאר באותו מגע או לכוון למקום אחר, באותם תפקידים.",
     "intimacyLevel": 4,
     "touchActivityGroup": "kiss_choice"
   },
@@ -3298,8 +3300,8 @@ const EXPANSION_CARDS = [
     "id": 404,
     "deck": "closeness",
     "title": "לתת למחשבות לנוח",
-    "text": "לתת למחשבות לנוח — אחד מניח ראש על השני. השני מלטף את השיער או הגב בתנועה חוזרת ונעימה.",
-    "followup": "מי שמקבל אינו צריך לדבר או להעסיק את הנותן; אפשר פשוט לנוח.",
+    "text": "לתת למחשבות לנוח — מקבל המגע מניח ראש על נותן המגע. הנותן מלטף את השיער או הגב בתנועה חוזרת ונעימה.",
+    "followup": "המקבל אינו צריך לדבר או להעסיק את הנותן; אפשר פשוט לנוח.",
     "intimacyLevel": 4,
     "touchActivityGroup": "resting"
   },
@@ -3316,8 +3318,8 @@ const EXPANSION_CARDS = [
     "id": 406,
     "deck": "closeness",
     "title": "לחזור למה שהיה נעים",
-    "text": "לחזור למה שהיה נעים — כל אחד בוחר מגע אחד מהערב שהיה רוצה לקבל שוב, ומראה או אומר מה היה בו מדויק.",
-    "followup": "חזרו אליו בלי להוסיף אתגר או להעמיק בכוח. אפשר להניח כאן את המשחק ולהישאר יחד.",
+    "text": "לחזור למה שהיה נעים — מקבל המגע בוחר מגע אחד מהערב שהיה רוצה לקבל שוב, ומראה או אומר מה היה בו מדויק.",
+    "followup": "אותו נותן חוזר למגע שנבחר. אפשר להניח כאן את המשחק ולהישאר יחד.",
     "intimacyLevel": 4,
     "touchActivityGroup": "guided_touch"
   },
@@ -3574,8 +3576,8 @@ const MASSAGE_CARDS = [
     "id": 437,
     "deck": "massage",
     "title": "כתפיים ועורף",
-    "text": "כתפיים ועורף — אחד יושב בנוחות. השני מעסה בעדינות את שרירי הכתפיים והעורף, בתנועות איטיות ובלחץ שהמקבל מכוון.",
-    "followup": "בסיום התור הניחו את הידיים לרגע על הכתפיים, ואז החליפו תפקידים.",
+    "text": "כתפיים ועורף — מקבל המגע יושב בנוחות. נותן המגע מעסה בעדינות את שרירי הכתפיים והעורף, בתנועות איטיות ובלחץ שהמקבל מכוון.",
+    "followup": "בסיום המקטע הניחו את הידיים לרגע על הכתפיים. נשארים באותם תפקידים עד למעבר שהמשחק מציג.",
     "intimacyLevel": 2,
     "massageDiagram": "shoulders",
     "touchActivityGroup": "massage_shoulders"
@@ -3585,7 +3587,7 @@ const MASSAGE_CARDS = [
     "deck": "massage",
     "title": "מסג׳ לאורך הגב",
     "text": "מסג׳ לאורך הגב — המקבל בוחר תנוחה נוחה. השני מעסה את שרירי הגב בתנועות רחבות, משני צידי עמוד השדרה, בלחץ נעים.",
-    "followup": "בסיום התור עברו לליטוף ארוך לאורך הגב, ואז החליפו תפקידים.",
+    "followup": "בסיום המקטע עברו לליטוף ארוך לאורך הגב, באותם תפקידים.",
     "intimacyLevel": 2,
     "massageDiagram": "back",
     "touchActivityGroup": "massage_back"
@@ -3594,8 +3596,8 @@ const MASSAGE_CARDS = [
     "id": 439,
     "deck": "massage",
     "title": "כפות ידיים ואמות",
-    "text": "כפות ידיים ואמות — אחד נותן את ידיו בנחת. השני מעסה את כפות הידיים והאמות, ועובר ביניהן בקצב שהמקבל אוהב.",
-    "followup": "סיימו באחיזה שקטה של שתי הידיים, ואז החליפו תפקידים.",
+    "text": "כפות ידיים ואמות — מקבל המגע נותן את ידיו בנחת. נותן המגע מעסה את כפות הידיים והאמות, ועובר ביניהן בקצב שהמקבל אוהב.",
+    "followup": "סיימו באחיזה שקטה של שתי הידיים, בלי להחליף מקומות.",
     "intimacyLevel": 1,
     "massageDiagram": "hand",
     "touchActivityGroup": "massage_hand"
@@ -3605,7 +3607,7 @@ const MASSAGE_CARDS = [
     "deck": "massage",
     "title": "רגליים וירכיים",
     "text": "רגליים וירכיים — המקבל בוחר היכן ירצה מסג׳: כפות הרגליים, השוקיים או שרירי הירכיים. השני מעסה את האזור שנבחר בלחץ שהמקבל מכוון.",
-    "followup": "אפשר להישאר באותו אזור לכל אורך התור. בסיומו החליפו תפקידים, והמקבל החדש בוחר בעצמו.",
+    "followup": "אפשר להישאר באותו אזור לכל אורך המקטע. המקבל מכוון, ואותו נותן ממשיך.",
     "intimacyLevel": 3,
     "massageDiagram": "frontthigh",
     "touchActivityGroup": "massage_frontthigh"
@@ -3615,7 +3617,7 @@ const MASSAGE_CARDS = [
     "deck": "massage",
     "title": "גב תחתון ומנוחה",
     "text": "גב תחתון ומנוחה — המקבל בוחר מסג׳ בגב התחתון, ומכוון אם להישאר שם, לעלות מעט או לרדת מעט. השני מעסה בעדינות, בתנועות רחבות ובלחץ שהמקבל מכוון.",
-    "followup": "אחרי 60 שניות השאירו יד במנוחה במקום שנבחר, ואז החליפו תפקידים.",
+    "followup": "אחרי 60 שניות השאירו יד במנוחה במקום שנבחר. אין צורך להחליף מקומות בסיום המקטע.",
     "intimacyLevel": 3,
     "massageDiagram": "pelvis",
     "touchActivityGroup": "massage_pelvis"
@@ -3625,7 +3627,7 @@ const MASSAGE_CARDS = [
     "deck": "massage",
     "title": "פלג גוף עליון",
     "text": "פלג גוף עליון — המקבל בוחר אזור בפלג הגוף העליון שבו נעים לו לקבל מסג׳. השני משתמש במגע רחב ורך, בלי לחץ עמוק, לפי ההכוונה של המקבל.",
-    "followup": "האטו לקראת סיום התור, תנו למגע לנוח, ואז החליפו תפקידים.",
+    "followup": "האטו לקראת סיום המקטע ותנו למגע לנוח. נשארים באותם תפקידים.",
     "intimacyLevel": 3,
     "massageDiagram": "front",
     "touchActivityGroup": "massage_front"
@@ -3638,12 +3640,12 @@ MASSAGE_CARDS.forEach(c=>{
     needsReview:false,replayPolicy:'evergreen'};
 });
 /* Timings are explicit; the text of the activity is not parsed to infer a clock. */
-const TWO_TURN_TOUCH_IDS=new Set([376,377,378,379,381,382,384,393,396,398,400,401,402]);
+const SHORT_TOUCH_SEGMENT_IDS=new Set([376,377,378,379,381,382,384,393,396,398,400,401,402]);
 ALL_CARDS.filter(c=>CARD_META[c.id].isTouchActivity).forEach(c=>{
   const meta=CARD_META[c.id];
-  meta.timerTurns=(c.deck==='massage'||TWO_TURN_TOUCH_IDS.has(c.id))?2:1;
-  const turnSeconds=c.deck==='massage'?60:meta.timerTurns===2?30:({1:30,2:45,3:60,4:60}[c.intimacyLevel]||30);
-  meta.statedDurationSec=Math.max(meta.statedDurationSec||0,turnSeconds*meta.timerTurns);
+  meta.timerTurns=1;
+  const segmentSeconds=c.deck==='massage'?60:SHORT_TOUCH_SEGMENT_IDS.has(c.id)?30:({1:30,2:45,3:60,4:60}[c.intimacyLevel]||30);
+  meta.statedDurationSec=c.deck==='massage'?60:Math.max(c.sourceNumber===32?60:0,segmentSeconds);
 });
 
 const CONNECTION_CARD_IDS=new Set([8,16,20,22,24,27,35,37,38,43,44,47,49,50,51,52,57,62,66,67,68,71,72,74,
@@ -3742,7 +3744,8 @@ const PHYSICAL_PROFILES={
   384:{positions:['seated'],orientation:'beside'},386:{positions:['seated'],orientation:'facing'},
   396:{positions:['seated']},397:{positions:['seated','standing'],orientation:'facing'},
   398:{positions:['seated'],orientation:'beside'},403:{positions:['seated','lying']},
-  437:{positions:['seated'],orientation:'behind'},96:{positions:['seated']},425:{positions:['seated']},
+  437:{positions:['seated'],orientation:'behind'},438:{orientation:'behind'},
+  440:{positions:['seated','lying'],orientation:'facing'},441:{orientation:'behind'},442:{orientation:'facing'},96:{positions:['seated']},425:{positions:['seated']},
   432:{positions:['seated']},87:{positions:['seated']},127:{positions:['seated']}
 };
 function physicalProfile(card){return PHYSICAL_PROFILES[card?.id]||{};}
@@ -3778,14 +3781,16 @@ function completedPhysicalStages(a=gameState.active){
   return stages;
 }
 function plannedPhysicalGoal(a=gameState.active){
-  if(a?.mode!=='mixed'||roundPhysicalState(a).posture==='lying')return null;
+  if(a?.mode!=='mixed'||roundPhysicalState(a).posture==='lying'||(a.pairFlow?.started&&a.pairFlow.completed<a.pairFlow.deferUntil))return null;
   const total=a.queue.filter(id=>CARD_META[id]?.isTouchActivity).length;
   if(total<5)return null;
   const done=Number(a.completedTouchCards)||a.queue.slice(0,a.pos).filter(id=>CARD_META[id]?.isTouchActivity).length;
+  if(a.pairFlow?.started&&!pairBoundaryReady(a)&&a.pairFlow.blockCards<2&&done<total-2)return null;
   const stages=completedPhysicalStages(a);
   // Planned changes give the evening an arc; continuity then sustains each position.
-  if(done>=Math.floor(total*.55)&&!stages.lying)return 'lying';
-  if(done>=Math.max(1,Math.floor(total*.25))&&!stages.behind&&!stages.lying)return 'behind';
+  const canReach=goal=>roundPool(a).some(c=>intimacyOf(c)<=touchLevel()&&isEligible(c,{favoritesMode:a.mode==='favorites'})&&!a.queue.slice(0,a.pos).includes(c.id)&&!(a.deferredThisRound||[]).includes(c.id)&&!isRoundCooling(c,a)&&matchesPhysicalGoal(c,goal));
+  if(done>=Math.max(1,Math.floor(total*.25))&&!stages.behind&&!stages.lying&&canReach('behind'))return 'behind';
+  if(done>=Math.floor(total*.55)&&!stages.lying&&canReach('lying'))return 'lying';
   return null;
 }
 function matchesPhysicalGoal(card,goal){
@@ -3817,6 +3822,84 @@ function prepareNonTouchPhysicalCard(){
   if(candidates.length){a.queue[a.pos]=candidates[0].id;persist();}
 }
 
+/* A pair keeps its places and giving/receiving roles across a sequence. */
+const SHARED_TOUCH_IDS=new Set([333,349,380,383,390,391,392,395,397,399,401,403,405]);
+function isDirectedTouch(card){return !!CARD_META[card?.id]?.isTouchActivity&&!SHARED_TOUCH_IDS.has(card.id);}
+function pairName(index){return (index===0?gameState.partner1:gameState.partner2)||`בן/בת זוג ${index+1}`;}
+function ensurePairFlow(a=gameState.active){
+  if(!a)return null;
+  if(a.pairFlow?.v===1)return a.pairFlow;
+  a.pairFlow={v:1,giver:gameState.roundNumber%2,position:roundPhysicalState(a),started:false,
+    given:[0,0],received:[0,0],blockCards:0,blockDirected:0,blockSeconds:0,completed:0,
+    pending:null,acceptedCardId:null,deferUntil:0,switches:0};
+  return a.pairFlow;
+}
+function pairBoundaryReady(a=gameState.active){
+  const f=a?.pairFlow;
+  return !!(f?.started&&f.completed>=f.deferUntil&&(f.blockCards>=3||(f.blockCards>=2&&f.blockSeconds>=150)));
+}
+function pairCompatible(card,state){
+  const profile=physicalProfile(card),next=physicalAfter(card,state);
+  return next.posture===state.posture&&(!profile.orientation||!state.orientation||profile.orientation===state.orientation);
+}
+function touchSegmentSeconds(card){
+  const m=CARD_META[card.id];return Math.max(30,m.statedDurationSec/(m.timerTurns||1));
+}
+function pairPlaces(position,giver){
+  const receiver=1-giver,posture={seated:'בישיבה',standing:'בעמידה',lying:'בשכיבה'}[position.posture];
+  if(position.orientation==='behind')return `${posture} · ${pairName(giver)} מאחור, ${pairName(receiver)} מלפנים`;
+  if(position.orientation==='beside')return `${posture} · זה לצד זו`;
+  if(position.orientation==='facing')return `${posture} · פנים אל פנים`;
+  return `${posture} · בתנוחה הנוחה לכם`;
+}
+function pairRoleText(f){return `${pairName(f.giver)} — נתינה · ${pairName(1-f.giver)} — קבלה והכוונה`;}
+function preparePairCard(card){
+  const a=gameState.active;if(!a||!CARD_META[card.id]?.isTouchActivity)return;
+  const f=ensurePairFlow(a);if(f.pending?.cardId===card.id||f.acceptedCardId===card.id)return;
+  if(!f.started)return;
+  const next=physicalAfter(card,f.position),move=!pairCompatible(card,f.position);
+  const switchRoles=(pairBoundaryReady(a)||(move&&f.blockCards>=2))&&f.blockDirected>=2&&f.given[f.giver]>f.given[1-f.giver];
+  if(move||switchRoles){f.pending={cardId:card.id,giver:switchRoles?1-f.giver:f.giver,position:next,switchRoles};persist();}
+}
+function acceptPairTransition(){
+  const a=gameState.active,f=a?.pairFlow,pending=f?.pending;if(!pending)return;
+  if(pending.switchRoles)f.switches++;
+  f.giver=pending.giver;f.position=pending.position;a.physicalState={...pending.position};
+  f.blockCards=0;f.blockDirected=0;f.blockSeconds=0;f.acceptedCardId=pending.cardId;f.pending=null;
+  persist();renderCard();
+}
+function declinePairTransition(){
+  const f=gameState.active?.pairFlow;if(!f?.pending)return false;
+  // Skip the proposed activity rather than pretending the places were exchanged.
+  f.pending=null;f.acceptedCardId=null;f.deferUntil=f.completed+2;persist();return true;
+}
+function renderPairFlow(card){
+  const box=document.getElementById('pair-flow');box.hidden=true;
+  if(!CARD_META[card.id]?.isTouchActivity)return;
+  const a=gameState.active,f=ensurePairFlow(a);preparePairCard(card);
+  const position=f.started?f.position:physicalAfter(card,roundPhysicalState(a));
+  box.hidden=false;box.textContent=pairRoleText(f)+'\n'+pairPlaces(position,f.giver);
+  document.getElementById('turn-line').textContent=isDirectedTouch(card)?'נתינה וקבלה באותם תפקידים':'מגע משותף · שומרים על המקומות';
+  if(f.pending){
+    const pending=f.pending;box.textContent='מעבר לרצף הבא\n'+pairPlaces(pending.position,pending.giver);
+    document.getElementById('turn-line').textContent='מתמקמים לפני המשך המגע';
+    stopTimerInterval();document.getElementById('timer').hidden=true;
+    document.getElementById('diagram').hidden=true;
+    document.getElementById('card-text').textContent=(pending.switchRoles?'הגיע הזמן להחליף מקומות ותפקידים.':'עוברים יחד לתנוחה הבאה, באותם תפקידים.')+'\n\n'+pairPlaces(pending.position,pending.giver)+'\n\n'+'נתינת המגע: '+pairName(pending.giver)+'.\nקבלת המגע והכוונה: '+pairName(1-pending.giver)+'. לחצו אחרי שהתמקמתם.';
+    document.getElementById('btn-primary').textContent='התמקמנו, מתחילים';
+    document.getElementById('badge-right').textContent='מתמקמים';document.getElementById('btn-defer').textContent='לא עכשיו · קלף אחר';
+  }
+}
+function accountPairSegment(card,a=gameState.active){
+  if(!CARD_META[card.id]?.isTouchActivity)return;
+  const f=ensurePairFlow(a),seconds=touchSegmentSeconds(card);
+  // Balance the configured durations of completed segments, not unobserved real-world contact.
+  if(isDirectedTouch(card)){f.given[f.giver]+=seconds;f.received[1-f.giver]+=seconds;f.blockDirected++;}
+  else{f.received[0]+=seconds;f.received[1]+=seconds;}
+  f.blockCards++;f.blockSeconds+=seconds;f.completed++;f.started=true;
+  f.position=physicalAfter(card,roundPhysicalState(a));
+}
+
 function prepareTouchCard(){
   const a=gameState.active, card=currentCard();
   if (!a || !card || !intimacyOf(card) || a.followupActive || a.touchPreparedId===card.id) return;
@@ -3830,7 +3913,10 @@ function prepareTouchCard(){
   }
   if(card.deck==='massage'){
     const legalMassages=permitted.filter(c=>c.deck==='massage');
-    if(legalMassages.length)permitted=legalMassages;
+    if(legalMassages.length){
+      const stable=a.pairFlow?.started&&!pairBoundaryReady(a)?legalMassages.filter(c=>pairCompatible(c,a.pairFlow.position)):[];
+      permitted=stable.length?stable:legalMassages;
+    }
     else{
       // Let an ordinary touch card warm up first, retaining the massage later in the queue.
       const later=a.queue.findIndex((id,i)=>i>a.pos&&CARD_META[id]?.isTouchActivity&&cardById(id)?.deck!=='massage'&&!isRoundCooling(cardById(id),a));
@@ -3843,9 +3929,11 @@ function prepareTouchCard(){
   permitted.sort((x,y)=>intimacyOf(y)-intimacyOf(x));
   const target=permitted[0];
   if(target){
-    const sameLevel=permitted.filter(c=>intimacyOf(c)===intimacyOf(target));
-    const state=roundPhysicalState(a),previous=cardById(a.queue[a.pos-1]);
+    let sameLevel=permitted.filter(c=>intimacyOf(c)===intimacyOf(target));
+    const f=a.pairFlow,holdPair=f?.started&&!pairBoundaryReady(a);
     const goal=card.deck==='massage'?null:plannedPhysicalGoal(a);
+    if(holdPair&&!goal){const compatible=sameLevel.filter(c=>pairCompatible(c,f.position));if(compatible.length)sameLevel=compatible;}
+    const state=roundPhysicalState(a),previous=cardById(a.queue[a.pos-1]);
     const advanceStage=goal&&sameLevel.some(c=>matchesPhysicalGoal(c,goal));
     // A due, available stage outranks staying still, within the permitted level.
     const score=c=>(advanceStage&&matchesPhysicalGoal(c,goal)?1500:0)+physicalFlowScore(c,state)*10+bridgeScore(c,previous);
@@ -3854,11 +3942,12 @@ function prepareTouchCard(){
     // all standing/lying activities with flexible cards from the whole catalogue.
     const queued=sameLevel.filter(c=>c.id===card.id||a.queue.indexOf(c.id,a.pos+1)!==-1);
     const avoidGettingUp=state.posture==='lying'&&physicalAfter(card,state).posture!=='lying';
-    const candidates=requiresLevelChange||advanceStage||avoidGettingUp?sameLevel:queued;
+    const mustHoldPair=holdPair&&!pairCompatible(card,f.position);
+    const candidates=requiresLevelChange||advanceStage||avoidGettingUp||mustHoldPair?sameLevel:queued;
     const best=Math.max(...candidates.map(score));
     const preferred=candidates.filter(c=>score(c)===best);
     const improvesFlow=score(card)<best;
-    if(requiresLevelChange||improvesFlow){
+    if(requiresLevelChange||improvesFlow||mustHoldPair){
       const replacement=preferred.find(c=>a.queue.indexOf(c.id,a.pos+1)!==-1)||preferred[0];
       const idx=a.queue.indexOf(replacement.id,a.pos+1);
       if(idx!==-1)[a.queue[a.pos],a.queue[idx]]=[a.queue[idx],a.queue[a.pos]];
@@ -4408,8 +4497,10 @@ function advanceTurn(card){
 function completeCard(){
   const a = gameState.active; if (!a || gameState.isAnimatingCard) return;
   const card = currentCard(); if (!card) return;
+  if(a.pairFlow?.pending){acceptPairTransition();return;}
   gameState.isAnimatingCard = true;
   stopTimerInterval();
+  accountPairSegment(card,a);
 
   if (CARD_META[card.id].isTouchActivity && (!card.journey || a.journeyStage===2)){
     if (!a.skipTouchProgression){
@@ -4439,6 +4530,7 @@ function deferCard(){
   const future=a.queue.findIndex((id,i)=>i>a.pos && roundSimilarity(cardById(id))!==roundSimilarity(card)
     && !isRoundCooling(cardById(id),a) && positionOk(cardById(id),a.pos+1));
   if(!repl && future<0){noReplacementDialog(card);return;}
+  declinePairTransition();
   gameState.isAnimatingCard=true;stopTimerInterval();
   rememberRoundSkip(card,a);advanceSelectionStep(a);setStatus(card.id,'deferred',false);resetCardState();
   if(repl){(a.deferredThisRound=a.deferredThisRound||[]).push(card.id);a.queue[a.pos]=repl.id;}
@@ -4548,8 +4640,8 @@ function setupCardTimer(seconds,turns=1){
   const each=seconds/turns;
   document.getElementById('timer-duration').textContent=turns===2
     ?`${each} שניות לכל אחד · ${seconds} שניות בסך הכול`
-    :`${seconds} שניות יחד`;
-  timerStatus(turns===2?'תור ראשון · ההחלפה תסומן אוטומטית':'מתחילים אחרי שקוראים ומתמקמים');
+    :`${seconds} שניות למקטע`;
+  timerStatus('מתחילים אחרי שקוראים ומתמקמים · שומרים על התפקידים');
   document.getElementById('timer-btn').textContent='הפעלת הטיימר';paintRing();
 }
 function tickCardTimer(){
@@ -4557,7 +4649,7 @@ function tickCardTimer(){
   cardTimer.remainingSeconds=Math.max(0,Math.ceil((cardTimer.deadline-Date.now())/1000));
   const phase=timerPhase();
   if(cardTimer.remainingSeconds<=0){
-    stopTimerInterval();timerStatus('הזמן הסתיים · אפשר להישאר עוד');
+    stopTimerInterval();timerStatus('המקטע הסתיים · נשארים באותם תפקידים');
     document.getElementById('timer-btn').textContent='הפעלה שוב';playTimerBell();
   }else if(phase!==cardTimer.phase){
     cardTimer.phase=phase;timerStatus('מחליפים תפקידים · תור שני');playTimerBell();
@@ -4570,7 +4662,7 @@ function toggleCardTimer(){
   if(cardTimer.remainingSeconds<=0)setupCardTimer(cardTimer.initialSeconds,cardTimer.turns);
   cardTimer.running=true;cardTimer.deadline=Date.now()+cardTimer.remainingSeconds*1000;
   document.getElementById('timer-btn').textContent='השהיה';
-  timerStatus(cardTimer.turns===2?(timerPhase()===0?'תור ראשון':'תור שני'):'זמן למגע');
+  timerStatus('זמן למגע · שומרים על התפקידים');
   paintRing();cardTimer.intervalId=setInterval(tickCardTimer,250);
 }
 function resetCardTimer(){setupCardTimer(cardTimer.initialSeconds,cardTimer.turns);}
@@ -4864,9 +4956,10 @@ function renderCard(){
     dgBox.hidden = false;
   } else dgBox.hidden = true;
 
-  setupCardTimer(meta.statedDurationSec || 0,meta.timerTurns || 1);   // מקור יחיד — בלי ניתוח טקסט
+  setupCardTimer(meta.isTouchActivity?touchSegmentSeconds(card):(meta.statedDurationSec||0),1);   // מקור יחיד — בלי ניתוח טקסט
 
   renderCardContinuation(card);
+  renderPairFlow(card);
   const el = document.getElementById('card');
   el.style.transform = ''; el.style.opacity = ''; el.style.transition = '';
   el.classList.remove('fly-r','fly-l','deal');
@@ -4959,6 +5052,7 @@ function guessAction(){
 function resetCardState(){
   const a = gameState.active; if (!a) return;
   a.guessPhase = 'write'; a.guessText = ''; a.altPhase = 0; a.journeyStage = 0; a.journeyAnswer = '';
+  if(a.pairFlow){a.pairFlow.pending=null;a.pairFlow.acceptedCardId=null;}
   a.followupActive=false; a.actualAnswer=''; a.touchPreparedId=null; a.skipTouchProgression=false;
 }
 
@@ -4966,6 +5060,7 @@ function resetCardState(){
 function primaryAction(){
   const a=gameState.active;if(!a||gameState.isAnimatingCard)return;
   const c=currentCard();if(!c)return;
+  if(a.pairFlow?.pending){acceptPairTransition();return;}
   if(c.journey){if(advanceJourney(c))return;}
   else if(CARD_META[c.id].interaction==='guess_reveal'&&a.guessPhase!=='revealed'){
     showToast('מגלים את הניחוש יחד לפני שממשיכים');return;
