@@ -4509,6 +4509,7 @@ function completeCard(){
     }
   }
   rememberPhysicalState(card,a);
+  if(a.pairFlow&&!CARD_META[card.id].isTouchActivity)a.pairFlow.position={...a.physicalState};
   advanceSelectionStep(a);
   setStatus(card.id, 'done', true);           // timesPlayed עולה רק כאן
   a.completed += 1;

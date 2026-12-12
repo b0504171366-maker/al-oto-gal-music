@@ -23,6 +23,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   if(gameState.active.pairFlow.given.some(Boolean))issues.push('invented legacy time');const giver=gameState.active.pairFlow.giver;gameState.active.turnIndex+=1;renderCard();if(gameState.active.pairFlow.giver!==giver)issues.push('turn flipped role');
   const f=gameState.active.pairFlow;f.started=true;f.given=[180,0];f.giver=0;f.blockCards=3;f.blockDirected=3;f.blockSeconds=180;f.completed=3;gameState.active.touchPreparedId=437;renderCard();
   if(!f.pending)issues.push('missing switch');const old=JSON.stringify(f.position);deferCard();if(f.giver!==0||JSON.stringify(f.position)!==old||f.given[0]!==180)issues.push('skip changed roles/time');
+  gameState.cardStatus={};gameState.active={mode:'deck',deckId:'gesture',queue:[432,364],pos:0,target:2,completed:0,turnIndex:0,physicalState:{posture:'lying',orientation:'behind'}};const carry=ensurePairFlow();carry.started=true;carry.position={posture:'lying',orientation:'behind'};renderCard();completeCard();if(carry.position.posture!=='seated')issues.push('non-touch pose drift');
   return issues;
  });assert.deepEqual(checks,[]);
  // The 25-card flow keeps the mix and two massages; all automatic role changes require a confirmed transition.
