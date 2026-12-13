@@ -13,9 +13,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   await p.waitForFunction(()=>!gameState.isAnimatingCard);
   if(!await p.evaluate(()=>!!gameState.active))break;
   if(await p.evaluate(()=>!!gameState.active.pairFlow?.pending)){await p.locator('#btn-primary').click();transitionClicks++;continue;}
-  if(await p.locator('#guess-options').isVisible()){await p.locator('#guess-options button').first().click();guessActions++;continue;}
-  if(await p.locator('#guess-input').isVisible())await p.locator('#guess-input').fill('ניחוש');
-  if(await p.locator('#guess-btn').isVisible()){await p.locator('#guess-btn').click();guessActions++;continue;}
+  if(await p.evaluate(()=>CARD_META[currentCard().id].interaction==='guess_reveal'&&gameState.active.guessPhase!=='revealed')){await p.locator('#btn-primary').click();guessActions++;continue;}
   const j=await p.evaluate(()=>currentCard().journey&&gameState.active.journeyStage===1);
   if(j)await p.locator('#journey-choices button').first().click();
   await p.locator('#btn-primary').click();primaryClicks++;if(primaryClicks>35)throw Error('Too many steps');

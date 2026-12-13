@@ -39,32 +39,22 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  assert.deepEqual(arc.targets,[1,2,2,2,3,3,3,4,4,4]);
  assert.equal(arc.levels.every((level,i)=>arc.massages[i]?level<=arc.targets[i]:level===arc.targets[i]),true);
 
- // Existing card 9 uses choices for both the private guess and the actual answer.
+ // Ordinary guesses are held in mind; one reveal, then one completion.
  await p.evaluate(()=>{gameState.active={queue:[9,306],pos:0,target:2,completed:0,turnIndex:0};persist();renderCard();showScreen('game-screen');});
- assert.equal(await p.locator('#guess-input').isVisible(),false);
- await p.locator('#guess-options').getByRole('button',{name:'טיול קצר',exact:true}).click();
- assert.equal(await p.evaluate(()=>gameState.active.guessPhase),'hidden');
- assert.equal(await p.locator('#guess-options button').count(),0);
- assert.equal(await p.locator('#guess-shown').isVisible(),false);
+ assert.equal(await p.locator('#game-screen textarea').count(),0);
  await p.reload();await p.getByRole('button',{name:'המשיכו מאיפה שעצרתם',exact:true}).click();
  assert.equal(await p.locator('#guess-shown').isVisible(),false);
- await p.locator('#guess-btn').click();
- assert.equal(await p.locator('#guess-shown').textContent(),'טיול קצר');
- assert.equal(await p.locator('#actual-answer').isVisible(),false);
- await p.locator('#actual-answer-options').getByRole('button',{name:'שקט',exact:true}).click();
- assert.equal(await p.evaluate(()=>gameState.active.actualAnswer),'שקט');
+ await p.locator('#btn-primary').click();
+ assert.equal(await p.evaluate(()=>gameState.active.guessPhase),'revealed');
  assert.equal(await p.locator('#card-text').textContent(),await p.evaluate(()=>combinedCardText(currentCard())));
- await p.locator('#btn-primary').click();
- assert.equal(await p.evaluate(()=>gameState.active.completed),1);
- // The coffee question never requires typing, including Other.
+ await p.locator('#btn-primary').click();assert.equal(await p.evaluate(()=>gameState.active.completed),1);
+ await p.waitForFunction(()=>!gameState.isAnimatingCard);
+ // Actual discovery choices still select the follow-up without typing.
  await p.evaluate(()=>{gameState.active={queue:[306],pos:0,target:1,completed:0,turnIndex:0};renderCard();showScreen('game-screen');});
- assert.equal(await p.locator('#guess-options button').count(),4);
- await p.locator('#guess-options').getByRole('button',{name:'קפה בחוץ',exact:true}).click();
- await p.locator('#guess-btn').click();await p.locator('#btn-primary').click();
- await p.locator('#journey-choices').getByRole('button',{name:'משהו אחר',exact:true}).click();
  await p.locator('#btn-primary').click();
- assert.equal(await p.evaluate(()=>gameState.active.journeyStage),2);
- assert.equal(await p.locator('#guess-input').isVisible(),false);
+ await p.locator('#journey-choices').getByRole('button',{name:'משהו אחר',exact:true}).click();
+ await p.locator('#btn-primary').click();assert.equal(await p.evaluate(()=>gameState.active.journeyStage),2);
+ assert.equal(await p.locator('#game-screen textarea').count(),0);
  await p.waitForTimeout(450);await p.screenshot({path:'/workspace/choice-flow-phone.png'});
  assert.deepEqual(errors,[]);await b.close();console.log('PASS: 400 quotas/order checks, no-touch/scarcity, choice secrecy/reload, actual answers and coffee flow without typing.');
 })().catch(e=>{console.error(e);process.exit(1)});

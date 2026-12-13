@@ -12,7 +12,6 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
    renderCard();showScreen('game-screen');
    if(document.getElementById('card-text').textContent!==combinedCardText(card))problems.push(`text ${card.id}`);
    if(gameState.active.completed!==0)problems.push(`render counted ${card.id}`);
-   if(meta.interaction==='guess_reveal')document.getElementById('actual-answer').value='תשובה';
    const a=gameState.active;primaryAction();
    if(a.completed!==1||a.pos!==1)problems.push(`not one click ${card.id}`);
    if(meta.interaction==='guess_reveal' && !gameState.cardStatus[card.id])problems.push('guess lost');
@@ -33,9 +32,9 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  assert.equal(await page.evaluate(()=>touchLevel()),2);assert.equal(await page.evaluate(()=>gameState.active.completed),0);
  // Secret guesses remain hidden; the continuation appears on reveal, not another next step.
  await page.evaluate(()=>{gameState.active={queue:[1,306],pos:0,target:2,completed:0,turnIndex:0};renderCard();showScreen('game-screen');});
- assert.equal(await page.locator('#btn-primary').isDisabled(),true);
+ assert.equal(await page.locator('#btn-primary').isEnabled(),true);
  assert.equal(await page.locator('#card-text').textContent(),await page.evaluate(()=>currentCard().text));
- await page.locator('#guess-input').fill('ירושלים');await page.locator('#guess-btn').click();await page.locator('#guess-btn').click();
+ await page.locator('#btn-primary').click();
  assert.equal(await page.locator('#card-text').textContent(),await page.evaluate(()=>combinedCardText(currentCard())));
  assert.equal(await page.locator('#btn-primary').isEnabled(),true);
  await page.locator('#btn-primary').click();await page.waitForTimeout(350);assert.equal(await page.evaluate(()=>gameState.active.completed),1);
