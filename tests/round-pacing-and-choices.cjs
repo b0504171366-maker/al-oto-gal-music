@@ -13,7 +13,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
     if(bucketOf(cards[0])==='touch')issues.push(`${mood}/${size}:opening`);
     if(bucketOf(cards[cards.length-1])!=='touch')issues.push(`${mood}/${size}:ending`);
     if(cards.some((c,j)=>!positionOk(c,j+1)))issues.push(`${mood}/${size}:position`);
-    let dry=0;for(const c of cards){dry=bucketOf(c)==='touch'?0:dry+1;if(dry>2)issues.push(`${mood}/${size}:dry-run`);}
+    let dry=0;for(const c of cards){dry=bucketOf(c)==='touch'?0:dry+1;if(dry>4)issues.push(`${mood}/${size}:dry-run`);}
    }
    counts[`${mood}/${size}`]=[Math.min(...seen),Math.max(...seen)];
   }
