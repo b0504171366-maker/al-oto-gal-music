@@ -19,11 +19,11 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  });assert.deepEqual(result,{issues:[],durations:[90,90,60,90,60,60],total:256});
  // Current copy/timings render without changing roles when the timer ends.
  await p.evaluate(()=>{gameState.active={mode:'deck',deckId:'massage',queue:[437,438],pos:0,target:2,completed:0,turnIndex:0,touchLevel:2,touchPreparedId:437};renderCard();showScreen('game-screen');});
- assert.match(await p.locator('#card-text').textContent(),/קרוב.*בדיוק/);assert.equal(await p.locator('#timer-text').textContent(),'1:30');const giver=await p.evaluate(()=>gameState.active.pairFlow.giver);
+ assert.match(await p.locator('#card-text').textContent(),/כאן/);assert.equal(await p.locator('#timer-text').textContent(),'1:30');const giver=await p.evaluate(()=>gameState.active.pairFlow.giver);
  await p.clock.install();await p.locator('#timer-btn').click();await p.clock.fastForward(91000);assert.equal(await p.evaluate(()=>gameState.active.pairFlow.giver),giver);assert.equal(await p.evaluate(()=>gameState.active.completed),0);
  await p.screenshot({path:'/workspace/playful-massage-390.png',animations:'disabled'});
- // The other 252 cards retain their text; this edit adds game mechanics to four massage cards only.
- const old=await b.newPage({serviceWorkers:'block'});await old.route('**/before.html',r=>r.fulfill({contentType:'text/html',body:execFileSync('git',['show','0ec69a8:index.html'],{encoding:'utf8'})}));await old.goto('http://localhost:3000/before.html');
- const baseline=await old.evaluate(()=>ALL_CARDS.filter(c=>![437,438,439,440].includes(c.id)).map(c=>({id:c.id,text:c.text,followup:CARD_FOLLOWUPS[c.id]})));assert.deepEqual(await p.evaluate(()=>ALL_CARDS.filter(c=>![437,438,439,440].includes(c.id)).map(c=>({id:c.id,text:c.text,followup:CARD_FOLLOWUPS[c.id]}))),baseline);await old.close();
- assert.deepEqual(errors,[]);await b.close();console.log('PASS: four playful massages (60–90s); 252 texts preserved; 100 rounds of 3/3/3/4 touch scenes; no mid-scene role/pose prompts; 13/7/4/1 and two massages; timer has no role reversal.');
+ // The other 219 cards retain their text.
+ const old=await b.newPage({serviceWorkers:'block'});await old.route('**/before.html',r=>r.fulfill({contentType:'text/html',body:execFileSync('git',['show','e5d34d3:index.html'],{encoding:'utf8'})}));await old.goto('http://localhost:3000/before.html');
+ const baseline=await old.evaluate(()=>ALL_CARDS.filter(c=>!(c.id>=376&&c.id<=406)&&!(c.id>=437&&c.id<=442)).map(c=>({id:c.id,text:c.text,followup:CARD_FOLLOWUPS[c.id]})));assert.deepEqual(await p.evaluate(()=>ALL_CARDS.filter(c=>!(c.id>=376&&c.id<=406)&&!(c.id>=437&&c.id<=442)).map(c=>({id:c.id,text:c.text,followup:CARD_FOLLOWUPS[c.id]}))),baseline);await old.close();
+ assert.deepEqual(errors,[]);await b.close();console.log('PASS: 37 softened touch cards (60–90s); 219 other texts preserved; 100 rounds of 3/3/3/4 touch scenes; no mid-scene role/pose prompts; 13/7/4/1 and two massages; timer has no role reversal.');
 })().catch(e=>{console.error(e);process.exit(1)});

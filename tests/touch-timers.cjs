@@ -22,7 +22,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  assert.equal(await p.evaluate(()=>cardTimer.remainingSeconds),paused);
  await p.locator('#timer-btn').click();await p.clock.runFor(30000);
  assert.equal(await p.locator('#timer-text').textContent(),'0:00');
- assert.match(await p.locator('#timer-status').textContent(),/נשארים באותם תפקידים/);
+ assert.match(await p.locator('#timer-status').textContent(),/באותם תפקידים/);
  assert.equal(await p.evaluate(()=>window.timerBellCount),1);
  // A suspended background tab may skip interval ticks. Elapsed wall time still completes the timer.
  await p.clock.fastForward(65000);
