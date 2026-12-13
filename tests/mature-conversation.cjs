@@ -3,7 +3,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
  const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
  const p=await b.newPage({viewport:{width:390,height:844},serviceWorkers:'block'});const errors=[];p.on('pageerror',e=>errors.push(e.message));
  const old=await b.newPage({serviceWorkers:'block'});
- await old.route('**/baseline.html',route=>route.fulfill({contentType:'text/html',body:execFileSync('git',['show','3c9cf48:index.html'],{encoding:'utf8'})}));
+ await old.route('**/baseline.html',route=>route.fulfill({contentType:'text/html',body:execFileSync('git',['show','d76bf3c:index.html'],{encoding:'utf8'})}));
  await old.goto('http://localhost:3000/baseline.html');
  const baseline=await old.evaluate(()=>ALL_CARDS.map(c=>({card:c,meta:CARD_META[c.id],followup:CARD_FOLLOWUPS[c.id],bucket:bucketOf(c)})));await old.close();
  await p.goto('http://localhost:3000');
@@ -12,7 +12,6 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   if(ALL_CARDS.length!==256||new Set(ALL_CARDS.map(c=>c.id)).size!==256||!validateCardMetadata())issues.push('catalog');
   for(const prev of baseline){
    // These 31 touch cards were subsequently replaced by a user-approved revision.
-   if(prev.bucket!=='talk')continue;
    const c=cardById(prev.card.id);
    const currentMeta={...CARD_META[c.id]},previousMeta={...prev.meta};
    if(prev.bucket==='touch'){delete currentMeta.statedDurationSec;delete currentMeta.timerTurns;delete previousMeta.statedDurationSec;delete previousMeta.timerTurns;}
@@ -38,7 +37,7 @@ const{chromium}=require('playwright');const assert=require('node:assert/strict')
   gameState.active.guessPhase='revealed';renderCard();
   return{issues,revised,preserved,touch:ALL_CARDS.filter(c=>bucketOf(c)==='touch').length};
  },baseline);
- assert.deepEqual(result,{issues:[],revised:118,preserved:0,touch:72});
+ assert.deepEqual(result,{issues:[],revised:118,preserved:138,touch:72});
  await p.waitForTimeout(500);await p.screenshot({path:'/workspace/mature-conversation-390.png'});
- assert.deepEqual(errors,[]);await b.close();console.log('PASS: all 118 conversation cards and continuations revised; conversation metadata unchanged; 256 total; compatible saved choices, private guesses, favorites and notes.');
+ assert.deepEqual(errors,[]);await b.close();console.log('PASS: all 118 conversation cards and continuations revised; 138 other cards and all metadata unchanged; 256 total; compatible saved choices, private guesses, favorites and notes.');
 })().catch(e=>{console.error(e);process.exit(1)});
