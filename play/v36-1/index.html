@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#180c15">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>על אותו גל</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 50% 36%,#47192c,#170b15 72%);color:#f6e1d8;font:18px/1.6 Arial,sans-serif}
+main{padding:2rem;max-width:24rem}h1{font:700 2.35rem Georgia,serif;color:#ffda9a;margin:.5rem 0}svg{width:8rem;stroke:#ffd69b;stroke-width:1.6;fill:none;stroke-linecap:round}
+button{font:inherit;background:#ffdb9c;color:#351221;border:0;border-radius:2rem;padding:.5rem 1.8rem;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<svg viewBox="0 0 128 50" aria-hidden="true"><path d="M2 29Q21 10 44 30T85 29T126 29M2 38Q21 19 44 39T85 38T126 38M71 3a13 13 0 1 0 6 19A15 15 0 0 1 71 3Z"/></svg>
+<h1>על אותו גל</h1>
+<p id="message" role="status">הערב שלכם נפתח…</p>
+<noscript>כדי לשחק צריך להפעיל JavaScript בדפדפן.</noscript>
+<button type="button" hidden id="retry">לנסות שוב</button>
+</main>
+<script>
+(async function(){
+ const note=document.getElementById('message');
+ const code=location.hash.slice(1);
+ if(!/^[A-Za-z0-9_-]{43}$/.test(code)){
+   note.textContent='זהו משחק פרטי. כדי לפתוח אותו צריך את הקישור המלא שקיבלתם.';
+   return;
+ }
+ if(!globalThis.crypto?.subtle){
+   note.textContent='פתחו את הקישור המלא בדפדפן עדכני בחיבור מאובטח.';
+   return;
+ }
+ let data;
+ try {
+   const response=await fetch('./wave.bin',{credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!response.ok)throw Error();
+   data=new Uint8Array(await response.arrayBuffer());
+ }catch{
+   note.textContent='הטעינה נעצרה. בדקו את החיבור לאינטרנט ונסו שוב.';
+   const b=document.getElementById('retry');b.hidden=false;b.onclick=()=>location.reload();
+   return;
+ }
+ let source;
+ try {
+   const keyBytes=Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')+'='),ch=>ch.charCodeAt(0));
+   const key=await crypto.subtle.importKey('raw',keyBytes,'AES-GCM',false,['decrypt']);
+   const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12)},key,data.subarray(12));
+   source=new TextDecoder().decode(plain);
+ }catch{
+   note.textContent='הקישור לא פתח את המשחק. ודאו שהעתקתם גם את החלק שאחרי הסימן #.';
+   return;
+ }
+ document.open();
+ document.write(source);
+ document.close();
+})();
+</script>
+</body></html>
